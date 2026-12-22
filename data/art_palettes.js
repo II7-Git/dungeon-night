@@ -23,6 +23,7 @@
     flesh: R('#0e080a #271619 #48302c #704e42 #9c745e #c9a686'),
     pale: R('#0a0c12 #1c222b #36404a #596972 #87989a #bfccc2'),
     ivory: R('#110d0f #2d2527 #554a48 #85776b #b5a690 #e3d9c0'),
+    marble: R('#0b0d13 #282c37 #555d69 #8f969b #c6c9c4 #f1eee1'),
     wood: R('#0a0607 #1e1312 #38241c #573b2a #7d5a3f #a5805a'),
     membrane: R('#0c0307 #21060d #400b14 #651620 #92322c #bd6242'),
     // stone per floor

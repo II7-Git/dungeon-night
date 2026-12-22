@@ -195,17 +195,18 @@
 
   // ---------- registry ----------
   const G1 = { eye: 'glowCyan', glow: '#22b8b8' }, G2 = { eye: 'glowRed', glow: '#dc2626' }, G3 = { eye: 'glowGold', glow: '#eb9b1f' }, G4 = { eye: 'glowViolet', glow: '#9444ec' };
+  // reach: length of the weapon in the hand
   const KIND = {
     knight: { size: [150, 130, 75, 88], s: 1, hold: 'one', hb: [28, 24], shadow: 9 },
-    shieldbearer: { size: [150, 130, 75, 88], s: 1.02, hold: 'shield', hb: [34, 28], shadow: 11, dim: { shW: 6 }, look: G1, tw: { we: 0.8, wa: 0.4 } },
+    shieldbearer: { reach: 24, size: [150, 130, 75, 88], s: 1.02, hold: 'shield', hb: [34, 28], shadow: 11, dim: { shW: 6 }, look: G1, tw: { we: 0.8, wa: 0.4 } },
     marksman: { size: [130, 120, 65, 80], s: 0.94, hold: 'rifle', carry: 'crossbow', hb: [28, 24], shadow: 8, dim: { shW: 4.8 }, look: { ...G1 } },
     acolyte: { size: [130, 130, 65, 90], s: 0.94, hold: 'staff', hb: [28, 24], shadow: 9, dim: { shW: 4.8 }, look: { ...G4 }, tw: { ra: 1.25, rr: 8.4, wa: 1.5, we: 1.4 } },
-    raider: { size: [140, 120, 70, 80], s: 1.04, hold: 'dual', carry: 'cleavers', hb: [32, 26], shadow: 10, dim: { shW: 6 }, look: G2, tw: { lean: 0.4, hip: 7.6 } },
-    elite: { size: [200, 180, 100, 122], s: 1.32, hold: 'two', carry: 'greataxe', hb: [44, 36], shadow: 15, dim: { shW: 6.4, arm: 5.9, fore: 5.7 }, look: G4 },
+    raider: { reach: 13, size: [140, 120, 70, 80], s: 1.04, hold: 'dual', carry: 'cleavers', hb: [32, 26], shadow: 10, dim: { shW: 6 }, look: G2, tw: { lean: 0.4, hip: 7.6 } },
+    elite: { reach: 24, size: [200, 180, 100, 122], s: 1.32, hold: 'two', carry: 'greataxe', hb: [44, 36], shadow: 15, dim: { shW: 6.4, arm: 5.9, fore: 5.7 }, look: G4 },
     merchant: { size: [140, 130, 70, 92], s: 1.04, hold: 'one', hb: [44, 30], shadow: 13, tw: { lean: 0.5, hip: 7.4, ra: 0.5, rr: 6, rh: 3, la: -0.5, lr: 6, lh: 0 } },
-    gravekeeper: { size: [260, 230, 130, 160], s: 2.02, hold: 'two', hb: [64, 64], shadow: 27, dim: { shW: 6.8, arm: 6, fore: 6 }, look: G1, tw: { lean: 0.5, hip: 8, we: 0.42, wa: 0.95, grip: 0, ra: 1.05, rr: 7.4 }, slow: 1 },
-    archbishop: { size: [270, 260, 135, 188], s: 1.94, hold: 'pole', hb: [64, 64], shadow: 24, dim: { shW: 5.8, arm: 6, fore: 6 }, look: G2, tw: { hip: 13, lean: 0.06, grip: 0, ra: 1.35, rr: 9, we: 1.3, wa: 1.5, la: -1.1, lr: 8.4, lh: 3 }, hover: 1 },
-    sovereign: { size: [330, 280, 165, 190], s: 1.66, hold: 'pole', hb: [64, 64], shadow: 28, dim: { torso: 10.4, shW: 7.4, arm: 7, fore: 6.8, thigh: 7.4, shin: 7.8, neck: 12.9, leg: 1.55, hipW: 2.9, stance: 1.2 }, look: G4, tw: { grip: 0, ra: 1.3, rr: 8, we: 1.3, wa: 1.5, la: -1.3, lr: 7.4, lh: -2.2, lean: 0.12 } }
+    gravekeeper: { reach: 22, size: [260, 230, 130, 160], s: 2.02, hold: 'two', hb: [64, 64], shadow: 27, dim: { shW: 6.8, arm: 6, fore: 6 }, look: G1, tw: { lean: 0.5, hip: 8, we: 0.42, wa: 0.95, grip: 0, ra: 1.05, rr: 7.4 }, slow: 1 },
+    archbishop: { reach: 23, size: [270, 260, 135, 188], s: 1.94, hold: 'pole', hb: [64, 64], shadow: 24, dim: { shW: 5.8, arm: 6, fore: 6 }, look: G2, tw: { hip: 13, lean: 0.06, grip: 0, ra: 1.35, rr: 9, we: 1.3, wa: 1.5, la: -1.1, lr: 8.4, lh: 3 }, hover: 1 },
+    sovereign: { reach: 30.5, size: [330, 280, 165, 190], s: 1.66, hold: 'pole', hb: [64, 64], shadow: 28, dim: { torso: 10.4, shW: 7.4, arm: 7, fore: 6.8, thigh: 7.4, shin: 7.8, neck: 12.9, leg: 1.55, hipW: 2.9, stance: 1.2 }, look: G4, tw: { grip: 0, ra: 1.3, rr: 8, we: 1.3, wa: 1.5, la: -1.3, lr: 7.4, lh: -2.2, lean: 0.12 } }
   };
   const cache = new DN.LRU(2600), smearSpan = 0.13, DIRS = 16;
   const dirOf = f => ((Math.round(f / (2 * PI) * DIRS) % DIRS) + DIRS) % DIRS;
@@ -228,7 +229,7 @@
     return cache.get(key, () => {
       const a = d / DIRS * 2 * PI, hold = wp ? WA.HOLD[wp.style] || 'one' : k.hold, p = poseOf(k, anim, t, hold, wp ? wp.style : undefined), J = Rig.solve(p, k.dim, a), F = new Forge(...k.size, a, k.s), look = { ...(k.look || {}), ...(VARIANT[s.variant] || {}), helm: g.helm, armor: g.armor, boots: g.boots, helmSet: g.helmSet, weapon: wp, wings: w, flap: sin(t * 2 * PI), flask: anim === 'drink', raise: anim === 'cast' ? sin(t * PI) : 0 };
       if (s.kind !== 'knight' || !wp) look.weapon = wp; OUTFIT[s.kind](F, J, look); const b = F.finish();
-      const wl = s.kind === 'knight' ? (wp ? WA.LEN[wp.style] : 0) : { shieldbearer: 24, raider: 13, elite: 24, gravekeeper: 22, archbishop: 23, sovereign: 30.5 }[s.kind] || 0; b.smear = smear(k, { anim, a, wl, weapon: wp, glow: s.kind === 'knight' ? null : w ? '#ff5a36' : look.glow }, F, hold, t); F.free(); return b;
+      const wl = s.kind === 'knight' ? (wp ? WA.LEN[wp.style] : 0) : k.reach || 0; b.smear = smear(k, { anim, a, wl, weapon: wp, glow: s.kind === 'knight' ? null : w ? '#ff5a36' : look.glow }, F, hold, t); F.free(); return b;
     });
   }
   const VARIANT = { f1: G1, f2: { ...G2, cloth: 'crimson' }, f3: { ...G3, cloth: 'ivory' }, f4: { ...G4, cloth: 'violet' } };
@@ -245,5 +246,7 @@
   }
   // Solved joints of any frame, for the pose check
   const jointsOf = (kind, anim, t, style) => Rig.solve(poseOf(KIND[kind], anim, t, style ? WA.HOLD[style] : KIND[kind].hold, style), KIND[kind].dim);
+  // Modelling helpers for other files that add bodies (engine/boss_art.js)
+  DN.ActorKit = { line, ring, curve, sweep, eyes, slit, cloth, cape, panel, onCloth, skirt, robe, tatters, legs, hand, arms, pauldron, spikes, chest, belt, collar, horns, wield, HELM, OUTFIT, KIND, GLOW: [G1, G2, G3, G4] };
   DN.Art = Object.assign(DN.Art || {}, { jointsOf, drawActor, bakeActor: bake, KIND, FRAMES, HELMS: Object.keys(HELM), SETS });
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));

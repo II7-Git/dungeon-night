@@ -1,0 +1,12 @@
+{
+  "name": "dungeon-night",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dungeon Night - 2D quarter-view HD-2D pixel soulslike roguelite (dev tooling only; the game itself has zero runtime dependencies)",
+  "scripts": {
+    "shots": "node tests/capture_preview.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

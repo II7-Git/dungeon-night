@@ -1,0 +1,65 @@
+# Dungeon Night — 계약 · QA · 버그 로그 (단일 공유 문서)
+
+## Part 1. 핵심 계약
+
+### 1.1 좌표 · 기준점 · 해상도
+- 월드 1 unit = CSS 1px. 메인 캔버스 `1280×720` 이상 × `devicePixelRatio`(최대 2). 아트 1도트 = `DN.PX`(2) CSS px.
+- 모든 개체의 기준점은 **`bottomCenter`**(발밑 접지 중심). `entity.x, entity.y` = 이 점.
+- 논리 히트박스 = 접지면 기준 AABB: `left = x - w/2`, `right = x + w/2`, `top = y - h`, `bottom = y`.
+
+| 개체 | w×h | 개체 | w×h |
+| :-- | :-- | :-- | :-- |
+| player | 28×24 | shieldbearer | 34×28 |
+| marksman | 28×24 | acolyte (사제) | 28×24 |
+| raider (돌격병) | 32×26 | elite | 44×36 |
+| boss (1~3층) | 64×64 | merchant | 44×30 |
+| pillar | 44×32 | urn / barrel | 26×22 |
+| brazier | 28×22 | chest | 44×28 |
+
+- `facing`은 라디안. `0`=오른쪽, `π/2`=화면 아래(정면), `-π/2`=화면 위(후면). 스프라이트는 16방향으로 양자화.
+
+### 1.2 데이터 객체 키
+- **Weapon** `id,name,category(melee|ranged|hybrid),rarity,damage,poiseDamage,attackSpeed,staminaCost,staminaPayback,range,rmbAction,comboWindow,skillName,skillCooldown,skill{archetype,modifiers[],chain?,color,mult},visual{style,bladeColor,accentColor,glint},comboSteps[{motion,dmgMult,poiseMult,lunge,arcDeg,stagger}],description`
+- **Armor** `id,name,slot(helm|chest|boots),rarity,stats{},visual{style,ramp},description`
+- **Accessory** `id,name,rarity,stats{},effects{},description`
+- **Potion** `id,name,rarity,maxCharges,heal,effect,description` · 런타임 `charges`
+- **Enemy** `id,name,role(vanguard|marksman|support|raider),floor,maxHp,maxPoise,defense,damage,moveSpeed,hitbox,attacks[],visual`
+- **Boss** 마스터 프롬프트 3장 [4]의 키 전체 + 런타임 `phase(1|2|3),hp,poise,state`
+- **Room** `id("f{floor}_r{n}"),floor,gridX,gridY,type,eventType,eventState,eventTimer,doors{north,south,east,west},cleared,visited,killedEnemyIds[]`
+- **MetaProgression** `version,bloodShards,stats{maxHp,maxStamina,attackPower,defense,moveSpeed},traits{},utils{},covenants[]`
+- **RunState** `state,currentFloor,currentRoom,dungeon,activeBoss,player,equipment,remainingLives,selfReviveUsed,pendingBloodShards,gold,covenants,checkpoint,settled`
+
+### 1.3 상태 전환 API
+- `transitionToFloor(n)`은 전환 가드 아래 원자적으로 실행: ① `clearRoomArtCache()` + 층 단위 객체·`activeBoss`·입력 잠금 정리 → ② `currentFloor` 갱신·던전 생성·체크포인트 → ③ `enterRoom(startRoom)`(시작 방 1개만 베이킹, 카메라 스냅) → ④ 배너·미니맵. 장비·목숨·`pendingBloodShards`·골드·서약은 건드리지 않는다.
+- 포탈은 `portal.used = true`로 즉시 소비하고, 실제 전환은 프레임 말에 1회 수행한다.
+- 보스 수명주기: `INTRO → FIGHT(phase n) → DYING → null`. `DYING` 종료 시 `activeBoss = null`, `room.boss = null`, 바닥 데칼만 남긴다.
+- 스탯은 `recalculateStats()`가 6계층에서 매번 재합산한다. `currentHp`는 이 과정에서 절대 증가하지 않는다.
+
+### 1.4 Stateless Draw API (Artist → Developer)
+렌더러는 스냅샷만 받아 그리며 게임 상태를 읽거나 바꾸지 않는다. `x, y`는 항상 `bottomCenter`.
+
+| 함수 | 스냅샷 |
+| :-- | :-- |
+| `Art.drawActor(ctx, s)` | `{kind,x,y,facing,anim,t,gear?,weapon?,flash?,alpha?,wings?,variant?,layer?}` |
+| `Art.drawProp(ctx, s)` | `{kind,x,y,time?,floor?,open?,layer?}` |
+| `Art.drawFlame(ctx, s)` | `{x,y,time,size,color}` |
+| `Art.drawGlow(ctx, s)` | `{x,y,radius,color,alpha}` |
+| `Art.getRoomArt(room)` | `{id,floor,w,h,doors,seed}` → `{canvas,key}` (키 `` `${floor}_${room.id}` ``) |
+| `Art.stampDecal(room, s)` | `{kind,x,y,seed,angle}` |
+| `Art.clearRoomArtCache()` | — |
+| `Art.icon(kind, opts)` | 도트 아이콘 캔버스 |
+
+- `anim`: `idle, walk, roll, slash_right, slash_left, overhead_slam, thrust, shoot, cast, guard, drink, hurt, kneel, death`. `t`는 `0..1` 진행률(루프 동작은 1주기).
+- `layer`: `"body"`(어둠 아래) / `"fx"`(어둠 위: 스미어·발광부) / 생략 시 둘 다.
+
+## Part 2. 체크리스트 & 버그 로그
+
+### 게이트 진행
+- [ ] Gate 1-A 아트 초안 → **사용자 승인 대기**
+- [ ] Gate 1-B 수직 슬라이스
+- [ ] Gate 2 전체 볼륨
+- [ ] Gate 3 번들 검증 13종 · UI 겹침 · 최종 완주 주행
+
+### 버그 로그
+| ID | 게이트 | 내용 | 상태 |
+| :-- | :-- | :-- | :-- |

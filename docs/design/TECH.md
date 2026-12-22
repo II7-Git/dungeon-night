@@ -34,6 +34,7 @@
 - 층 수는 `W.LAST_FLOOR` 한 곳에서 정합니다. 보스의 체력, 체간, 방어, 공격력은 `W.BOSS_FLOOR[층]`, 나오는 층은 보스의 `floors`에 둡니다.
 - 보스는 층을 만들 때 별도의 난수로 정해 `room.bossId`에 저장합니다. 재도전해도 같은 보스가 나옵니다.
 - 보스의 공격은 `game/boss_ai.js`에 있습니다. 새 패턴은 `A.PATTERNS`, 궁극기는 `A.ULTIMATES`에 추가하고 `tests/dodge_check.js`를 통과시킵니다.
+- 층별 일반 적 조합은 `SQUADS`, 층별 수와 동시 공격 제한은 `CROWD`, 골드와 물건값은 `GOLD`(`data/world.js`)에 적습니다. 서약으로 늘어난 적은 `extra`로 표시하고 보상을 주지 않습니다.
 - 층별 정예의 공격은 `game/elite_ai.js`에서 `A.ATTACKS`에 더합니다. 나오는 층(`floors`), 함께 나오는 일반 적 수(`escort`), 지키는 거리(`keep`), 거울 방패(`shield`, `mirror`), 도는 속도(`turn`), 비틀거리는 시간(`reel`)은 `data/world.js`의 `ENEMIES`에 적습니다. 쌍정예에서 빼는 조합은 `ELITE_CLASH`에 적습니다.
 - 여러 패턴을 잇는 긴 연계는 `chain`으로 만들고, 마지막에 반격할 빈틈(회복 시간)을 둡니다.
 - 바늘은 방의 부술 수 있는 물체(`solids`)입니다. 페이즈 전환, 처치, 재도전 때 `A.clearNeedles`로 치웁니다.

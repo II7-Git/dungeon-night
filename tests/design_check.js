@@ -25,6 +25,8 @@ for (const b of W.BOSSES) { const r = row(b.name, new RegExp(`^\\| ${b.name} \\|
 same('bosses marked as ready', W.BOSSES.length, (doc.match(/^\| [^|]+ \| \d \| 있음 \|/gm) || []).length);
 { const m = find('second phase', /체력 (\d+)%의 2페이즈/); if (m) for (const b of W.BOSSES) { same(`${b.name} second phase`, b.hasPhase2, true); same(`${b.name} second phase threshold`, b.phase2Threshold, m[1] / 100); } }
 { const e = Object.values(W.ENEMIES), n = e.filter(q => !['elite', 'beast'].includes(q.role)), m = find('elite health', /일반 적의 ([\d.~]+)배 체력/), s = find('shield', /정면 피해 (\d+)% 감소/); if (m) for (const l of e.filter(q => q.role === 'elite')) within(`${l.kind} health against the average enemy`, l.maxHp / (n.reduce((a, q) => a + q.maxHp, 0) / n.length), range(m[1])); if (s) same('shieldbearer reduction', W.ENEMIES.shieldbearer.shield, s[1] / 100); }
+for (const f of FLOORS) { const r = row(`floor ${f} crowd`, new RegExp(`^\\| ${f}층 적 \\|`)); if (r) { for (const s of W.SQUADS[f]) same(`floor ${f} squad size`, s.length, num(r[1])); same(`floor ${f} escort`, W.CROWD.escort[f], num(r[2])); same(`floor ${f} melee at once`, W.CROWD.melee[f], num(r[3])); same(`floor ${f} ranged at once`, W.CROWD.ranged[f], num(r[4])); } }
+{ const m = find('late rooms', /문 (\d+)개 이상 떨어진 전투 방/), t = find('time trial', /\| (\d+)초 안에 적을/); if (m) same('late rooms', W.CROWD.late, num(m[1])); if (t) same('time trial', W.EVENTS.time_attack.timer, num(t[1])); }
 // The elites of each floor are the ones the document lists
 { const list = [...doc.matchAll(/^\| ([^|]+) \| ([\d~]+) \| 정예 \|/gm)].map(m => [m[1].trim(), range(m[2])]); same('elites listed', list.length, Object.values(W.ENEMIES).filter(q => q.role === 'elite').length); for (const f of FLOORS) same(`elites on floor ${f}`, W.elitesOn(f).length, list.filter(([, [a, b]]) => f >= a && f <= b).length); }
 
@@ -53,16 +55,18 @@ for (const c of W.COVENANTS) {
 G.loadMeta(); G.newHub(1); { const m = find('lives', /목숨\(기본 (\d+)\)/), h = find('retry health', /최대 체력의 (\d+)%보다 낮으면/); if (m) same('starting lives', S.run.remainingLives, num(m[1])); if (h) { S.player.hp = 1; G.setCheckpoint(S.currentRoom); same('retry health', S.run.checkpoint.hp / S.stats.maxHp, h[1] / 100); } }
 
 // ---------- blood shards: clear every room of many runs through the real reward code ----------
+// Gold picked up on the way and the price of everything the shops had on sale
+const purse = { got: 0, sale: 0 }, collect = () => { for (const k of S.pickups) if (k.type === 'gold') purse.got += k.v; S.pickups.length = 0; };
 function clearRun(seed) {
   G.newHub(seed); G.equip(I.make('wpn_dawn_sword'), 0); G.depart();
   for (const f of FLOORS) {
     if (f > 1) G.transitionToFloor(f);
     const bossLast = [...S.dungeon.rooms].sort((x, y) => (x.type === 'boss') - (y.type === 'boss'));
     for (const r of bossLast) {
-      G.enterRoom(r, null);
-      if (r.type === 'boss') { G.finishBoss(S.activeBoss); S.state = 'PLAYING'; continue; }
+      G.enterRoom(r, null); for (const q of r.stock || []) purse.sale += q.price; for (const q of [...r.solids]) if (q.breakable && !q.explosive) G.breakSolid(q); for (const q of r.fixtures) if (q.kind === 'chest') purse.got += G.goldFor('chest', f);
+      if (r.type === 'boss') { G.finishBoss(S.activeBoss); S.state = 'PLAYING'; collect(); continue; }
       for (const e of [...S.enemies]) { S.enemies = S.enemies.filter(q => q !== e); G.onKill(e); }
-      G.checkClear();
+      G.checkClear(); collect();
     }
   }
   return S.run.pendingBloodShards;
@@ -78,6 +82,7 @@ function costOfEverything() {
   const cost = costOfEverything(); for (const c of W.COVENANTS) S.run.covenants[c.id] = c.max;
   const plain = sum / N / cost * 100, full = plain * G.settleRate(), m = find('shards per clear', /전체 강화 비용의 (\d+~\d+)%, 모든 서약 최대는 (\d+~\d+)%/);
   if (m) { within('shards per clear, % of all upgrades', plain, range(m[1])); within('shards per clear with every covenant at maximum, %', full, range(m[2])); }
+  { const g = find('gold', /상점 물건 전부의 (\d+~\d+)%/), share = purse.got / purse.sale * 100; if (g) within('gold against everything on sale, %', share, range(g[1])); console.log(`gold per clear buys ${share.toFixed(0)}% of everything on sale`); }
   console.log(`shards per clear: ${plain.toFixed(1)}% of ${cost}, ${full.toFixed(1)}% with every covenant`);
 }
 

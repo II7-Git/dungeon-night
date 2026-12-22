@@ -4,7 +4,7 @@
   const { moveAndSlide, findSafePlacement, clampRoom } = DN.Core, S = DN.state, G = DN.Game, C = DN.Combat, W = DN.World, A = DN.AI = {}, PI = Math.PI, sin = Math.sin, cos = Math.cos, sfx = id => DN.Audio.play(id), rnd = (a, b) => a + Math.random() * (b - a);
   const toP = e => Math.atan2(S.player.y - 8 - (e.y - 8), S.player.x - e.x), distP = e => Math.hypot(S.player.x - e.x, S.player.y - e.y);
 
-  A.makeEnemy = (s, room) => { const d = W.ENEMIES[s.kind], f = W.FLOOR_SCALE[room.floor], hp = Math.round(d.maxHp * f.hp * G.mod('enemyHp')), el = d.role === 'elite'; return { id: s.id, kind: s.kind, variant: 'f' + room.floor, name: d.name[d.floors ? d.floors.indexOf(room.floor) : room.floor - 1] || d.name[0], role: d.role, x: s.x, y: s.y, w: d.hitbox.width, h: d.hitbox.height, tall: el ? 92 : d.role === 'beast' ? 44 : 62, hp, maxHp: hp, poise: 0, maxPoise: Math.round(d.maxPoise * f.poise * G.mod('enemyHp')), poiseHold: 0, defense: d.defense * f.defense, damage: d.damage * f.dmg, speed: d.moveSpeed, attacks: d.attacks, shield: d.shield || 0, elite: el, mod: s.mod || null, keep: d.keep || 0, turn: d.turn || 6, reel: d.reel || 0, mirror: !!d.mirror, mirrorT: 0, master: s.master || null, rest: {}, calls: 0, facing: PI / 2, act: null, cd: rnd(0.7, 1.9), stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, spawnT: 0.6, flash: 0, kx: 0, ky: 0, animT: Math.random() * 3, anim: 'idle', at: 0, strafe: Math.random() < 0.5 ? 1 : -1, lastHit: 9, nudge: 0 }; };
+  A.makeEnemy = (s, room) => { const d = W.ENEMIES[s.kind], f = W.FLOOR_SCALE[room.floor], hp = Math.round(d.maxHp * f.hp * G.mod('enemyHp')), el = d.role === 'elite'; return { id: s.id, kind: s.kind, variant: 'f' + room.floor, name: d.name[d.floors ? d.floors.indexOf(room.floor) : room.floor - 1] || d.name[0], role: d.role, x: s.x, y: s.y, w: d.hitbox.width, h: d.hitbox.height, tall: el ? 92 : d.role === 'beast' ? 44 : 62, hp, maxHp: hp, poise: 0, maxPoise: Math.round(d.maxPoise * f.poise * G.mod('enemyHp')), poiseHold: 0, defense: d.defense * f.defense, damage: d.damage * f.dmg, speed: d.moveSpeed, attacks: d.attacks, shield: d.shield || 0, elite: el, mod: s.mod || null, keep: d.keep || 0, turn: d.turn || 6, reel: d.reel || 0, mirror: !!d.mirror, mirrorT: 0, master: s.master || null, rest: {}, calls: 0, facing: PI / 2, act: null, cd: rnd(0.7, 1.9), stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, wardT: 0, wardBy: null, spent: false, extra: !!s.extra, spawnT: 0.6, flash: 0, kx: 0, ky: 0, animT: Math.random() * 3, anim: 'idle', at: 0, strafe: Math.random() < 0.5 ? 1 : -1, lastHit: 9, nudge: 0 }; };
   A.makeBoss = (floor, room) => { const d = W.BOSSES.find(b => b.id === room.bossId) || W.bossesOn(floor)[0], n = W.BOSS_FLOOR[floor], hp = Math.round(n.maxHp * G.mod('enemyHp')), q = findSafePlacement(room, room.w / 2, room.h * 0.4, 60, { half: 34, reserve: false }); room.env = null; A.clearNeedles(room); return { id: room.id + '_boss', def: d, bossId: d.id, boss: true, kind: d.kind, name: d.name, title: d.title, x: q.x, y: q.y, w: 64, h: 64, tall: 150, hp, maxHp: hp, poise: 0, maxPoise: Math.round(n.maxPoise * G.mod('enemyHp')), poiseHold: 0, defense: n.defense, damage: n.damage, speed: d.moveSpeed, phase: 1, facing: PI / 2, act: null, cd: 1.6, ultT: d.ultimateCooldown * 0.55, last: null, stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, spawnT: 1.2, transT: 0, flash: 0, kx: 0, ky: 0, animT: 0, anim: 'idle', at: 0, wings: 0, lastHit: 9, nudge: 0, invul: false, dying: false, dieT: 0, strafe: 1 }; };
 
   // ---------- step helpers ----------
@@ -22,6 +22,13 @@
 
   A.kit = { strip, step, cone, line, circ, bullet, mark, ring, inRoom, rnd, toP, distP };
 
+  const WARD = 340; // how far a warder reaches
+  // Whom a warder can shelter: never another warder, a hound, or one already in the care of another
+  const flock = e => S.enemies.filter(a => !a.dead && !a.boss && a.kind !== e.kind && a.role !== 'beast' && !(a.wardT > 0 && a.wardBy !== e) && Math.hypot(a.x - e.x, a.y - e.y) < WARD);
+  const blowUp = (e, r) => C.explode(e.x, e.y - 8, r, e.damage * 2.8, 'n', { color: glow(e) }); // the player takes half of it
+  // A swollen body that is cut down still bursts, a moment later
+  A.onDeath = e => { if (e.kind !== 'bloated' || e.spent) return; const x = e.x, y = e.y - 8, r = 74; S.zones.push({ kind: 'mark', owner: 'e', src: e, x, y, r, t: 0, warn: 0.8, life: 0, color: glow(e), fn: () => blowUp({ ...e, x, y: y + 8 }, r) }); };
+
   // ---------- regular attacks ----------
   A.ATTACKS = {
     spear_thrust: { range: 108, run: e => [step('thrust', 0.72, 0.5, line(e, 118, 34))] },
@@ -32,6 +39,12 @@
     war_hymn: { range: 900, run: e => [step('cast', 0.95, 0.5, null, { fire: () => { sfx('heal'); for (const a of S.enemies) if (!a.boss && Math.hypot(a.x - e.x, a.y - e.y) < 330) { a.hymnT = 6; a.hp = Math.min(a.maxHp, a.hp + a.maxHp * 0.12); G.spark(a.x, a.y - 20, 10, [glow(e), '#fff'], 80, 120); } } })] },
     leap_slash: { range: 190, min: 70, run: e => [step('overhead_slam', 0.62, 0.55, circ(e, 58, 110), { leap: 118, dmg: 1.15 })] },
     cleaver_rush: { range: 82, run: e => [step('slash_right', 0.46, 0.18, cone(e, 84, 1.9), { lunge: 40, dmg: 0.8 }), step('slash_left', 0.3, 0.5, cone(e, 84, 1.9), { lunge: 40, dmg: 0.8 })] },
+    // The body itself is the weapon: whoever stands near it pays, its own side too
+    burst: { range: 84, run: e => [step('cast', 0.95, 0.4, circ(e, 92), { parry: false, fire: () => { e.spent = true; e.dead = true; blowUp(e, 92); } })] },
+    lance_charge: { range: 430, min: 130, run: e => [step('thrust', 0.85, 0.75, line(e, 340, 46), { charge: { dist: 320, speed: 720 }, dmg: 1.2 })] },
+    lance_sweep: { range: 112, run: e => [step('slash_right', 0.68, 0.6, cone(e, 118, 2.1), { lunge: 20, dmg: 0.9 })] },
+    ward_hymn: { range: 900, rest: 6, when: e => flock(e).length > 0, run: e => [step('cast', 0.9, 0.5, null, { fire: () => { sfx('heal'); for (const a of flock(e)) { a.wardT = 5; a.wardBy = e; G.spark(a.x, a.y - 20, 10, ['#ffe9b0', '#fff'], 80, 120); } } })] },
+    relic_ring: { range: 260, rest: 4, run: e => [step('cast', 0.85, 0.7, null, { fire: () => { sfx('toll'); ring(e, { grow: 230 * G.mod('enemySpeed'), life: 1.15, dmg: e.damage * 0.8 }); } })] },
     great_sweep: { range: 128, run: e => [step('slash_right', 0.82, 0.26, cone(e, 136, 2.5), { lunge: 30 }), step('slash_left', 0.5, 0.6, cone(e, 136, 2.5), { lunge: 30 })] },
     earth_splitter: { range: 230, run: e => [step('overhead_slam', 0.98, 0.8, line(e, 250, 62), { dmg: 1.35, heavy: true, fire2: () => { S.shake = 7; sfx('boom'); } })] },
     shadow_charge: { range: 420, min: 150, run: e => [step('thrust', 0.8, 0.6, line(e, 340, 56), { charge: { dist: 320, speed: 760 }, dmg: 1.2 })] }
@@ -56,12 +69,12 @@
   }
   // One of a pack bites at a time, and master and pack never warn together: two warnings at once can close every way out
   const winding = e => e.act && !e.act.fired, packBusy = e => e.master ? winding(e.master) || S.enemies.some(q => q !== e && q.master === e.master && q.act) : S.enemies.some(q => q.master === e && winding(q));
-  const meleeBusy = () => S.enemies.filter(e => e.act && e.role !== 'marksman' && e.role !== 'support').length;
+  const RANGED = ['marksman', 'support'], busy = ranged => S.enemies.filter(e => e.act && !e.elite && RANGED.includes(e.role) === ranged).length, meleeBusy = () => busy(false), room4 = e => { const far = RANGED.includes(e.role); return busy(far) < W.CROWD[far ? 'ranged' : 'melee'][S.currentRoom.floor]; };
 
   function think(e, dt) { // steering by role; returns desired velocity
     const p = S.player, d = distP(e), a = toP(e), sp = e.speed * G.mod('enemySpeed') * (e.hymnT > 0 ? 1.2 : 1) * (e.mod === 'berserk' && e.hp < e.maxHp * 0.5 ? 1.4 : 1); e.facing += C.angDiff(a, e.facing) * Math.min(1, dt * e.turn); e.cd -= dt; if (p.dead) return [0, 0];
-    for (const k in e.rest) e.rest[k] -= dt; if (e.cd <= 0 && !(e.elite && A.pending(e)) && !packBusy(e)) { const opts = e.attacks.filter(k => { const q = A.ATTACKS[k]; return d < q.range && d >= (q.min || 0) && !(e.rest[k] > 0) && (!q.when || q.when(e)) && (k !== 'war_hymn' || S.enemies.length > 1); }); if (opts.length && (e.role === 'marksman' || e.role === 'support' || e.elite || meleeBusy() < 2)) { const k = opts[Math.floor(Math.random() * opts.length)]; A.begin(e, A.ATTACKS[k].run(e)); if (A.ATTACKS[k].rest) e.rest[k] = A.ATTACKS[k].rest; e.cd = e.elite ? rnd(0.9, 1.6) : rnd(1.5, 2.7); return [0, 0]; } }
-    let want = 0, side = 0; if (e.role === 'marksman' || e.role === 'support') { const near = e.role === 'support' ? 300 : 250; want = d < near ? -1 : d > near + 120 ? 1 : 0; side = want ? 0.35 : 0.55; } else if (e.keep) { want = d < e.keep - 45 ? -1 : d > e.keep + 45 ? 1 : 0; side = 0.5; } else { const stop = e.elite ? 88 : e.role === 'vanguard' ? 78 : 62; want = d > stop ? 1 : d < stop * 0.6 ? -0.4 : 0; side = d < 170 ? 0.45 : 0.1; if (meleeBusy() >= 2 && d < 150) want = -0.3; }
+    for (const k in e.rest) e.rest[k] -= dt; if (e.cd <= 0 && !(e.elite && A.pending(e)) && !packBusy(e)) { const opts = e.attacks.filter(k => { const q = A.ATTACKS[k]; return d < q.range && d >= (q.min || 0) && !(e.rest[k] > 0) && (!q.when || q.when(e)) && (k !== 'war_hymn' || S.enemies.length > 1); }); if (opts.length && (e.elite || room4(e))) { const k = opts[Math.floor(Math.random() * opts.length)]; A.begin(e, A.ATTACKS[k].run(e)); if (A.ATTACKS[k].rest) e.rest[k] = A.ATTACKS[k].rest; e.cd = e.elite ? rnd(0.9, 1.6) : rnd(1.5, 2.7); return [0, 0]; } }
+    let want = 0, side = 0; if (e.role === 'marksman' || e.role === 'support') { const near = e.role === 'support' ? 300 : 250; want = d < near ? -1 : d > near + 120 ? 1 : 0; side = want ? 0.35 : 0.55; } else if (e.keep) { want = d < e.keep - 45 ? -1 : d > e.keep + 45 ? 1 : 0; side = 0.5; } else { const stop = e.elite ? 88 : e.role === 'vanguard' ? 78 : 62; want = d > stop ? 1 : d < stop * 0.6 ? -0.4 : 0; side = d < 170 ? 0.45 : 0.1; if (e.role !== 'burster' && meleeBusy() >= W.CROWD.melee[S.currentRoom.floor] && d < 150) want = -0.3; }
     return [(cos(a) * want - sin(a) * side * e.strafe) * sp, (sin(a) * want + cos(a) * side * e.strafe) * sp];
   }
   // What an attack left behind must be over before the next one starts, so two attacks never stack into something nobody could dodge. Pools and shots in flight do not count. An elite waits only for what it left itself
@@ -87,7 +100,7 @@
   A.update = dt => {
     const p = S.player, room = S.currentRoom; if (S.ult && !S.activeBoss) S.ult = null;
     for (const e of [...S.enemies]) {
-      if (e.dead) continue; for (const k of ['flash', 'guardT', 'slowT', 'hymnT']) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt); e.animT += dt; e.lastHit += dt; let vx = 0, vy = 0;
+      if (e.dead) continue; if (e.wardBy && (e.wardBy.dead || !S.enemies.includes(e.wardBy))) { e.wardT = 0; e.wardBy = null; } for (const k of ['flash', 'guardT', 'slowT', 'hymnT', 'wardT']) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt); e.animT += dt; e.lastHit += dt; let vx = 0, vy = 0;
       if (e.dying) { e.dieT += dt; e.anim = 'death'; e.at = Math.min(1, e.dieT / 1.2); if (Math.random() < 0.7) G.spark(e.x + rnd(-30, 30), e.y - rnd(10, 90), 3, [glow(e), '#fff', '#4a4552'], 180, 160); if (e.dieT >= 1.7) G.finishBoss(e); continue; }
       if (e.boss && e.transT > 0) { bossTransition(e, dt); continue; } if (e.boss && e.phase === 1 && e.def.hasPhase2 && e.hp <= e.maxHp * e.def.phase2Threshold && e.hp > 0) { enterPhase2(e); continue; }
       if (e.spawnT > 0) { e.spawnT -= dt; e.anim = 'idle'; e.at = e.animT / 1.8; continue; }

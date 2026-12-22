@@ -7,16 +7,22 @@
     marksman: N('marksman', ['묘지 사수', '참회하는 사수', '눈가린 사수', '공허 사수'], 'marksman', 36, 14, 0, 11, 104, [28, 24], ['aimed_bolt', 'triple_bolt']),
     acolyte: N('acolyte', ['망자의 사제', '피의 사제', '침묵의 사제', '심연의 사제'], 'support', 42, 16, 4, 12, 88, [28, 24], ['hex_circle', 'war_hymn']),
     raider: N('raider', ['굶주린 돌격병', '피에 취한 돌격병', '광신의 돌격병', '타락한 돌격병'], 'raider', 48, 20, 4, 14, 142, [32, 26], ['leap_slash', 'cleaver_rush']),
-    elite: N('elite', ['무덤 집행관', '진홍 집행관', '성전 집행관', '왕좌의 집행관'], 'elite', 235, 90, 16, 20, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge']),
+    // Swollen with grave gas: bursts beside the player, and again if it is cut down. The blast does not care who stands in it
+    bloated: N('bloated', ['부푼 망자', '피로 부푼 망자', '촛농에 잠긴 망자', '심연에 부푼 망자'], 'burster', 44, 40, 0, 12, 118, [32, 28], ['burst']),
+    // Keeps its distance and runs the player down
+    lancer: N('lancer', ['녹슨 돌격창병', '핏빛 돌격창병', '성전의 돌격창병', '심연의 돌격창병'], 'lancer', 58, 26, 10, 15, 122, [32, 28], ['lance_charge', 'lance_sweep'], { keep: 215 }),
+    // Halves the damage its allies take for as long as it stands
+    warder: N('warder', ['유골함지기', '성혈함지기', '성물함지기', '심연의 함지기'], 'support', 54, 22, 6, 11, 80, [30, 26], ['ward_hymn', 'relic_ring']),
+    elite: N('elite', ['무덤 집행관', '진홍 집행관', '성전 집행관', '왕좌의 집행관'], 'elite', 245, 90, 16, 20, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge']),
     // Elites that belong to a floor. floors: where they appear (names follow the same order), escort: ordinary enemies beside them, keep: distance they like to hold
-    bellkeeper: N('bellkeeper', ['금 간 종의 묘지기'], 'elite', 235, 90, 16, 20, 84, [44, 36], ['toll_waves', 'hammer_toll', 'knell_swing'], { floors: [1] }),
-    houndmaster: N('houndmaster', ['피사냥개 조련사'], 'elite', 215, 84, 14, 18, 108, [40, 32], ['call_hounds', 'set_on', 'whip_crack', 'whip_sweep'], { floors: [2], escort: 1, keep: 190 }),
-    torturer: N('torturer', ['녹슨 사슬의 고문관', '핏빛 사슬의 고문관'], 'elite', 235, 90, 16, 20, 94, [46, 36], ['chain_drag', 'hook_sweep', 'iron_slam'], { floors: [1, 2] }),
+    bellkeeper: N('bellkeeper', ['금 간 종의 묘지기'], 'elite', 245, 90, 16, 20, 84, [44, 36], ['toll_waves', 'hammer_toll', 'knell_swing'], { floors: [1] }),
+    houndmaster: N('houndmaster', ['피사냥개 조련사'], 'elite', 225, 84, 14, 18, 108, [40, 32], ['call_hounds', 'set_on', 'whip_crack', 'whip_sweep'], { floors: [2], escort: 1, keep: 190 }),
+    torturer: N('torturer', ['녹슨 사슬의 고문관', '핏빛 사슬의 고문관'], 'elite', 245, 90, 16, 20, 94, [46, 36], ['chain_drag', 'hook_sweep', 'iron_slam'], { floors: [1, 2] }),
     // shield: share of frontal damage taken away, mirror: throws shots back and opens only to a parry or from behind, turn: how fast it turns
-    paladin: N('paladin', ['거울 방패의 성기사'], 'elite', 215, 90, 14, 20, 88, [44, 36], ['shield_rush', 'oath_cleave', 'mirror_rays'], { floors: [3], shield: 0.8, mirror: true, turn: 2.2 }),
+    paladin: N('paladin', ['거울 방패의 성기사'], 'elite', 225, 90, 14, 20, 88, [44, 36], ['shield_rush', 'oath_cleave', 'mirror_rays'], { floors: [3], shield: 0.8, mirror: true, turn: 2.2 }),
     // reel: seconds it is thrown off balance when an attack is parried or seen through
-    swordsman: N('swordsman', ['공허를 걷는 검객'], 'elite', 200, 84, 8, 20, 116, [38, 32], ['void_step_cut', 'offbeat_flurry', 'rift_cross'], { floors: [4], reel: 1.5 }),
-    witch: N('witch', ['잿불을 뿌리는 마녀', '꺼지지 않는 재의 마녀'], 'elite', 195, 78, 6, 18, 100, [36, 30], ['ash_bloom', 'cinder_fan', 'ember_wall', 'ash_step'], { floors: [3, 4], escort: 1, keep: 290 }),
+    swordsman: N('swordsman', ['공허를 걷는 검객'], 'elite', 210, 84, 8, 20, 116, [38, 32], ['void_step_cut', 'offbeat_flurry', 'rift_cross'], { floors: [4], reel: 1.5 }),
+    witch: N('witch', ['잿불을 뿌리는 마녀', '꺼지지 않는 재의 마녀'], 'elite', 205, 78, 6, 18, 100, [36, 30], ['ash_bloom', 'cinder_fan', 'ember_wall', 'ash_step'], { floors: [3, 4], escort: 1, keep: 290 }),
     // Called by the houndmaster only: never placed in a room, worth nothing
     hound: N('hound', ['피사냥개'], 'beast', 30, 12, 0, 10, 168, [32, 24], ['hound_lunge', 'hound_bite'])
   };
@@ -24,13 +30,21 @@
   // Pairs that never share a duel: together their warnings leave no way through
   const ELITE_CLASH = [];
   const eliteClash = (a, b) => a === b || ELITE_CLASH.some(q => q.includes(a) && q.includes(b));
-  const SQUADS = [['shieldbearer', 'marksman', 'acolyte'], ['shieldbearer', 'marksman', 'raider'], ['raider', 'raider', 'acolyte'], ['shieldbearer', 'marksman', 'marksman'], ['shieldbearer', 'raider', 'acolyte', 'marksman'], ['raider', 'marksman', 'marksman'], ['shieldbearer', 'shieldbearer', 'acolyte']];
+  // Ordinary rooms of each floor. Deeper floors field more bodies and mixes that need an answer: who hides behind whom, who has to fall first
+  const SQUADS = {
+    1: [['shieldbearer', 'marksman', 'acolyte', 'raider'], ['raider', 'raider', 'acolyte', 'bloated'], ['shieldbearer', 'marksman', 'marksman', 'bloated'], ['shieldbearer', 'shieldbearer', 'acolyte', 'marksman'], ['raider', 'bloated', 'bloated', 'marksman']],
+    2: [['lancer', 'shieldbearer', 'marksman', 'marksman', 'raider'], ['lancer', 'lancer', 'acolyte', 'bloated', 'raider'], ['shieldbearer', 'shieldbearer', 'acolyte', 'marksman', 'lancer'], ['raider', 'raider', 'raider', 'acolyte', 'bloated'], ['bloated', 'bloated', 'lancer', 'marksman', 'acolyte']],
+    3: [['warder', 'shieldbearer', 'raider', 'raider', 'marksman', 'bloated'], ['warder', 'lancer', 'lancer', 'marksman', 'marksman', 'shieldbearer'], ['lancer', 'acolyte', 'raider', 'raider', 'bloated', 'bloated'], ['warder', 'shieldbearer', 'shieldbearer', 'acolyte', 'marksman', 'lancer'], ['raider', 'raider', 'lancer', 'acolyte', 'marksman', 'marksman']],
+    4: [['warder', 'acolyte', 'raider', 'raider', 'lancer', 'shieldbearer', 'marksman'], ['warder', 'lancer', 'lancer', 'lancer', 'marksman', 'marksman', 'bloated'], ['warder', 'shieldbearer', 'shieldbearer', 'marksman', 'marksman', 'raider', 'acolyte'], ['raider', 'raider', 'lancer', 'bloated', 'bloated', 'bloated', 'acolyte'], ['warder', 'warder', 'raider', 'raider', 'lancer', 'marksman', 'shieldbearer']]
+  };
+  // late: rooms this many doors from the start hold one more. escort: ordinary enemies beside an elite. melee, ranged: how many may attack at once
+  const CROWD = { late: 3, escort: { 1: 2, 2: 2, 3: 3, 4: 3 }, melee: { 1: 2, 2: 2, 3: 3, 4: 3 }, ranged: { 1: 2, 2: 2, 3: 3, 4: 3 } };
   const ELITE_MODS = { berserk: { name: '광폭화', color: '#ff4d4d' }, flame_trail: { name: '화염 궤적', color: '#ff8a3c' }, split_barrage: { name: '분열 탄막', color: '#c07dff' }, vampiric: { name: '흡혈 오라', color: '#e0315a' } };
   const LAST_FLOOR = 4;
   // Multipliers for regular enemies on each floor
-  const FLOOR_SCALE = { 1: { hp: 1, dmg: 1, poise: 1, defense: 1 }, 2: { hp: 1.5, dmg: 1.35, poise: 1.23, defense: 1.27 }, 3: { hp: 2, dmg: 1.75, poise: 1.47, defense: 1.53 }, 4: { hp: 2.5, dmg: 2.1, poise: 1.7, defense: 1.8 } };
+  const FLOOR_SCALE = { 1: { hp: 1.25, dmg: 1.2, poise: 1, defense: 1 }, 2: { hp: 2.1, dmg: 1.65, poise: 1.23, defense: 1.27 }, 3: { hp: 3, dmg: 2.15, poise: 1.47, defense: 1.53 }, 4: { hp: 5, dmg: 2.9, poise: 1.7, defense: 1.8 } };
   // A boss takes its strength from the floor it stands on, so every boss of a floor is held to the same standard
-  const BOSS_FLOOR = { 1: { maxHp: 1050, maxPoise: 120, defense: 10, damage: 20 }, 2: { maxHp: 2000, maxPoise: 160, defense: 18, damage: 27 }, 3: { maxHp: 3100, maxPoise: 195, defense: 27, damage: 35 }, 4: { maxHp: 4320, maxPoise: 220, defense: 35, damage: 42 } };
+  const BOSS_FLOOR = { 1: { maxHp: 1500, maxPoise: 150, defense: 10, damage: 20 }, 2: { maxHp: 3400, maxPoise: 215, defense: 18, damage: 27 }, 3: { maxHp: 5400, maxPoise: 265, defense: 27, damage: 35 }, 4: { maxHp: 6300, maxPoise: 300, defense: 35, damage: 42 } };
   const B = (id, kind, name, title, floors, glow, o) => ({ id, kind, name, title, floors, glow, hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
   // floors: where the boss can appear
   const BOSSES = [
@@ -75,6 +89,7 @@
   const COVENANTS = [
     Q('blood_frenzy', '피의 광기', 5, 0.08, { lore: '저들도 피 냄새를 맡았다', mod: { enemyDamage: 0.2 }, text: l => `적 공격력 +${l * 20}%` }),
     Q('iron_trial', '강철의 시련', 5, 0.08, { lore: '무른 적에게서는 배울 것이 없다', mod: { enemyHp: 0.2 }, text: l => `적과 보스의 체력, 체간 +${l * 20}%` }),
+    Q('gathering_dead', '몰려드는 망자', 5, 0.06, { lore: '문을 열기도 전에 그들이 먼저 와 있다', mod: { enemyCount: 0.2 }, text: l => `방에 나오는 적의 수 +${l * 20}%. 늘어난 적은 골드와 조각을 주지 않음` }),
     Q('swift_curse', '신속의 저주', 5, 0.06, { lore: '죽음이 걸음을 재촉한다', mod: { enemySpeed: 0.08 }, text: l => `적의 이동과 탄 속도 +${l * 8}%` }),
     Q('dry_chalice', '메마른 성배', 5, 0.05, { lore: '잔은 비고 목은 탄다', mod: { heal: -0.15 }, text: l => `물약 회복량 -${l * 15}%` }),
     Q('last_sand', '꺼지는 모래', 5, 0.06, { lore: '모래는 누구도 기다리지 않는다', limit: LIMIT, text: l => `한 층에 ${LIMIT[l]}분. 넘기면 체력이 계속 감소` }),
@@ -100,7 +115,9 @@
     { name: '굶주린 성소', odds: [0.3, 0.36, 0.39, 0.42], cost: 0.45, item: 0.75, blessing: 0.3, min: 2, lift: 2, color: '#ff5a4a' },
     { name: '울부짖는 성소', odds: [0.1, 0.14, 0.21, 0.28], cost: 0.7, item: 1, blessing: 0, min: 3, lift: 2, color: '#ff2f3f' }
   ];
-  const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '모래가 다하기 전에 모두 쓰러뜨려라', timer: 30 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 강자를 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
+  // foe, elite, boss, chest: gold given, as [base, per floor]. price: what each grade costs, times [base + per floor]
+  const GOLD = { foe: [2, 1], elite: [12, 2], boss: [40, 15], chest: [14, 6], clutter: [2, 1], price: { Common: 30, Rare: 56, Epic: 100, Legendary: 165, Unique: 260 }, rise: [0.8, 0.2] };
+  const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '모래가 다하기 전에 모두 쓰러뜨려라', timer: 50 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 강자를 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
   const ROOM_NAME = { hub: '등불이 남은 거처', start: '어둠의 어귀', combat: '망자의 방', elite: '이름난 망자의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
-  DN.World = { BOSS_LOOT, CHESTS, SHRINES, ENEMIES, SQUADS, elitesOn, ELITE_CLASH, eliteClash, ELITE_MODS, LAST_FLOOR, FLOOR_SCALE, BOSS_FLOOR, BOSSES, bossesOn, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
+  DN.World = { BOSS_LOOT, CHESTS, SHRINES, GOLD, ENEMIES, SQUADS, CROWD, elitesOn, ELITE_CLASH, eliteClash, ELITE_MODS, LAST_FLOOR, FLOOR_SCALE, BOSS_FLOOR, BOSSES, bossesOn, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
 })(window.DungeonNight = window.DungeonNight || {});

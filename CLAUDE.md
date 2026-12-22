@@ -25,7 +25,7 @@
 
 ## 명령
 - `npm run build`: 소스를 `index.html`로 묶는다.
-- `npm test`: 빌드 후 번들 검증과 보스 회피 검사 (로컬 약 30초, GitHub에서는 준비 포함 약 3~4분)
+- `npm test`: 빌드 후 번들 검증 (로컬 약 15초, GitHub에서는 준비 포함 약 3~4분)
 - `npm run check`: 규칙 차단, 기획 수치, 자세 검사 (수 초, 브라우저 불필요. `npm test`에도 포함)
 - `npm run test:run`: 실제 입력 완주 테스트 (약 2~3분, `main` 반영 전)
 - `npm run package`: `Package/` 공유용 압축 파일 생성 (사용자가 요청할 때와 `main` 반영 때만)

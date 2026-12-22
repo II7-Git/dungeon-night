@@ -4,7 +4,9 @@
   "private": true,
   "description": "Dungeon Night - 2D quarter-view HD-2D pixel soulslike roguelite (dev tooling only; the game itself has zero runtime dependencies)",
   "scripts": {
-    "shots": "node tests/capture_preview.js"
+    "build": "node build.js",
+    "test": "node build.js && node tests/verify_bundle.js",
+    "shots": "node tests/scenes.js"
   },
   "devDependencies": {
     "playwright": "^1.66.1"

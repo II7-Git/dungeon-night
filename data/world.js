@@ -1,0 +1,35 @@
+// Enemies, bosses, meta progression, covenants and event rooms.
+(function (DN) {
+  'use strict';
+  const N = (kind, name, role, hp, poise, defense, damage, moveSpeed, hitbox, attacks, o = {}) => ({ kind, name, role, maxHp: hp, maxPoise: poise, defense, damage, moveSpeed, hitbox: { width: hitbox[0], height: hitbox[1] }, attacks, ...o });
+  const ENEMIES = {
+    shieldbearer: N('shieldbearer', ['납골당 방패병', '핏빛 방패병', '심연 방패병'], 'vanguard', 62, 30, 12, 13, 92, [34, 28], ['spear_thrust', 'shield_bash'], { shield: 0.65 }),
+    marksman: N('marksman', ['묘지 사수', '참회하는 사수', '공허 사수'], 'marksman', 36, 14, 0, 11, 104, [28, 24], ['aimed_bolt', 'triple_bolt']),
+    acolyte: N('acolyte', ['망자의 사제', '피의 사제', '심연의 사제'], 'support', 42, 16, 4, 12, 88, [28, 24], ['hex_circle', 'war_hymn']),
+    raider: N('raider', ['굶주린 돌격병', '피에 취한 돌격병', '타락한 돌격병'], 'raider', 48, 20, 4, 14, 142, [32, 26], ['leap_slash', 'cleaver_rush']),
+    elite: N('elite', ['무덤 집행관', '진홍 집행관', '왕좌의 집행관'], 'elite', 235, 90, 16, 20, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge'])
+  };
+  const SQUADS = [['shieldbearer', 'marksman', 'acolyte'], ['shieldbearer', 'marksman', 'raider'], ['raider', 'raider', 'acolyte'], ['shieldbearer', 'marksman', 'marksman'], ['shieldbearer', 'raider', 'acolyte', 'marksman'], ['raider', 'marksman', 'marksman'], ['shieldbearer', 'shieldbearer', 'acolyte']];
+  const ELITE_MODS = { berserk: { name: '광폭화', color: '#ff4d4d' }, flame_trail: { name: '화염 궤적', color: '#ff8a3c' }, split_barrage: { name: '분열 탄막', color: '#c07dff' }, vampiric: { name: '흡혈 오라', color: '#e0315a' } };
+  const FLOOR_SCALE = { 1: { hp: 1, dmg: 1 }, 2: { hp: 1.65, dmg: 1.5 }, 3: { hp: 2.5, dmg: 2.1 } };
+  const B = (id, kind, name, title, floor, maxHp, maxPoise, defense, damage, o) => ({ id, kind, name, title, floor, maxHp, maxPoise, defense, damage, hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
+  const BOSSES = {
+    1: B('boss_gravebearer', 'gravekeeper', '무덤을 짊어진 자, 오르반', '마지막 장례를 치르는 종지기', 1, 1050, 120, 10, 20, { moveSpeed: 84, ultimatePattern: 'funeral_knell', ultimateCooldown: 26, phase2EnvEffect: { torchColor: 'violet', glow: '#9444ec', ambientTint: 'rgba(16,10,40,0.58)', particle: '#a9fff0' }, phase1Patterns: ['bell_sweep', 'tomb_slam', 'ghost_toll'], phase2Patterns: ['double_bell_slam', 'grave_spikes', 'ghost_toll', 'bell_sweep', 'pillar_breaker_charge'], guaranteedDropId: 'wpn_funeral_bell' }),
+    2: B('boss_crimson_prelate', 'archbishop', '핏빛 대주교 베르나딘', '네 손으로 기도하는 자', 2, 2000, 165, 20, 30, { moveSpeed: 110, ultimatePattern: 'crimson_mass', ultimateCooldown: 28, phase2EnvEffect: { torchColor: 'violet', glow: '#c0315a', ambientTint: 'rgba(40,4,24,0.56)', particle: '#ff5a5a' }, phase1Patterns: ['scythe_arc', 'blood_fan', 'blood_pools'], phase2Patterns: ['scythe_boomerang', 'crimson_rain', 'dash_reap', 'blood_fan', 'pillar_breaker_charge'], guaranteedDropId: 'wpn_crimson_reaper' }),
+    3: B('boss_abyss_sovereign', 'sovereign', '심연의 찬탈자 말코르', '꺼지지 않는 왕관의 주인', 3, 3200, 220, 35, 42, {
+      moveSpeed: 118, ultimatePattern: 'abyssal_cataclysm_judgment', ultimateCooldown: 30, phase2EnvEffect: { torchColor: 'violet', glow: '#a855f7', ambientTint: 'rgba(24,6,40,0.60)', particle: '#c07dff' },
+      phase1Patterns: ['delayed_sweeping_cleave', 'two_hit_combo_thrust', 'abyss_orb_fan'], phase2Patterns: ['delayed_triple_cleave', 'pillar_breaker_charge', 'abyss_nova_ring', 'gravity_rune_rain'],
+      hasHiddenPhase: true, hiddenPhaseTitle: '타락한 심연의 마왕', hiddenPhaseHpRefill: 1, hiddenPhaseVisual: { addDemonWings: true, wingColor: '#7f1d1d', auraColor: '#dc2626' }, hiddenPhaseEnvEffect: { torchColor: 'red', glow: '#ef4444', ambientTint: 'rgba(36,4,10,0.58)', particle: '#ff7a3c' },
+      hiddenPhasePatterns: ['demon_wing_shockwave', 'crimson_meteor_barrage', 'delayed_abyssal_cross', 'pillar_breaker_charge', 'delayed_triple_cleave'], guaranteedDropId: 'wpn_sovereign_halberd' })
+  };
+  const S = (id, name, key, step, max, cost, fmt) => ({ id, name, key, step, max, cost, fmt });
+  const STATS = [S('maxHp', '최대 체력', 'maxHp', 12, 8, 18, '+12'), S('maxStamina', '최대 스태미나', 'maxStamina', 8, 6, 16, '+8'), S('attackPower', '기본 공격력', 'attackPower', 0.8, 8, 24, '+8%'), S('defense', '기본 방어력', 'defense', 5, 6, 18, '+5'), S('moveSpeed', '이동 속도', 'moveSpeed', 6, 5, 20, '+6')];
+  const T = (id, name, cost, description, stats) => ({ id, name, cost, description, stats: stats || null });
+  const TRAITS = [T('unyielding', '불굴의 의지', 90, '런마다 한 번, 쓰러진 자리에서 체력 25%로 일어선다.'), T('spare_lantern', '여분의 등불', 80, '최대 목숨이 1 늘어난다.', { maxLives: 1 }), T('desperate_hunger', '사투의 갈망', 60, '체력이 35% 아래면 공격력이 25% 오른다.'), T('greedy_eye', '탐욕의 시선', 70, '전리품이 더 자주, 더 좋은 등급으로 떨어진다.'), T('keen_edge', '예리한 일격', 55, '치명타 확률이 8% 오른다.', { critChance: 0.08 }), T('fatal_verdict', '치명적 심판', 60, '치명타 배율이 0.35 오른다.', { critMult: 0.35 }), T('chosen_arms', '선별된 무구', 50, '시작 무기 하나가 희귀 등급으로 벼려진다.'), T('blood_drinker', '피의 흡수', 65, '적을 쓰러뜨리면 체력을 조금 되찾는다.'), T('still_mind', '명경지수', 70, '퍼펙트 패링과 회피의 판정이 너그러워진다.'), T('abyss_hunter', '심연 사냥꾼', 85, '보스와 정예에게 주는 피해가 15% 늘고 스킬이 15% 빨리 돌아온다.')];
+  const UTILS = [T('restock', '상인 재입고', 40, '상점마다 한 번, 골드로 물건을 바꿀 수 있다.'), T('extra_chalice', '여분의 성배', 45, '시작 물약의 횟수가 1 늘어난다.'), T('travel_funds', '여비 지원', 35, '60골드를 지니고 출정한다.'), T('dismantle', '무구 분해', 45, '바닥의 장비를 F로 분해해 피의 조각을 얻는다.')];
+  const Q = (id, name, bonus, description, mod) => ({ id, name, bonus, description, mod });
+  const COVENANTS = [Q('blood_frenzy', '피의 광기', 0.25, '적의 공격력이 20% 오른다.', { enemyDamage: 1.2 }), Q('iron_trial', '강철의 시련', 0.25, '적과 보스의 체력과 체간이 20% 오른다.', { enemyHp: 1.2 }), Q('dry_chalice', '메마른 성배', 0.2, '물약 회복량이 25% 줄어든다.', { heal: 0.75 }), Q('swift_curse', '신속의 저주', 0.2, '적의 이동과 탄이 15% 빨라진다.', { enemySpeed: 1.15 })];
+  const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '시간 안에 적을 모두 쓰러뜨려라', timer: 30 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 집행관을 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
+  const ROOM_NAME = { hub: '시작 거점', start: '층의 입구', combat: '전투의 방', elite: '정예의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
+  DN.World = { ENEMIES, SQUADS, ELITE_MODS, FLOOR_SCALE, BOSSES, STATS, TRAITS, UTILS, COVENANTS, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
+})(window.DungeonNight = window.DungeonNight || {});

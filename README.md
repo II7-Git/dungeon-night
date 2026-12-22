@@ -1,6 +1,18 @@
 # Dungeon Night
 
-2D 쿼터뷰 HD-2D 도트 다크 판타지 소울라이크 로그라이트 웹 게임. 외부 런타임 의존성 없음.
+2D 쿼터뷰 HD-2D 도트 다크 판타지 소울라이크 로그라이트 웹 게임. 외부 런타임 의존성이 없습니다.
 
-- 아트 초안(Gate 1-A): `tests/art_preview.html`을 브라우저로 열기
+## 실행
+`index.html`을 브라우저로 열면 됩니다. 서버와 설치가 필요 없습니다.
+
+## 조작
+WASD 이동 · 마우스 조준 · 좌클릭 공격 · 우클릭 무기별 보조 행동 · Space 구르기 · Q 스킬 · R 물약 · 1/2/Tab 무기 교체 · E 상호작용 · F 분해 · Esc 일시정지
+
+## 개발
+```
+npm install
+npm run build   # 소스를 index.html 하나로 묶음
+npm test        # 번들 검증
+```
 - 계약 · QA 로그: `docs/QA_AND_BUG_LOG.md`
+- 아트 초안(Gate 1-A): `tests/art_preview.html`

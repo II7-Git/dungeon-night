@@ -49,7 +49,9 @@
     plate: { metal: 'steel', trim: 'gold', cloth: 'black', sleeve: 'iron', glove: 'steel', boot: 'steel', greave: 'steel', cape: 'crimson', plume: 'crimson', tabard: 'crimson', eye: 'glowGold' },
     dark: { metal: 'dark', trim: 'bronze', cloth: 'black', sleeve: 'black', glove: 'dark', boot: 'dark', greave: 'dark', cape: 'navy', plume: 'navy', tabard: 'navy', eye: 'glowCyan' },
     blood: { metal: 'blood', trim: 'gold', cloth: 'black', sleeve: 'dark', glove: 'blood', boot: 'blood', greave: 'blood', cape: 'black', plume: 'ivory', tabard: 'black', eye: 'glowRed' },
-    leather: { metal: 'leather', trim: 'bronze', cloth: 'black', sleeve: 'moss', glove: 'leather', boot: 'leather', cape: 'moss', plume: 'moss', tabard: 'moss', eye: 'glowGold', light: true }
+    leather: { metal: 'leather', trim: 'bronze', cloth: 'black', sleeve: 'moss', glove: 'leather', boot: 'leather', cape: 'moss', plume: 'moss', tabard: 'moss', eye: 'glowGold', light: true },
+    gilded: { metal: 'gold', trim: 'ivory', cloth: 'black', sleeve: 'bronze', glove: 'gold', boot: 'bronze', greave: 'gold', cape: 'ivory', plume: 'ivory', tabard: 'ivory', eye: 'glowGold' },
+    abyss: { metal: 'obsidian', trim: 'gold', cloth: 'black', sleeve: 'dark', glove: 'obsidian', boot: 'obsidian', greave: 'obsidian', cape: 'violet', plume: 'violet', tabard: 'violet', eye: 'glowViolet' }
   };
   function wield(F, J, look, side = 'R', dir = J.wdir) { if (!look) return; const b = WA.frame(F, J['ha' + side], dir, ['pistol', 'rifle', 'cannon', 'crossbow'].includes(look.style) ? [0, 0, 1] : look.style === 'scythe' || look.style === 'halberd' ? [1, 0.8, -0.2] : ['axe', 'bow', 'cleavers', 'katana'].includes(look.style) ? [0, 1, -0.4] : null); WA.draw(F, b, look.style === 'crossbow' ? { ...look, _side: V.norm(V.cross(dir, [0, 0, 1])) } : look); }
 

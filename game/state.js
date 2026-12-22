@@ -57,6 +57,7 @@
   G.showBanner = (text, color, dur = 2.6, sub = '') => { S.banner = { text, color, t: dur, dur, sub }; };
   G.say = (text, dur = 2) => { S.toast = { text, t: dur }; };
   G.text = (x, y, text, color, size = 14) => S.texts.spawn({ x, y, vy: -46, text: String(text), color, size, t: 0, life: 0.85 });
+  G.damageText = (x, y, text, color, size) => { if (DN.Settings.v.numbers) G.text(x, y, text, color, size); };
   G.spark = (x, y, n, cols, sp, up = 70) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (0.3 + Math.random()); S.parts.spawn({ x, y, z: 10 + Math.random() * 22, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: up * (0.3 + Math.random()), l: 0.3 + Math.random() * 0.45, c: cols[i % cols.length], s: Math.random() < 0.3 ? 4 : 2, g: 260 }); } };
 
   // ---------- rooms ----------

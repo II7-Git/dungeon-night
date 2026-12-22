@@ -1,13 +1,20 @@
 // Attacks of the elites that belong to a floor. Shared step helpers come from ai.js; who appears where is in data/world.js.
 (function (DN) {
   'use strict';
-  const S = DN.state, G = DN.Game, A = DN.AI, C = DN.Combat, { findSafePlacement } = DN.Core, sin = Math.sin, cos = Math.cos, sfx = id => DN.Audio.play(id), { step, cone, line, circ, ring, inRoom, rnd, toP } = A.kit, glow = A.glow;
+  const S = DN.state, G = DN.Game, A = DN.AI, C = DN.Combat, { findSafePlacement } = DN.Core, sin = Math.sin, cos = Math.cos, sfx = id => DN.Audio.play(id), { strip, step, cone, line, circ, ring, bullet, mark, inRoom, rnd, toP } = A.kit, glow = A.glow;
   const pack = e => S.enemies.filter(q => q.master === e && !q.dead);
   // What an elite set in motion stops with it: dead, staggered or replaced by the next room
   const downed = e => e.dead || e.staggerT > 0 || !S.enemies.includes(e);
   const tether = (e, to, life, o = {}) => S.zones.push({ kind: 'tether', owner: 'fx', src: e, x: e.x, y: e.y, to, r: 0, t: 0, life, color: '#8a8494', ...o });
   // A toll that stands still for `from` seconds and then spreads. gap: where the ring is broken, w: half its width
   const toll = (e, from, gap, o = {}) => { ring(e, { from, gap, r: 40, grow: 250 * G.mod('enemySpeed'), life: from + 2.1, off: z => z.t < z.from && downed(e), ...o }); G.later(from, () => { if (!downed(e)) { sfx('toll'); S.shake = Math.max(S.shake, 4); } }, e); };
+
+  // Gone in one place and standing in another; an afterimage stays behind. The strike always waits until it can be seen again
+  const warp = (e, x, y) => { S.zones.push({ kind: 'after', owner: 'fx', actor: e.kind, x: e.x, y: e.y, facing: e.facing, anim: e.anim, at: e.at, t: 0, life: 0.4, color: glow(e) }); G.spark(e.x, e.y - 24, 12, [glow(e), '#ffffff'], 130, 60); const r = inRoom(x, y), q = findSafePlacement(S.currentRoom, r.x, r.y, 30, { half: e.w / 2, reserve: false }); e.x = q.x; e.y = q.y; e.facing = toP(e); G.spark(e.x, e.y - 24, 16, [glow(e), '#ffffff'], 170, 80); sfx('roll'); };
+  const EMBER = '#ff7a2c', FIRES = 9;
+  // Burning ground of the witch. The oldest fire goes out when there are too many, so there is always somewhere to stand
+  const scorch = (e, x, y, r, life) => { C.lingering(x, y, r, life, e.damage * 0.3, { color: EMBER, modifiers: [] }, 'e'); const z = S.zones[S.zones.length - 1]; z.src = e; z.off = () => !S.enemies.includes(e); const l = S.zones.filter(q => q.kind === 'field' && q.src === e && !q.dead); if (l.length > FIRES) l[0].dead = true; };
+  const through = (x, y, a, len, w) => ({ k: 'line', x: x - cos(a) * len / 2, y: y - sin(a) * len / 2, a, len, w });
 
   Object.assign(A.ATTACKS, {
     // ---------- bellkeeper: rings that come off the beat, each broken somewhere else ----------
@@ -34,6 +41,23 @@
     },
     // Swung at arm's length: standing close is as safe as standing far
     hook_sweep: { range: 185, run: e => [step('slash_right', 0.88, 0.75, () => ({ k: 'ring', x: e.x, y: e.y - 8, r0: 84, r1: 186 }), { fire2: () => { const a = e.facing; for (const o of [-1.2, 0.4, 2]) tether(e, [e.x + cos(a + o) * 178, e.y - 8 + sin(a + o) * 178], 0.24); } })] },
-    iron_slam: { range: 125, run: e => [step('overhead_slam', 0.8, 0.3, circ(e, 66, 66), { heavy: true, dmg: 1.1, fire2: () => { S.shake = 6; sfx('boom'); } }), step('overhead_slam', 0.62, 0.85, circ(e, 78, 72), { heavy: true, dmg: 1.2, fire2: () => { S.shake = 7; sfx('boom'); } })] }
+    iron_slam: { range: 125, run: e => [step('overhead_slam', 0.8, 0.3, circ(e, 66, 66), { heavy: true, dmg: 1.1, fire2: () => { S.shake = 6; sfx('boom'); } }), step('overhead_slam', 0.62, 0.85, circ(e, 78, 72), { heavy: true, dmg: 1.2, fire2: () => { S.shake = 7; sfx('boom'); } })] },
+
+    // ---------- paladin: the shield covers the front, so every attack ends turned away from someone who moved ----------
+    shield_rush: { range: 400, min: 130, run: e => [step('guard', 0.85, 1.05, line(e, 330, 62), { charge: { dist: 300, speed: 700 }, dmg: 1.1 })] },
+    oath_cleave: { range: 145, run: e => [step('slash_right', 0.78, 0.3, cone(e, 138, 2.2), { lunge: 24 }), step('overhead_slam', 0.85, 1, line(e, 205, 54), { delayed: true, heavy: true, dmg: 1.25, fire2: () => { S.shake = 6; sfx('boom'); } })] },
+    mirror_rays: { range: 460, rest: 6, run: e => [step('cast', 0.8, 2.1, null, { fire: () => { sfx('magic'); const a = toP(e), off = () => downed(e), fan = (list, t) => list.forEach(o => strip(e, { k: 'line', x: e.x, y: e.y - 8, a: a + o, len: 460, w: 24 }, t, e.damage * 0.85, { off, sound: 'magic' })); fan([-0.84, -0.42, 0, 0.42, 0.84], 0.8); G.later(0.55, () => { if (!downed(e)) fan([-1.05, -0.63, -0.21, 0.21, 0.63, 1.05], 0.8); }, e); } })] },
+
+    // ---------- swordsman: steps through the void and strikes off the beat. Parried or seen through, it reels ----------
+    void_step_cut: { range: 440, run: e => [step('cast', 0.45, 0.04, null, { fire: () => { const p = S.player, a = toP(e) + rnd(-0.7, 0.7); warp(e, p.x + cos(a) * 92, p.y + sin(a) * 74); } }), step('slash_right', 0.66, 0.95, cone(e, 134, 2.1), { lunge: 26, dmg: 1.15 })] },
+    offbeat_flurry: { range: 145, run: e => [step('slash_right', 0.64, 0.14, cone(e, 130, 2), { lunge: 28, dmg: 0.9 }), step('slash_left', 0.42, 0.2, cone(e, 130, 2), { lunge: 28, dmg: 0.9 }), step('cast', 0.3, 0.04, null, { fire: () => { const p = S.player, a = toP(e) + e.strafe * 1.7; warp(e, p.x + cos(a) * 118, p.y + sin(a) * 92); } }), step('thrust', 1, 1.1, line(e, 215, 36), { delayed: true, lunge: 70, dmg: 1.25 })] },
+    rift_cross: { range: 460, rest: 5.5, run: e => [step('slash_left', 0.75, 1.6, null, { fire: () => { sfx('magic'); const p = S.player, x = p.x, y = p.y - 8, a = rnd(0, Math.PI), off = () => downed(e), cut = (o, t) => [0, Math.PI / 2].forEach(k => strip(e, through(x, y, a + o + k, 340, 34), t, e.damage, { off, sound: 'heavy' })); cut(0, 0.8); G.later(0.6, () => { if (!downed(e)) cut(Math.PI / 4, 0.85); }, e); } })] },
+
+    // ---------- witch: takes the floor away piece by piece ----------
+    ash_bloom: { range: 540, rest: 4, run: e => [step('cast', 0.7, 0.8, null, { fire: () => { const p = S.player, a = rnd(0, 6.28); [[p.mvx * 50, p.mvy * 50], [cos(a) * 125, sin(a) * 100], [-cos(a) * 125, -sin(a) * 100]].forEach(([x, y], i) => { const q = inRoom(p.x + x, p.y - 8 + y); mark(e, q.x, q.y, 52, 0.9 + i * 0.25, e.damage, { color: EMBER, then: (u, v) => scorch(e, u, v, 38, 5.5) }); }); } })] },
+    cinder_fan: { range: 460, run: e => { const fan = (n, w) => { sfx('magic'); const a = toP(e); for (let i = 0; i < n; i++) bullet(e, a + (i / (n - 1) - 0.5) * w, 235, { color: EMBER, dmg: e.damage * 0.7 }); }; return [step('cast', 0.75, 0.1, null, { fire: () => fan(7, 1.7) }), step('cast', 0.6, 0.9, null, { fire: () => fan(6, 1.42) })]; } },
+    ember_wall: { range: 480, min: 110, rest: 8, run: e => [step('slash_right', 0.75, 1, null, { fire: () => { sfx('magic'); const p = S.player, x = p.x, y = p.y - 8, a = toP(e) + Math.PI / 2, off = () => downed(e); strip(e, through(x, y, a, 370, 46), 0.95, e.damage, { color: EMBER, off, sound: 'boom' }); G.later(0.95, () => { if (!downed(e)) for (let i = -2; i <= 2; i++) { const u = x + cos(a) * i * 72, v = y + sin(a) * i * 72; if (u > 20 && v > 10 && u < S.currentRoom.w - 20 && v < S.currentRoom.h - 10) scorch(e, u, v, 30, 4.5); } }, e); } })] },
+    // Cornered, she bursts and is gone. The wait before it is the time to strike
+    ash_step: { range: 125, rest: 7, run: e => [step('cast', 0.7, 0.2, circ(e, 98), { parry: false, dmg: 0.9, fire2: () => { sfx('boom'); G.spark(e.x, e.y - 16, 26, [EMBER, '#ffcf4a', '#4a4552'], 240, 120); } }), step('cast', 0.25, 0.7, null, { fire: () => { const p = S.player; let best = null, far = -1; for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * Math.PI, q = inRoom(e.x + cos(a) * 270, e.y + sin(a) * 270), d = Math.hypot(q.x - p.x, q.y - p.y); if (d > far) { far = d; best = q; } } warp(e, best.x, best.y); } })] }
   });
 })(window.DungeonNight = window.DungeonNight || {});

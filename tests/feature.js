@@ -9,11 +9,11 @@ const args = process.argv.slice(2), list = args.includes('--list'), base = args.
 const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21', '22', '23', 'B'], MAP = [
   [/^data\/items\.js$/, ['every', 'text', '05', '06', '09', '10', '11', '12', '15', '16', '18', '19', '22', '24', '25', 'A', 'B', 'D', 'ui'], ['weapon_power', 'dodge_check']],
   [/^data\/art_palettes\.js$/, ['every', ...BOSS, '17', '19', '24', 'ui'], []],
-  [/^engine\/(actor_art|boss_art|rig|weapon_art)\.js$/, ['every', ...BOSS, '19', '25', '26', 'ui'], []], [/^engine\/elite_art\.js$/, ['every', '26'], []],
+  [/^engine\/(actor_art|boss_art|rig|weapon_art)\.js$/, ['every', ...BOSS, '19', '25', '26', '27', 'ui'], []], [/^engine\/elite_art\.js$/, ['every', '26', '27'], []],
   [/^engine\/(env_art|pixel|ui_art)\.js$/, ['every', ...BOSS, '01', '03', '13', '19', '25', 'C', 'ui'], []],
   [/^engine\/(audio|settings)\.js$/, ['14', '17', '24', 'ui'], []],
-  [/^game\/ai\.js$/, ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', '26', 'D'], ['dodge_check']],
-  [/^game\/elite_ai\.js$/, ['every', '04', '26', 'B'], ['dodge_check']],
+  [/^game\/ai\.js$/, ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', '26', '27', 'D'], ['dodge_check']],
+  [/^game\/elite_ai\.js$/, ['every', '04', '26', '27', 'B'], ['dodge_check']],
   [/^game\/boss_ai\.js$/, [...BOSS, '12', '15', '16', '17'], ['dodge_check']],
   [/^game\/render\.js$/, ['every', ...BOSS, '13', '14', '17', '19', '24', 'ui'], []],
   [/^(game\/ui\.js|src\/(style\.css|template\.html))$/, ['text', '04', '06', '09', '12', '13', '14', '15', '17', '18', '25', 'D', 'E', 'ui'], []],
@@ -26,8 +26,8 @@ const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21'
 // data/world.js holds every rule value of the game, so it is picked by the table that changed, not by the file.
 // A name that is not here (LAST_FLOOR, N, a new table) runs everything.
 // A line that declares several goes by its first name: SALVAGE_RATE with SHARD_RATE; LIMIT, LIMIT_RULE and CAP with Q
-const FOES = ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', '26', 'D'], LORDS = [...FOES, '18', 'ui'], UPGRADES = ['text', '05', '06', '11', '12', '14', '15', '16', '18', '24', 'D', 'E', 'ui'], OATHS = ['text', '05', '06', '12', '15', '16', '18', '20', '24', 'E', 'ui'], ROOMS = ['03', '04', '15', '18', '24', 'D', 'ui'], VALUES = {
-  ENEMIES: [FOES, ['dodge_check']], elitesOn: [['04', '26', 'D'], ['dodge_check']], ELITE_CLASH: [['04', '26', 'D'], ['dodge_check']], eliteClash: [['04', '26', 'D'], ['dodge_check']], SQUADS: [FOES, []], ELITE_MODS: [FOES, []], FLOOR_SCALE: [FOES, ['dodge_check']], BOSS_FLOOR: [FOES, ['dodge_check']], B: [LORDS, ['dodge_check']], BOSSES: [LORDS, ['dodge_check']], bossesOn: [LORDS, ['dodge_check']],
+const FOES = ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', '26', '27', 'D'], LORDS = [...FOES, '18', 'ui'], UPGRADES = ['text', '05', '06', '11', '12', '14', '15', '16', '18', '24', 'D', 'E', 'ui'], OATHS = ['text', '05', '06', '12', '15', '16', '18', '20', '24', 'E', 'ui'], ROOMS = ['03', '04', '15', '18', '24', 'D', 'ui'], VALUES = {
+  ENEMIES: [FOES, ['dodge_check']], elitesOn: [['04', '26', '27', 'D'], ['dodge_check']], ELITE_CLASH: [['04', '26', '27', 'D'], ['dodge_check']], eliteClash: [['04', '26', '27', 'D'], ['dodge_check']], SQUADS: [FOES, []], ELITE_MODS: [FOES, []], FLOOR_SCALE: [FOES, ['dodge_check']], BOSS_FLOOR: [FOES, ['dodge_check']], B: [LORDS, ['dodge_check']], BOSSES: [LORDS, ['dodge_check']], bossesOn: [LORDS, ['dodge_check']],
   S: [UPGRADES, ['weapon_power']], STATS: [UPGRADES, ['weapon_power']], T: [UPGRADES, ['weapon_power']], TRAITS: [UPGRADES, ['weapon_power']], UTILS: [UPGRADES, []], Q: [OATHS, []], COVENANTS: [OATHS, []], SHARD_RATE: [['07', '11', '12', '16', 'E'], []],
   BOSS_LOOT: [['15', '18', '24'], []], CHESTS: [ROOMS, []], SHRINES: [ROOMS, []], EVENTS: [['04', '13', '15', '18', 'D', 'ui'], []], ROOM_NAME: [['04', '13', '15', '18', 'D', 'ui'], []]
 };

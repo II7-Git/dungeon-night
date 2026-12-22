@@ -3,10 +3,11 @@
 // It also fails a pattern that cannot hit a player who just stands there.
 // Elites are tested attack by attack at their fastest (enraged and blessed) and with the scattering shots, and then in whole fights:
 // alone and in every pair that data/world.js lets into a duel.
-//   node tests/dodge_check.js [boss id, elite kind or pattern, comma separated] [--clash]
+//   node tests/dodge_check.js [boss id, elite kind or pattern, comma separated] [--clash] [--long]
 //   --clash: also fights the pairs that are kept apart, to see whether they still have to be
+//   --long: 25 second fights from 16 starts each, for a new elite or a new pair
 const path = require('path'), launch = require('./browser'), url = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g, '/'), args = process.argv.slice(2), clash = args.includes('--clash'), names = args.find(a => !a.startsWith('--')), only = names ? names.split(',') : null;
-const TRIES = 700, SEEDS = [11, 47], FIGHT = { seconds: 9, tries: 2500 };
+const long = args.includes('--long'), TRIES = 700, SEEDS = [11, 47], FIGHT = long ? { seconds: 25, tries: 4000, seeds: [11, 47, 3, 8, 21, 60, 77, 90] } : { seconds: 9, tries: 2500, seeds: SEEDS };
 
 // Shared by both kinds of test. attempt(plan) plays a list of [direction, roll] steps and says when it was hit, or that it got through
 const tools = () => {
@@ -63,7 +64,7 @@ const elites = ({ list, floor, name, seconds, seeds, tries }) => {
   }, clash)).map(j => ({ ...j, boss: j.list.map(q => q.join(' ')).join(' + '), phase: 'floor ' + j.floor, elite: true, name: j.name || '', label: j.name || 'fight' })).filter(j => !only || only.includes(j.name) || j.list.some(q => only.includes(q[0]))); await first.close();
   // An ultimate that asks for an action other than dodging is proven in verify_bundle.js instead
   const ACT = ['shroud_rite'], todo = [...jobs.filter(j => !ACT.includes(j.name)), ...duels], title = j => j.elite ? `${j.phase} ${j.boss} ${j.label}` : `${j.boss} phase ${j.phase} ${j.name}`; let next = 0, bad = 0; const rows = [];
-  await Promise.all(Array.from({ length: 5 }, async () => { let p = await open(); while (next < todo.length) { const j = todo[next++], r = await (j.elite ? p.evaluate(elites, { ...j, seconds: FIGHT.seconds, seeds: SEEDS, tries: j.name ? TRIES : FIGHT.tries }) : p.evaluate(inPage, { ...j, seeds: SEEDS, tries: TRIES })); rows.push([j, r]); } await p.close(); }));
+  await Promise.all(Array.from({ length: 5 }, async () => { let p = await open(); while (next < todo.length) { const j = todo[next++], r = await (j.elite ? p.evaluate(elites, { ...j, seconds: FIGHT.seconds, seeds: j.name ? SEEDS : FIGHT.seeds, tries: j.name ? TRIES : FIGHT.tries }) : p.evaluate(inPage, { ...j, seeds: SEEDS, tries: TRIES })); rows.push([j, r]); } await p.close(); }));
   for (const [j, r] of rows.sort((x, y) => todo.indexOf(x[0]) - todo.indexOf(y[0]))) { const f = r.filter(q => !q.done); if (!r.some(q => q.idle)) { bad++; console.log(`FAIL ${title(j)}: never hits a player who stands still`); } if (f.length) bad++; if (f.length || only) console.log(`${f.length ? 'FAIL' : 'ok  '} ${title(j)}: ${r.map(q => `${['near', 'far', 'corner'][q.far]} ${q.done ? q.n + ' tries' : 'never past ' + q.at + 's'}`).join(', ')}`); }
   await b.close(); console.log(bad ? `DODGE FAIL (${bad} of ${todo.length} patterns)` : `DODGE PASS (${todo.length} patterns)`, `${((Date.now() - t0) / 1000).toFixed(0)}s`); if (bad) process.exitCode = 1;
 })();

@@ -12,6 +12,11 @@
     bellkeeper: N('bellkeeper', ['금 간 종의 묘지기'], 'elite', 235, 90, 16, 20, 84, [44, 36], ['toll_waves', 'hammer_toll', 'knell_swing'], { floors: [1] }),
     houndmaster: N('houndmaster', ['피사냥개 조련사'], 'elite', 215, 84, 14, 18, 108, [40, 32], ['call_hounds', 'set_on', 'whip_crack', 'whip_sweep'], { floors: [2], escort: 1, keep: 190 }),
     torturer: N('torturer', ['녹슨 사슬의 고문관', '핏빛 사슬의 고문관'], 'elite', 235, 90, 16, 20, 94, [46, 36], ['chain_drag', 'hook_sweep', 'iron_slam'], { floors: [1, 2] }),
+    // shield: share of frontal damage taken away, mirror: throws shots back and opens only to a parry or from behind, turn: how fast it turns
+    paladin: N('paladin', ['거울 방패의 성기사'], 'elite', 215, 90, 14, 20, 88, [44, 36], ['shield_rush', 'oath_cleave', 'mirror_rays'], { floors: [3], shield: 0.8, mirror: true, turn: 2.2 }),
+    // reel: seconds it is thrown off balance when an attack is parried or seen through
+    swordsman: N('swordsman', ['공허를 걷는 검객'], 'elite', 200, 84, 8, 20, 116, [38, 32], ['void_step_cut', 'offbeat_flurry', 'rift_cross'], { floors: [4], reel: 1.5 }),
+    witch: N('witch', ['잿불을 뿌리는 마녀', '꺼지지 않는 재의 마녀'], 'elite', 195, 78, 6, 18, 100, [36, 30], ['ash_bloom', 'cinder_fan', 'ember_wall', 'ash_step'], { floors: [3, 4], escort: 1, keep: 290 }),
     // Called by the houndmaster only: never placed in a room, worth nothing
     hound: N('hound', ['피사냥개'], 'beast', 30, 12, 0, 10, 168, [32, 24], ['hound_lunge', 'hound_bite'])
   };

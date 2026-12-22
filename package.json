@@ -1,10 +1,11 @@
 {
   "name": "dungeon-night",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Dungeon Night - 2D quarter-view HD-2D pixel soulslike roguelite (dev tooling only; the game itself has zero runtime dependencies)",
   "scripts": {
     "build": "node build.js",
+    "package": "node package.js",
     "test": "node build.js && node tests/verify_bundle.js",
     "test:run": "node tests/final_run.js",
     "shots": "node tests/scenes.js"

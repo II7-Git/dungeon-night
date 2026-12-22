@@ -40,7 +40,7 @@
 
 | 함수 | 스냅샷 |
 | :-- | :-- |
-| `Art.drawActor(ctx, s)` | `{kind,x,y,facing,anim,t,gear?,weapon?,flash?,alpha?,wings?,variant?,layer?}` |
+| `Art.drawActor(ctx, s)` | `{kind,x,y,facing,anim,t,gear?,weapon?,flash?,flashAlpha?,alpha?,wings?,variant?,layer?}` |
 | `Art.drawProp(ctx, s)` | `{kind,x,y,time?,floor?,open?,layer?}` |
 | `Art.drawFlame(ctx, s)` | `{x,y,time,size,color}` |
 | `Art.drawGlow(ctx, s)` | `{x,y,radius,color,alpha}` |

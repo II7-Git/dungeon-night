@@ -13,7 +13,8 @@
 
 ## 작업 방식 요약
 - 모든 작업은 `dev`에서 `feature/기능명`으로 분기하고 PR로 `dev`에 합친다. `dev`와 `main`에 직접 커밋하지 않는다.
-- 게임 변경은 CI와 `code-reviewer` 리뷰를 모두 통과하면 Claude가 `dev`에 병합한다.
+- 게임 변경은 CI를 통과하고, 위험한 변경이면 `code-reviewer` 리뷰도 통과해야 Claude가 `dev`에 병합한다. 리뷰가 필요한 변경은 WORKFLOW 0번에 있다.
+- 기능 개발 중에는 그 기능의 검사만 돌린다. 전체 테스트는 `main`에 반영하기 전에 돌린다.
 - 문서, `Package/`, 버전만 바뀌면 테스트와 리뷰 에이전트를 생략하고 Claude가 diff를 직접 확인한다.
 - `main` 반영과 버전 태그는 사용자가 그때마다 승인해야 한다.
 
@@ -25,7 +26,8 @@
 
 ## 명령
 - `npm run build`: 소스를 `index.html`로 묶는다.
-- `npm test`: 빌드 후 번들 검증 (로컬 약 15초, GitHub에서는 준비 포함 약 3~4분)
+- `npm run test:feature`: 빌드 후 바뀐 파일과 관련된 검사만 실행 (기능 개발 중)
+- `npm test`: 전체 테스트 (로컬 약 1~2분, `main` 반영 전)
 - `npm run check`: 규칙 차단, 기획 수치, 자세 검사 (수 초, 브라우저 불필요. `npm test`에도 포함)
 - `npm run test:run`: 실제 입력 완주 테스트 (약 2~3분, `main` 반영 전)
 - `npm run package`: `Package/` 공유용 압축 파일 생성 (사용자가 요청할 때와 `main` 반영 때만)

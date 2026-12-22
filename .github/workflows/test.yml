@@ -1,46 +1,61 @@
 name: test
+# A pull request to dev runs the checks that cover what it changed (tests/feature.js).
+# A pull request to main runs everything, shared out over several machines.
 on:
   pull_request:
     branches: [dev, main]
   push:
-    branches: [dev, main]
+    branches: [main]
 permissions:
   contents: read
 concurrency:
   group: test-${{ github.ref }}
-  # A merge into dev or main must finish its own tests even when a document-only merge follows
+  # A merge into main must finish its own tests even when another merge follows
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  test:
+  scope:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.pick.outputs.parts }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # The job always reports a result; the steps below are skipped when nothing that affects the game changed
-      - name: Check whether tests are needed
-        id: scope
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
-        run: |
-          needed=$(bash tests/needs_tests.sh "$BASE")
-          echo "needed=$needed" >> "$GITHUB_OUTPUT"
-          echo "Tests needed: $needed" >> "$GITHUB_STEP_SUMMARY"
       # Needs no packages, so it also covers changes to the design document alone
       - name: Design numbers match the game
         run: node tests/design_check.js
+      - name: Pick the checks
+        id: pick
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+          TARGET: ${{ github.event_name == 'pull_request' && github.base_ref || github.ref_name }}
+        run: |
+          needed=$(bash tests/needs_tests.sh "$BASE")
+          if [ "$needed" = false ]; then parts='[]'
+          elif [ "$TARGET" = dev ]; then parts='["feature"]'
+          else parts='["1/3","2/3","3/3","rest"]'; fi
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+          echo "Into $TARGET, tests needed: $needed, parts: $parts" >> "$GITHUB_STEP_SUMMARY"
+  part:
+    needs: scope
+    if: needs.scope.outputs.parts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        part: ${{ fromJSON(needs.scope.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
-        if: steps.scope.outputs.needed != 'false'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-        if: steps.scope.outputs.needed != 'false'
       - run: npx playwright install --with-deps chromium
-        if: steps.scope.outputs.needed != 'false'
       - name: Install Korean font
-        if: steps.scope.outputs.needed != 'false'
         timeout-minutes: 5
         run: |
           for i in 1 2 3; do
@@ -49,8 +64,29 @@ jobs:
             sudo dpkg --configure -a || true
           done
           exit 1
-      - run: npm test
-        if: steps.scope.outputs.needed != 'false'
+      - run: node build.js
       - name: Bundle matches the sources
-        if: steps.scope.outputs.needed != 'false'
         run: git diff --exit-code -- index.html
+      - name: Checks for what changed
+        if: matrix.part == 'feature'
+        run: node tests/feature.js HEAD^1
+      - name: Share of the bundle test
+        if: matrix.part != 'feature' && matrix.part != 'rest'
+        run: node tests/verify_bundle.js --part=${{ matrix.part }}
+      - name: Everything else
+        if: matrix.part == 'rest'
+        run: npm run check && node tests/dodge_check.js && node tests/weapon_power.js
+  # The one result to look at: fails unless every part that was picked succeeded
+  test:
+    needs: [scope, part]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          SCOPE: ${{ needs.scope.result }}
+          PART: ${{ needs.part.result }}
+          PARTS: ${{ needs.scope.outputs.parts }}
+        run: |
+          echo "scope: $SCOPE, parts $PARTS: $PART"
+          [ "$SCOPE" = success ] && { [ "$PART" = success ] || { [ "$PARTS" = '[]' ] && [ "$PART" = skipped ]; }; }

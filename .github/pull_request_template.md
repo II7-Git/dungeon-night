@@ -5,7 +5,7 @@
 <!-- 검토했지만 쓰지 않은 방법과 이유 포함 -->
 
 ## 확인
-- [ ] `npm test` 통과, `index.html` 함께 커밋 (문서, `Package/`, 버전만 바뀌면 생략)
+- [ ] `npm test` 통과, `index.html` 함께 커밋 (생략 조건은 `docs/WORKFLOW.md` 0번)
 - [ ] 바뀐 동작에 대한 검증 추가 (해당 없으면 이유)
 - [ ] `Progress.md` 갱신
 

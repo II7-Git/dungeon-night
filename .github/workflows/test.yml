@@ -8,7 +8,8 @@ permissions:
   contents: read
 concurrency:
   group: test-${{ github.ref }}
-  cancel-in-progress: true
+  # A merge into dev or main must finish its own tests even when a document-only merge follows
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
     runs-on: ubuntu-latest

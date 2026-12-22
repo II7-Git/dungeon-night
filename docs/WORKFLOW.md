@@ -12,6 +12,7 @@
 | CI | 전체 테스트 | 테스트를 건너뛰고 성공으로 표시 ([판정 기준](../tests/needs_tests.sh)) |
 | `code-reviewer` | 실행 | 실행하지 않음. Claude가 diff를 직접 확인 |
 
+- `CLAUDE.md`, 이 문서, `.claude/agents/`는 작업 기준이므로 사용자가 요청하거나 승인한 내용만 바꾼다.
 - 작은 문서 수정은 따로 PR을 만들지 않고 다음 기능 PR에 함께 넣는다. 미뤄 둔 것은 `Progress.md`의 "다음 PR에 함께 고칠 것"에 적는다.
 - 큰 작업은 새 세션에서 시작한다. 이어서 할 내용은 `Progress.md`에 남긴다.
 
@@ -19,7 +20,7 @@
 1. 최신 `dev`에서 `feature/기능명`을 만든다. 한 브랜치에는 한 가지 목적만 담는다 (0번의 작은 문서 수정은 예외).
 2. 구현하고, 동작이 바뀌면 `tests/verify_bundle.js`에 검증을 추가하거나 고친다.
 3. `Progress.md`에 한 일, 선택과 이유, 남은 것을 적는다.
-4. 게임 변경이면 `npm test`를 통과시키고, 다시 만들어진 `index.html`도 함께 커밋한다.
+4. 0번 표에서 로컬 테스트 대상이면 `npm test`를 통과시키고, 다시 만들어진 `index.html`도 함께 커밋한다.
 
 ## 2. PR
 - `dev`를 대상으로 열고 [PR 양식](../.github/pull_request_template.md)을 채운다.

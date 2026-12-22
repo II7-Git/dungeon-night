@@ -59,9 +59,11 @@
     let want = 0, side = 0; if (e.role === 'marksman' || e.role === 'support') { const near = e.role === 'support' ? 300 : 250; want = d < near ? -1 : d > near + 120 ? 1 : 0; side = want ? 0.35 : 0.55; } else { const stop = e.elite ? 88 : e.role === 'vanguard' ? 78 : 62; want = d > stop ? 1 : d < stop * 0.6 ? -0.4 : 0; side = d < 170 ? 0.45 : 0.1; if (meleeBusy() >= 2 && d < 150) want = -0.3; }
     return [(cos(a) * want - sin(a) * side * e.strafe) * sp, (sin(a) * want + cos(a) * side * e.strafe) * sp];
   }
+  // What an attack left behind must be over before the next one starts, so two attacks never stack into something nobody could dodge. Pools and shots in flight do not count
+  A.pending = () => S.zones.some(z => z.owner === 'e' && z.kind !== 'field' && !(z.ring && (z.hitP || z.r - z.band > Math.hypot(S.player.x - z.x, S.player.y - 8 - z.y))));
   function bossThink(b, dt) {
     const d = distP(b), a = toP(b), sp = b.speed * [1, 1, 1.15, 1.35][b.phase] * G.mod('enemySpeed'); b.facing += C.angDiff(a, b.facing) * Math.min(1, dt * 4.5); b.cd -= dt; b.ultT -= dt; if (S.player.dead) return [0, 0];
-    if (b.cd <= 0) { if (b.ultT <= 0 && b.def.ultimatePattern) { b.ultT = b.def.ultimateCooldown * (b.phase === 3 ? 0.8 : 1); b.cd = 1.2; A.begin(b, A.ULTIMATES[b.def.ultimatePattern](b)); return [0, 0]; } const list = b.phase === 3 ? b.def.hiddenPhasePatterns : b.phase === 2 ? b.def.phase2Patterns : b.def.phase1Patterns, ok = list.filter(k => { const q = A.PATTERNS[k]; return d < q.range && d >= (q.min || 0) && k !== b.last; }); if (ok.length) { const k = ok[Math.floor(Math.random() * ok.length)]; b.last = k; b.cd = rnd(0.55, 1.15) * [1, 1.15, 0.9, 0.7][b.phase]; A.begin(b, A.PATTERNS[k].run(b)); return [0, 0]; } }
+    if (b.cd <= 0 && !A.pending()) { if (b.ultT <= 0 && b.def.ultimatePattern) { b.ultT = b.def.ultimateCooldown * (b.phase === 3 ? 0.8 : 1); b.cd = 1.2; A.begin(b, A.ULTIMATES[b.def.ultimatePattern](b)); return [0, 0]; } const list = b.phase === 3 ? b.def.hiddenPhasePatterns : b.phase === 2 ? b.def.phase2Patterns : b.def.phase1Patterns, ok = list.filter(k => { const q = A.PATTERNS[k]; return d < q.range && d >= (q.min || 0) && k !== b.last; }); if (ok.length) { const k = ok[Math.floor(Math.random() * ok.length)]; b.last = k; b.cd = rnd(0.55, 1.15) * [1, 1.15, 0.9, 0.7][b.phase]; A.begin(b, A.PATTERNS[k].run(b)); return [0, 0]; } }
     const want = d > 120 ? 1 : 0; return [(cos(a) * want - sin(a) * 0.25 * b.strafe) * sp, (sin(a) * want + cos(a) * 0.25 * b.strafe) * sp];
   }
 

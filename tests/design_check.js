@@ -1,0 +1,51 @@
+// Compares the numbers in docs/design/GAME_DESIGN.md with the game. The document is the only place the targets are written.
+//   node tests/design_check.js      needs no browser and no packages
+const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const doc = read('docs/design/GAME_DESIGN.md').replace(/\r\n/g, '\n'), fails = []; let checks = 0;
+const near = (a, b) => Math.abs(a - b) < 1e-6, num = s => parseFloat(String(s).replace(/,/g, ''));
+const same = (what, got, want) => { checks++; if (!(typeof want === 'number' ? near(got, want) : got === want)) fails.push(`${what}: game ${got}, design ${want}`); };
+const within = (what, got, [lo, hi]) => { checks++; if (!(got >= lo - 1e-6 && got <= hi + 1e-6)) fails.push(`${what}: game ${+got.toFixed(3)}, design ${lo}~${hi}`); };
+const range = s => { const m = String(s).match(/([\d.,]+)(?:~([\d.,]+))?/); return m ? [num(m[1]), num(m[2] || m[1])] : [NaN, NaN]; };
+// A sentence or row the check relies on must stay in the document, otherwise the check would silently stop working
+const find = (what, re) => { const m = doc.match(re); if (!m) { checks++; fails.push(`${what}: not found in GAME_DESIGN.md`); } return m; };
+const row = (what, re) => { const l = doc.split('\n').find(q => q.startsWith('|') && re.test(q)); if (!l) { checks++; fails.push(`${what}: no table row in GAME_DESIGN.md`); return null; } return l.split('|').slice(1, -1).map(q => q.trim()); };
+
+// ---------- the real game modules with drawing and sound stubbed out ----------
+const quiet = new Proxy({}, { get: () => () => ({}) }), store = {}, window = { DungeonNight: {}, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
+const ctx = vm.createContext({ window, console }), DN = window.DungeonNight, load = f => vm.runInContext(read(f), ctx, { filename: f });
+['data/art_palettes.js', 'engine/pixel.js', 'data/items.js', 'data/world.js', 'engine/core.js', 'engine/settings.js'].forEach(load); DN.Art = quiet; DN.Audio = quiet; ['game/dungeon.js', 'game/state.js', 'game/combat.js', 'game/ai.js'].forEach(load);
+const W = DN.World, I = DN.Items, G = DN.Game, S = DN.state;
+
+// ---------- floors, enemies, bosses ----------
+for (const f of [1, 2, 3]) { const r = row('floor ' + f, new RegExp(`^\\| ${f} \\| ${DN.THEME[f].name} \\|`)); if (r) { within(`floor ${f} enemy health scale`, W.FLOOR_SCALE[f].hp, range(r[2])); within(`floor ${f} enemy damage scale`, W.FLOOR_SCALE[f].dmg, range(r[3])); } }
+for (const f of [1, 2, 3]) { const b = W.BOSSES[f], r = row(b.name, new RegExp(`^\\| ${f} \\| ${b.name} \\|`)); if (!r) continue; const [hp, bars] = r[2].split('×'); same(`${b.name} health`, b.maxHp, num(hp)); same(`${b.name} health bars`, b.hasHiddenPhase ? 1 + b.hiddenPhaseHpRefill : 1, num(bars || 1)); }
+{ const m = find('second phase', /체력 (\d+)%의 2페이즈/); if (m) for (const f of [1, 2, 3]) { same(`boss ${f} second phase`, W.BOSSES[f].hasPhase2, true); same(`boss ${f} second phase threshold`, W.BOSSES[f].phase2Threshold, m[1] / 100); } }
+{ const e = Object.values(W.ENEMIES), n = e.filter(q => q.kind !== 'elite'), m = find('elite health', /일반 적의 ([\d.~]+)배 체력/), s = find('shield', /정면 피해 (\d+)% 감소/); if (m) within('elite health against the average enemy', W.ENEMIES.elite.maxHp / (n.reduce((a, q) => a + q.maxHp, 0) / n.length), range(m[1])); if (s) same('shieldbearer reduction', W.ENEMIES.shieldbearer.shield, s[1] / 100); }
+
+// ---------- items ----------
+for (const [what, re, list] of [['weapons', /^\| 무기 \| 2칸/, I.WEAPONS], ['armor', /^\| 방어구 /, I.ARMORS], ['accessories', /^\| 장신구 \| 1칸/, I.ACCESSORIES], ['potions', /^\| 물약 \| 1칸/, I.POTIONS]]) { const r = row(what, re); if (r) { within(`${what} minimum`, list.length, [num(r[2]), Infinity]); same(`${what} count`, list.length, num(r[3])); } }
+{ const hit = c => { const l = I.WEAPONS.filter(w => w.category === c); return l.reduce((a, w) => a + w.poiseDamage * w.comboSteps.reduce((q, s) => q + s.poiseMult, 0) / w.comboSteps.length, 0) / l.length; }, m = find('melee poise', /원거리의 ([\d.~]+)배인 체간 피해/); if (m) within('melee poise damage against ranged', hit('melee') / hit('ranged'), range(m[1])); }
+
+// ---------- altar and covenants ----------
+{ const m = find('stat upgrades', /기본 강화 (\d+)종 \((\d+~\d+)단계/); if (m) { same('stat upgrades', W.STATS.length, num(m[1])); for (const s of W.STATS) within(`${s.name} levels`, s.max, range(m[2])); } }
+for (const [what, re, list] of [['traits', /영구 특성 (\d+)종/, W.TRAITS], ['utilities', /던전 편의 (\d+)종/, W.UTILS]]) { const m = find(what, re); if (m) same(what, list.length, num(m[1])); for (const t of list) { checks++; if (!doc.includes(t.name)) fails.push(`${t.name}: not in GAME_DESIGN.md`); } }
+for (const c of W.COVENANTS) {
+  const r = row(c.name, new RegExp(`^\\| ${c.name} \\| \\d+ \\|`)); if (!r) continue; same(`${c.name} levels`, c.max, num(r[1])); const step = r[2].match(/([+-])([\d.]+)(%?)씩/), mods = Object.values(c.mod);
+  if (step && step[3]) same(`${c.name} step`, mods.length === 1 ? mods[0] : NaN, (step[1] === '-' ? -1 : 1) * step[2] / 100); else if (step) same(`${c.name} step`, (c.stats || {}).maxLives, (step[1] === '-' ? -1 : 1) * step[2]);
+  else if (c.limit) same(`${c.name} minutes`, c.limit.slice(1).join('·'), (r[2].match(/[\d.]+(?:·[\d.]+)+/) || ['?'])[0]); else same(`${c.name} grade step`, c.cap, /한 단계씩/.test(r[2]) ? 1 : NaN);
+}
+{ const names = [...doc.matchAll(/^\| ([^|]+) \| \d+ \| /gm)].map(m => m[1].trim()), known = W.COVENANTS.map(c => c.name); for (const n of names) if (!/^\d+$/.test(n)) { checks++; if (!known.includes(n)) fails.push(`${n}: in the design but not in the game`); } }
+
+// ---------- lives and retry ----------
+G.loadMeta(); G.newHub(1); { const m = find('lives', /목숨\(기본 (\d+)\)/), h = find('retry health', /최대 체력의 (\d+)%보다 낮으면/); if (m) same('starting lives', S.run.remainingLives, num(m[1])); if (h) { S.player.hp = 1; G.setCheckpoint(S.currentRoom); same('retry health', S.run.checkpoint.hp / S.stats.maxHp, h[1] / 100); } }
+
+// ---------- blood shards: clear every room of many runs through the real reward code ----------
+{ const N = 150; let sum = 0; for (let s = 1; s <= N; s++) {
+    G.newHub(s * 31); G.equip(I.make('wpn_dawn_sword'), 0); G.depart();
+    for (const f of [1, 2, 3]) { if (f > 1) G.transitionToFloor(f); for (const r of [...S.dungeon.rooms].sort((x, y) => (x.type === 'boss') - (y.type === 'boss'))) { G.enterRoom(r, null); if (r.type === 'boss') { G.finishBoss(S.activeBoss); S.state = 'PLAYING'; } else { for (const e of [...S.enemies]) { S.enemies = S.enemies.filter(q => q !== e); G.onKill(e); } G.checkClear(); } } }
+    sum += S.run.pendingBloodShards; }
+  let cost = 0; for (const q of W.STATS) for (let k = 0; k < q.max; k++) { S.meta.stats[q.id] = k; cost += G.costOf('stat', q.id); } for (const q of W.TRAITS) cost += G.costOf('trait', q.id); for (const q of W.UTILS) cost += G.costOf('util', q.id);
+  for (const c of W.COVENANTS) S.run.covenants[c.id] = c.max; const plain = sum / N / cost * 100, full = plain * G.settleRate(), m = find('shards per clear', /전체 강화 비용의 (\d+~\d+)%, 모든 서약 최대는 (\d+~\d+)%/); if (m) { within('shards per clear, % of all upgrades', plain, range(m[1])); within('shards per clear with every covenant at maximum, %', full, range(m[2])); }
+  console.log(`shards per clear: ${plain.toFixed(1)}% of ${cost}, ${full.toFixed(1)}% with every covenant`); }
+
+fails.forEach(f => console.log('FAIL ' + f)); console.log(fails.length ? `DESIGN FAIL (${fails.length} of ${checks})` : `DESIGN PASS (${checks} checks)`); process.exit(fails.length ? 1 : 0);

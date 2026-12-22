@@ -97,7 +97,8 @@ const PAGE = {
   },
   '16 shard curve: early exits pay little, depth and covenants pay': () => {
     G.resetMeta(); const W = D.World, N = 12, by = [0, 0, 0]; for (let s = 1; s <= N; s++) { T.start(s * 31); G.equip(D.Items.make('wpn_dawn_sword'), 0); G.depart(); for (const f of [1, 2, 3]) { if (f > 1) G.transitionToFloor(f); const a = S.run.pendingBloodShards; for (const r of [...S.dungeon.rooms].sort((x, y) => (x.type === 'boss') - (y.type === 'boss'))) { G.enterRoom(r, null); if (r.type === 'boss') { G.finishBoss(S.activeBoss); S.state = 'PLAYING'; } else { for (const e of [...S.enemies]) { S.enemies = S.enemies.filter(q => q !== e); G.onKill(e); } G.checkClear(); } } by[f - 1] += (S.run.pendingBloodShards - a) / N; } }
-    let cost = 0; for (const q of W.STATS) for (let k = 0; k < q.max; k++) cost += q.cost + Math.round(q.cost * 0.7 * k); for (const q of [...W.TRAITS, ...W.UTILS]) cost += q.cost; const clear = by[0] + by[1] + by[2], top = 1 + W.COVENANTS.reduce((a, c) => a + c.bonus * c.max, 0); ok(by[0] * 2 < by[1] + 1 && by[1] * 1.5 < by[2], 'rises per floor ' + by.map(Math.round)); ok(by[0] < clear * 0.2, 'first floor share'); ok(clear > cost * 0.04 && clear < cost * 0.08, `plain clear ${Math.round(clear)} of ${cost}`); ok(clear * top > cost * 0.15 && clear * top < cost * 0.3, `full covenants ${Math.round(clear * top)}`);
+    // Totals against the upgrade cost are checked by tests/design_check.js, which reads the targets from the design document
+    const clear = by[0] + by[1] + by[2]; ok(by[0] * 2 < by[1] + 1 && by[1] * 1.5 < by[2], 'rises per floor ' + by.map(Math.round)); ok(by[0] < clear * 0.2, 'first floor share');
   }
 };
 // ---------- invariant probes ----------

@@ -27,6 +27,9 @@ jobs:
           needed=$(bash tests/needs_tests.sh "$BASE")
           echo "needed=$needed" >> "$GITHUB_OUTPUT"
           echo "Tests needed: $needed" >> "$GITHUB_STEP_SUMMARY"
+      # Needs no packages, so it also covers changes to the design document alone
+      - name: Design numbers match the game
+        run: node tests/design_check.js
       - uses: actions/setup-node@v7
         if: steps.scope.outputs.needed != 'false'
         with:

@@ -1,0 +1,17 @@
+// Checks the command guard and the git hooks in a throwaway repository.
+//   node tests/guard_check.js
+const { execFileSync, spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), { commands, problem } = require('../.claude/hooks/guard.js');
+let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.log('FAIL ' + m); } }, blocked = s => commands(s).some(problem);
+for (const s of ['git add -A', 'git add .', 'git add --all', 'cd x && git add -A', 'git -C "a b" add .', 'git add -Av', 'FOO=1 git add ./', 'if true; then git add .; fi', 'git status\ngit add -- .', 'git commit --no-verify -m x', 'git commit -nm x', 'git push --no-verify', "cat > a <<'E'\ntext don't\nE\ngit add -A", 'git.exe add "."']) ok(blocked(s), 'should block: ' + s);
+for (const s of ['git add docs/A.md tests/a.js', 'git add ./docs/a.md', 'git add .claude/settings.json .githooks/pre-push', 'git commit -m "never use git add -A"', 'git commit -m "x\n\ngit add ."', 'echo "git add ."', "cat > a.md <<'E'\ngit add -A\nE\ngit status", '# git add -A', 'gh pr create --body "git add ."', "git commit -m @'\ngit add .\n'@", 'git commit -qm "Add a note"', 'git commit --amend', 'git push -q origin --delete feature/x', 'git log -n 3', 'grep -n "git add" x.md']) ok(!blocked(s), 'should allow: ' + s);
+
+const root = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dn-guard-')), env = { ...process.env, GIT_CONFIG_GLOBAL: path.join(dir, 'empty.cfg'), GIT_CONFIG_NOSYSTEM: '1' }; for (const k of Object.keys(env)) if (/^GIT_(DIR|WORK_TREE|INDEX_FILE|PREFIX)$/.test(k)) delete env[k];
+const run = (...a) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, env, encoding: 'utf8' }), pass = (m, ...a) => { const r = run(...a); ok(r.status === 0, `${m}: ${r.stderr}`); }, stop = (m, ...a) => { const r = run(...a); ok(r.status !== 0 && /Blocked/.test(r.stderr), `${m} was not blocked: ${r.stderr}`); };
+try {
+  fs.writeFileSync(path.join(dir, 'empty.cfg'), ''); run('init', '-q', '-b', 'start'); run('init', '-q', '--bare', 'remote.git'); run('remote', 'add', 'origin', path.join(dir, 'remote.git')); fs.cpSync(path.join(root, '.githooks'), path.join(dir, '.githooks'), { recursive: true }); for (const f of fs.readdirSync(path.join(dir, '.githooks'))) fs.chmodSync(path.join(dir, '.githooks', f), 0o755); run('config', 'core.hooksPath', '.githooks');
+  pass('commit on a feature branch', 'commit', '-q', '--allow-empty', '-m', 'a'); for (const b of ['dev', 'main']) { run('switch', '-q', '-C', b, 'start'); stop('commit on ' + b, 'commit', '-q', '--allow-empty', '-m', 'b'); stop('push to ' + b, 'push', '-q', 'origin', b); }
+  run('switch', '-q', '-c', 'feature/x', 'start'); pass('second commit', 'commit', '-q', '--allow-empty', '-m', 'c'); pass('push of a feature branch', 'push', '-q', 'origin', 'feature/x'); stop('push of a feature branch onto dev', 'push', '-q', 'origin', 'feature/x:dev'); run('tag', 'v0'); pass('push of a tag', 'push', '-q', 'origin', 'v0');
+  run('switch', '-q', 'dev'); stop('local merge into dev', 'merge', '--no-ff', '-m', 'm', 'feature/x');
+} finally { fs.rmSync(dir, { recursive: true, force: true }); }
+ok((execFileSync('git', ['ls-files', '-s', '.githooks'], { cwd: root, encoding: 'utf8' }).match(/^100755/gm) || []).length === 3, 'hooks must be committed as executable');
+console.log(bad ? `GUARD FAIL (${bad})` : 'GUARD PASS'); process.exit(bad ? 1 : 0);

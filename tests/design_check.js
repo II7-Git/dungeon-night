@@ -13,7 +13,7 @@ const row = (what, re) => { const l = doc.split('\n').find(q => q.startsWith('|'
 // ---------- the real game modules with drawing and sound stubbed out ----------
 const quiet = new Proxy({}, { get: () => () => ({}) }), store = {}, window = { DungeonNight: {}, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
 const ctx = vm.createContext({ window, console }), DN = window.DungeonNight, load = f => vm.runInContext(read(f), ctx, { filename: f });
-['data/art_palettes.js', 'engine/pixel.js', 'data/items.js', 'data/world.js', 'engine/core.js', 'engine/settings.js'].forEach(load); DN.Art = quiet; DN.Audio = quiet; ['game/dungeon.js', 'game/state.js', 'game/combat.js', 'game/ai.js', 'game/boss_ai.js'].forEach(load);
+['data/art_palettes.js', 'engine/pixel.js', 'data/items.js', 'data/world.js', 'engine/core.js', 'engine/settings.js'].forEach(load); DN.Art = quiet; DN.Audio = quiet; ['game/dungeon.js', 'game/state.js', 'game/combat.js', 'game/ai.js', 'game/elite_ai.js', 'game/boss_ai.js'].forEach(load);
 const W = DN.World, I = DN.Items, G = DN.Game, S = DN.state;
 
 // ---------- floors, enemies, bosses ----------
@@ -24,7 +24,9 @@ for (const f of FLOORS) { const n = W.BOSS_FLOOR[f], r = row(`floor ${f} boss`, 
 for (const b of W.BOSSES) { const r = row(b.name, new RegExp(`^\\| ${b.name} \\|`)); if (r) { same(`${b.name} state`, r[2], '있음'); same(`${b.name} floor`, b.floors[0], num(r[1])); } }
 same('bosses marked as ready', W.BOSSES.length, (doc.match(/^\| [^|]+ \| \d \| 있음 \|/gm) || []).length);
 { const m = find('second phase', /체력 (\d+)%의 2페이즈/); if (m) for (const b of W.BOSSES) { same(`${b.name} second phase`, b.hasPhase2, true); same(`${b.name} second phase threshold`, b.phase2Threshold, m[1] / 100); } }
-{ const e = Object.values(W.ENEMIES), n = e.filter(q => q.kind !== 'elite'), m = find('elite health', /일반 적의 ([\d.~]+)배 체력/), s = find('shield', /정면 피해 (\d+)% 감소/); if (m) within('elite health against the average enemy', W.ENEMIES.elite.maxHp / (n.reduce((a, q) => a + q.maxHp, 0) / n.length), range(m[1])); if (s) same('shieldbearer reduction', W.ENEMIES.shieldbearer.shield, s[1] / 100); }
+{ const e = Object.values(W.ENEMIES), n = e.filter(q => !['elite', 'beast'].includes(q.role)), m = find('elite health', /일반 적의 ([\d.~]+)배 체력/), s = find('shield', /정면 피해 (\d+)% 감소/); if (m) for (const l of e.filter(q => q.role === 'elite')) within(`${l.kind} health against the average enemy`, l.maxHp / (n.reduce((a, q) => a + q.maxHp, 0) / n.length), range(m[1])); if (s) same('shieldbearer reduction', W.ENEMIES.shieldbearer.shield, s[1] / 100); }
+// The elites of each floor are the ones the document lists
+{ const list = [...doc.matchAll(/^\| ([^|]+) \| ([\d~]+) \| 정예 \|/gm)].map(m => [m[1].trim(), range(m[2])]); same('elites listed', list.length, Object.values(W.ENEMIES).filter(q => q.role === 'elite').length); for (const f of FLOORS) same(`elites on floor ${f}`, W.elitesOn(f).length, list.filter(([, [a, b]]) => f >= a && f <= b).length); }
 
 // ---------- items ----------
 for (const [what, re, list] of [['weapons', /^\| 무기 \| 2칸/, I.WEAPONS], ['armor', /^\| 방어구 /, I.ARMORS], ['accessories', /^\| 장신구 \| 1칸/, I.ACCESSORIES], ['potions', /^\| 물약 \| 1칸/, I.POTIONS]]) { const r = row(what, re); if (r) { within(`${what} minimum`, list.length, [num(r[2]), Infinity]); same(`${what} count`, list.length, num(r[3])); } }

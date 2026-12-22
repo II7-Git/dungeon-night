@@ -45,9 +45,9 @@
       const kinds = th === 1 ? ['spikes', 'mire'] : th === 2 ? ['spikes', 'mire', 'powder'] : th === 3 ? ['spikes', 'holy', 'powder'] : ['spikes', 'ash', 'powder']; const nt = 2 + Math.floor(r() * 2);
       for (let i = 0; i < nt; i++) { const k = kinds[i % kinds.length], p = findSafePlacement(room, room.w * (0.2 + r() * 0.6), room.h * (0.35 + r() * 0.5), 72, { half: 34, tag: k }); if (k === 'powder') { if (!room.broken['x' + i]) solid('powder', p.x, p.y, 28, 22, { id: 'x' + i, explosive: true, breakable: true }); } else room.traps.push({ kind: k, x: p.x, y: p.y, r: k === 'spikes' ? 40 : 54, phase: r() * 3 }); }
       const mk = (kind, i, x, y, ex = {}) => { const p = findSafePlacement(room, x, y, 60, { half: 22, tag: 'spawn', reserve: true }); room.spawns.push({ id: `${room.id}_e${i}`, kind, x: p.x, y: p.y, ...ex }); };
-      const mods = shuffle(r, Object.keys(W.ELITE_MODS)), squad = pick(r, W.SQUADS);
-      if (room.eventType === 'double_elite') { mk('elite', 0, cx - 130, cy - 60, { mod: mods[0] }); mk('elite', 1, cx + 130, cy - 60, { mod: mods[1] }); }
-      else { const list = room.type === 'elite' ? ['elite', ...squad.slice(0, 2)] : [...squad, ...(th > 1 && r() < 0.6 ? [pick(r, ['raider', 'marksman'])] : [])]; list.forEach((k, i) => { const back = k === 'marksman' || k === 'acolyte'; mk(k, i, cx + (r() - 0.5) * (back ? 640 : 380), cy + (r() - 0.5) * 260, k === 'elite' ? { mod: mods[0] } : {}); }); }
+      const mods = shuffle(r, Object.keys(W.ELITE_MODS)), squad = pick(r, W.SQUADS), draw = DN.rng(room.seed ^ 0x3c91), here = W.elitesOn(th), first = pick(draw, here), rivals = here.filter(k => !W.eliteClash(first, k)), escort = W.ENEMIES[first].escort; // elites are drawn from their own stream too
+      if (room.eventType === 'double_elite') { mk(first, 0, cx - 130, cy - 60, { mod: mods[0] }); mk(rivals.length ? pick(draw, rivals) : first, 1, cx + 130, cy - 60, { mod: mods[1] }); }
+      else { const list = room.type === 'elite' ? [first, ...squad.slice(0, escort === undefined ? 2 : escort)] : [...squad, ...(th > 1 && r() < 0.6 ? [pick(r, ['raider', 'marksman'])] : [])]; list.forEach((k, i) => { const back = k === 'marksman' || k === 'acolyte'; mk(k, i, cx + (r() - 0.5) * (back ? 640 : 380), cy + (r() - 0.5) * 260, k === first && room.type === 'elite' ? { mod: mods[0] } : {}); }); }
     }
     return room;
   }

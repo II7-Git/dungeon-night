@@ -2,7 +2,7 @@
 //   node tests/pose_check.js            fails when a limit below is broken
 //   node tests/pose_check.js --list     also prints every offending frame
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '..'), window = { DungeonNight: {} }, ctx = vm.createContext({ window, console });
-for (const f of ['data/art_palettes.js', 'engine/pixel.js', 'engine/rig.js', 'engine/weapon_art.js', 'engine/actor_art.js', 'engine/boss_art.js', 'engine/elite_art.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+for (const f of ['data/art_palettes.js', 'engine/pixel.js', 'engine/rig.js', 'engine/weapon_art.js', 'engine/actor_art.js', 'engine/boss_art.js', 'engine/elite_art.js', 'engine/foe_art.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const { V, Art, WeaponArt, M } = window.DungeonNight, deg = r => r * 180 / Math.PI, ang = (a, b) => deg(Math.acos(Math.max(-1, Math.min(1, V.dot(V.norm(a), V.norm(b)))))), dist = (a, b) => V.len(V.sub(a, b));
 const toSeg = (p, a, b) => { const d = V.sub(b, a), k = Math.max(0, Math.min(1, V.dot(V.sub(p, a), d) / V.dot(d, d))); return dist(p, V.add(a, V.mul(d, k))); };
 const LIMIT = {
@@ -25,7 +25,7 @@ const LOOP = ['idle', 'aim', 'walk', 'kneel'], AIR = ['roll', 'death', 'overhead
 const seen = new Map(); let frames = 0; const list = process.argv.includes('--list');
 const fail = (who, rule, frame, value) => { const k = who + ' | ' + rule, q = seen.get(k) || { n: 0, worst: 0, at: '' }; q.n++; if (Math.abs(value) >= Math.abs(q.worst)) { q.worst = value; q.at = frame; } seen.set(k, q); if (list) console.log(k, frame, value.toFixed(2)); };
 
-const COMMON = ['idle', 'walk', 'hurt', 'kneel', 'death'], ALL = ['slash_right', 'slash_left', 'overhead_slam', 'thrust', 'cast'], USED = { shieldbearer: ['thrust', 'guard'], marksman: ['aim', 'shoot'], acolyte: ['cast'], raider: ['slash_right', 'slash_left', 'overhead_slam'], merchant: [], hound: ['thrust', 'slash_right'] }, HERO = ['roll', 'guard', 'drink', 'thrust', 'cast'];
+const COMMON = ['idle', 'walk', 'hurt', 'kneel', 'death'], ALL = ['slash_right', 'slash_left', 'overhead_slam', 'thrust', 'cast'], USED = { shieldbearer: ['thrust', 'guard'], marksman: ['aim', 'shoot'], acolyte: ['cast'], raider: ['slash_right', 'slash_left', 'overhead_slam'], merchant: [], bloated: ['cast'], lancer: ['thrust', 'slash_right'], warder: ['cast'], hound: ['thrust', 'slash_right'] }, HERO = ['roll', 'guard', 'drink', 'thrust', 'cast'];
 // Actions the game really plays for this body
 const uses = (kind, hold) => [...COMMON, ...(kind !== 'knight' ? USED[kind] || ALL : ['rifle', 'gun'].includes(hold) ? [...HERO, 'aim', 'shoot'] : hold === 'bow' ? [...HERO, 'aim', 'draw'] : [...HERO, 'slash_right', 'slash_left', 'overhead_slam'])];
 const cast = Object.keys(Art.KIND).filter(k => k !== 'knight' && !Art.KIND[k].frame).map(k => [k, Art.KIND[k].hold, k]); for (const w of Object.keys(WeaponArt.HOLD)) if (w !== 'bell') cast.push(['knight', WeaponArt.HOLD[w], 'knight/' + w, w]);

@@ -997,6 +997,57 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     hound: { size: [120, 90, 60, 62], s: 1.12, hb: [32, 24], shadow: 12, look: G2, frame: hound }
   });
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));
+// ===== engine/foe_art.js =====
+// Bodies of the ordinary enemies that joined later: the bloated dead, the lancer and the keeper of the reliquary.
+(function (DN) {
+  'use strict';
+  const { V, M, WeaponArt: WA } = DN, K = DN.ActorKit, { line, ring, sweep, eyes, slit, cape, panel, skirt, robe, tatters, legs, arms, pauldron, belt, chest, collar, OUTFIT, KIND } = K, [G1, G2, , G4] = K.GLOW, PI = Math.PI, sin = Math.sin, cos = Math.cos;
+  const mirror = fn => { fn(1); fn(-1); }, LINEN = DN.matFrom('#8d8470', 'cloth'), SKIN = DN.matFrom('#6f7566', 'cloth'), SKULL = DN.matFrom('#a89c80', 'cloth');
+
+  Object.assign(OUTFIT, {
+    // A corpse swollen in its burial wraps. The seams have split over the belly and the gas inside is alight
+    bloated(F, J, g) {
+      const e = g.eye, c = J.chest, h = J.head, pv = J.pelvis, T = J.D.torso, s = { cloth: LINEN, metal: LINEN, boot: SKIN, greave: LINEN, sleeve: SKIN, glove: LINEN, hand: SKIN, light: true }, big = 1 + 0.12 * (g.raise || 0);
+      legs(F, J, s, { g: 1.04, toe: 2.8 }); panel(F, J, g.cloth || 'moss', 3, 7, 1, 41, { d: 5.4, tear: 4 }); panel(F, J, g.cloth || 'moss', 3, 7.5, -1, 43, { tear: 4 }); skirt(F, J, LINEN, 4.4, { folds: 5, ridge: 0.16 });
+      const B = M.at(c, [0, 1.5, 1.6]); F.lathe(c, [[-1.4, 4.4, 4], [2, 5.2, 4.6], [6, 5, 4.2], [8.4, 3.8, 3.2], [9.4, 2.6, 2.4]], LINEN, { seg: 24 }); F.ell(B, [0, 0.9 * big, 0], [6.3 * big, 5.7 * big, 5.9 * big], SKIN);
+      // burial bands around the belly, and the splits between them
+      for (const [u, k, m] of [[3.5, 0.84, LINEN], [0.7, 1.02, LINEN], [-3, 0.9, 'leather']]) F.path(ring(6.35 * big * k, 5.9 * big * k, a => u + 0.5 * sin(a * 2 + u), -1.9, 1.9, 16).map(p => M.ap(B, [p[0], p[1] + 0.9 * big, p[2]])), 0.85, 0.85, m, { bias: 0.5 });
+      for (const [pts, r] of [[[[-0.6, 6.8, 3], [0.5, 7.2, 1.8], [-0.3, 7.3, 0.2], [0.8, 7.1, -1.6], [0, 6.2, -3.4]], 0.62], [[[0.6, 7.2, 1.6], [2.4, 6.7, 2.3], [3.9, 5.6, 1.7]], 0.42], [[[-0.3, 7.3, -0.3], [-2.2, 6.7, -1.1], [-3.8, 5.6, -0.7]], 0.42]]) { const q = pts.map(v => M.ap(B, [v[0] * big, v[1] * big, v[2] * big])); F.path(q, r * 1.8, r, 'void', { bias: 0.7, tone: 0, keep: 1 }); F.path(q, r, r * 0.5, e, { bias: 1.7, tone: 4, keep: 1 }); }
+      belt(F, J, 'leather', null, 4.9); arms(F, J, s, { g: 1.16, both: true }); mirror(q => F.ell(M.at(c, [q * J.D.shW, 0, T]), [0, 0, 0], [2.9, 2.9, 2.7], SKIN, { shift: -0.2 })); tatters(F, c, 5, 4.4, T, 3, LINEN, 8);
+      // small head sunk between the shoulders, jaw bound shut, light behind the eyes
+      F.ell(h, [0, 0, 2.6], [3.7, 3.9, 4.1], SKIN); F.path(ring(3.9, 4.2, 5.2, 0, 2 * PI, 16).map(p => M.ap(h, p)), 0.95, 0.95, LINEN, { bias: 0.4 }); F.path(ring(3.8, 4.1, a => 0.2 + 0.7 * cos(a), 0, 2 * PI, 16).map(p => M.ap(h, p)), 0.95, 0.95, LINEN, { bias: 0.4 }); sweep(F, h, [[-3.6, 1.4, 0], [-3.9, 0.4, 3.6], [0, 0.4, 6.9], [3.9, 0.4, 3.6], [3.6, 1.4, 0]], 0.8, 0.8, LINEN, { bias: 0.3 }); mirror(q => F.ell(h, [1.5 * q, 3.7, 2.9], [1.1, 0.6, 0.9], 'void', { bias: 0.8, tone: 0, keep: 1 })); eyes(F, h, 4, 2.9, e, 1.5, 0.66);
+    },
+    // Rider without a horse: he wears its skull. Blackened cuirass, half a cloak, a lance with a rag of its banner
+    lancer(F, J, g) {
+      const C = g.cloth || 'moss', e = g.eye, c = J.chest, h = J.head, T = J.D.torso, s = { metal: 'iron', cloth: 'black', sleeve: 'black', glove: 'iron', hand: 'iron', boot: 'iron', greave: 'iron' };
+      cape(F, J, C, { len: 12.5, w: 4.4, rows: 8, tear: 5 }); legs(F, J, s, { g: 0.98, toe: 3.6 }); skirt(F, J, 'leather', 5.4, { folds: 8, ridge: 0.12 }); panel(F, J, C, 2, 7.6, 1, 47, { d: 4.8, tear: 3 }); chest(F, J, 'iron', 1.04); F.path([[0, 4.9, 8], [0, 5.4, 5], [0, 4, 0.4]].map(v => M.ap(c, v)), 0.5, 0.4, 'iron', { bias: 0.6, shift: 0.8 }); belt(F, J, 'leather', 'bronze', 4.2); arms(F, J, s, { g: 1.02 });
+      pauldron(F, J, -1, 3.3, 'iron', 'bronze', 2); const b = pauldron(F, J, 1, 3.9, 'iron', 'bronze', 2); F.path([[-2.6, 1, 2], [-2, 1, 4.6], [1, 1, 5]].map(v => M.ap(b, v)), 0.6, 0.35, 'iron', { bias: 0.4 }); collar(F, J, C);
+      // the horse's skull: long muzzle hanging before the face, hollow sockets, a mane of torn cloth
+      F.ell(h, [0, -0.6, 3.6], [4, 4.3, 4.5], 'black'); const m = M.mul(M.at(h, [0, 1.6, 6.4]), M.pitch(0.62)); F.lathe(M.mul(m, M.pitch(PI / 2)), [[-3.4, 1.4, 1.2], [-1.8, 3.3, 2.6], [1, 3.5, 2.9], [4, 2.3, 2.3], [7.4, 1.7, 1.7], [9.4, 1.5, 1.2], [10, 0.4, 0.4]], SKULL, { seg: 18 });
+      mirror(q => { F.ell(m, [2.9 * q, 1.2, -0.2], [0.9, 1.5, 1.2], 'void', { bias: 0.8, tone: 0, keep: 1 }); F.ell(m, [3.3 * q, 1.5, -0.2], [0.5, 0.75, 0.7], e, { bias: 1.9, tone: 4, keep: 1 }); F.ell(m, [1.1 * q, 8.6, 1.2], [0.5, 0.8, 0.5], 'void', { bias: 0.8, tone: 0, keep: 1 }); sweep(F, m, [[2 * q, -2, 1.6], [2.8 * q, -3, 3.4], [2.6 * q, -2.6, 5]], 1, 0.2, SKULL); }); line(F, m, [[0, 0, 2.9], [0, 7, 1.7]], 0.3, 'black', { bias: 0.8 });
+      tatters(F, M.at(h, [0, -1.4, 0]), 2, 3.6, 8, 4.4, C, 7, PI * 0.6, PI * 1.4, 29); eyes(F, h, 4.3, 2.4, e, 1.4, 0.56);
+      const w = WA.frame(F, J.haR, J.wdir, null), at = (r, u) => M.ap(w, [r, 0, u]); F.cap(at(0, -8), at(0, 7), 0.85, 0.95, 'wood'); F.ell(w, [0, 0, -8.4], [1.4, 1.4, 1.6], 'iron'); F.lathe(M.at(w, [0, 0, 3.4]), [[-1.4, 1.1], [0, 3.3], [0.8, 3.1], [1.8, 1.3]], 'iron', { seg: 16 }); F.lathe(M.at(w, [0, 0, 5]), [[0, 1.55], [8, 1.2], [16, 0.7], [20, 0.12]], 'iron', { seg: 10, shift: 0.3 }); for (const u of [10, 14.6]) F.lathe(M.at(w, [0, 0, u]), [[-0.4, 1.6], [0.4, 1.55]], 'bronze', { seg: 10, cap: false }); F.path([at(0, 14.4), V.add(at(0, 12.6), [0, 0, -2.6]), V.add(at(0, 10.4), [0, 0, -4])], 1.3, 0.3, C, { shift: 0.3 });
+    },
+    // Bent under a shrine of bones carried on the back; candles burn on its roof and something looks out of its window
+    warder(F, J, g) {
+      const C = g.cloth || 'moss', e = g.eye, c = J.chest, h = J.head, s = { sleeve: 'black', glove: C, hand: 'pale', cuff: 'bronze', light: true }; robe(F, J, 'black', { flare: 2.8, rag: true }); panel(F, J, C, 2.2, 9, 1, 53, { d: 4.8, tear: 3 }); F.lathe(c, [[-1, 3.8, 3.4], [3, 4.3, 3.7], [6.4, 4.7, 3.9], [8.6, 2.8, 2.6]], 'black'); belt(F, J, 'bronze', null, 4); arms(F, J, s, { g: 1.04 });
+      // the shrine
+      const B = M.at(c, [0, -6.6, 5.4]), box = (r, d, u0, u1, m, o) => { const q = [[-r, -d], [r, -d], [r, d], [-r, d]]; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; F.poly([M.ap(B, [a[0], a[1], u0]), M.ap(B, [b[0], b[1], u0]), M.ap(B, [b[0], b[1], u1]), M.ap(B, [a[0], a[1], u1])], m, o); } F.poly(q.map(v => M.ap(B, [v[0], v[1], u1])), m, o); };
+      box(4.6, 3, -7, 6.4, 'wood'); box(5.3, 3.7, -7.8, -6.6, 'bronze'); box(5.3, 3.7, 6, 7.2, 'bronze'); const top = M.ap(B, [0, 0, 11.4]); for (const [a, b] of [[[-5.2, -3.6], [5.2, -3.6]], [[5.2, -3.6], [5.2, 3.6]], [[5.2, 3.6], [-5.2, 3.6]], [[-5.2, 3.6], [-5.2, -3.6]]]) F.poly([M.ap(B, [...a, 7.2]), M.ap(B, [...b, 7.2]), top], 'wood', { shift: -0.3 }); F.cap(top, M.ap(B, [0, 0, 14.2]), 0.5, 0.5, 'bronze'); F.cap(M.ap(B, [-1.2, 0, 13]), M.ap(B, [1.2, 0, 13]), 0.45, 0.45, 'bronze');
+      mirror(q => { F.ell(B, [4.8 * q, 0, 0.6], [0.7, 1.9, 2.8], e, { bias: 0.8, tone: 3 }); F.ell(B, [5.2 * q, 0, 0.3], [0.8, 1.3, 1.6], 'bone', { bias: 1 }); F.cap(M.ap(B, [4.1 * q, 2.4, 7.2]), M.ap(B, [4.1 * q, 2.4, 9.6]), 0.75, 0.65, 'bone'); F.ell(B, [4.1 * q, 2.4, 10.6], [0.5, 0.5, 1], 'glowGold', { bias: 1.6, tone: 4 }); sweep(F, c, [[2.6 * q, -3, 8.6], [2.9 * q, 2.6, 8.4], [2.6 * q, 4.4, 4], [3.4 * q, -1, 0.4]], 0.65, 0.65, 'leather', { bias: 0.6 }); }); F.ell(B, [0, -3.1, 0.6], [1.9, 0.6, 2.8], e, { bias: 0.8, tone: 3 }); F.ell(B, [0, -3.5, 0.2], [1.3, 0.8, 1.6], 'bone', { bias: 1 });
+      collar(F, J, C, 1.1); tatters(F, c, 5, 4.4, 7.4, 2.6, C, 9);
+      // blindfolded under a low hood
+      F.ell(h, [0, -0.5, 3.4], [4.5, 4.8, 4.9], C); F.ell(h, [0, 1.6, 2.8], [3.2, 3.5, 3.8], 'pale'); F.path(ring(3.5, 5.2, 3.6, -1.2, 1.2, 10).map(p => M.ap(h, p)), 1.05, 1.05, 'black', { bias: 0.6 }); eyes(F, h, 5.8, 3.5, e, 1.5, 0.5); line(F, h, [[-1, 5, 0.9], [1, 5, 0.9]], 0.3, 'void', { tone: 0, bias: 0.8 }); sweep(F, h, [[-3.8, 1.8, 0.4], [-4, 2.4, 4.6], [0, 4.4, 7.6], [4, 2.4, 4.6], [3.8, 1.8, 0.4]], 0.85, 0.85, C, { bias: 0.4, shift: 0.7 });
+      // crook with a hanging censer
+      const w = WA.frame(F, J.haR, J.wdir, null), at = (r, u) => M.ap(w, [r, 0, u]); F.cap(at(0, -9), at(0, 14), 0.8, 0.8, 'wood'); F.path([at(0, 14), at(0.6, 17), at(2.8, 18.2), at(4.4, 16.6)], 0.75, 0.5, 'bronze'); const q = at(4.4, 16.6), z = [0, 0, -4.2]; F.cap(q, V.add(q, z), 0.3, 0.3, 'iron'); F.ell(M.at(M.id(), V.add(q, [0, 0, -5.4])), [0, 0, 0], [1.9, 1.9, 1.7], 'bronze'); F.ell(M.at(M.id(), V.add(q, [0, 0, -5.4])), [0, 0, 0.2], [1.95, 1.95, 0.55], e, { bias: 0.7, tone: 4 });
+    }
+  });
+  Object.assign(KIND, {
+    bloated: { size: [150, 130, 75, 86], s: 1.08, hold: 'dual', hb: [32, 28], shadow: 13, dim: { shW: 6.4, stance: 1.2 }, look: G1, tw: { lean: 0.1 } },
+    lancer: { reach: 25, size: [190, 160, 95, 108], s: 1.06, hold: 'pole', carry: 'spear', hb: [32, 28], shadow: 11, dim: { shW: 5.8, arm: 5.9, fore: 5.8 }, look: G2 },
+    warder: { size: [160, 160, 80, 104], s: 1.02, hold: 'staff', hb: [30, 26], shadow: 12, dim: { shW: 5.2 }, look: G4, tw: { ra: 1.25, rr: 8.4, wa: 1.5, we: 1.4, lean: 0.3 } }
+  });
+})(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));
 // ===== engine/env_art.js =====
 // Environment art: flames, props, baked 2.5D rooms, decals and glow textures.
 (function (DN) {
@@ -1386,16 +1437,22 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     marksman: N('marksman', ['묘지 사수', '참회하는 사수', '눈가린 사수', '공허 사수'], 'marksman', 36, 14, 0, 11, 104, [28, 24], ['aimed_bolt', 'triple_bolt']),
     acolyte: N('acolyte', ['망자의 사제', '피의 사제', '침묵의 사제', '심연의 사제'], 'support', 42, 16, 4, 12, 88, [28, 24], ['hex_circle', 'war_hymn']),
     raider: N('raider', ['굶주린 돌격병', '피에 취한 돌격병', '광신의 돌격병', '타락한 돌격병'], 'raider', 48, 20, 4, 14, 142, [32, 26], ['leap_slash', 'cleaver_rush']),
-    elite: N('elite', ['무덤 집행관', '진홍 집행관', '성전 집행관', '왕좌의 집행관'], 'elite', 235, 90, 16, 20, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge']),
+    // Swollen with grave gas: bursts beside the player, and again if it is cut down. The blast does not care who stands in it
+    bloated: N('bloated', ['부푼 망자', '피로 부푼 망자', '촛농에 잠긴 망자', '심연에 부푼 망자'], 'burster', 44, 40, 0, 12, 118, [32, 28], ['burst']),
+    // Keeps its distance and runs the player down
+    lancer: N('lancer', ['녹슨 돌격창병', '핏빛 돌격창병', '성전의 돌격창병', '심연의 돌격창병'], 'lancer', 58, 26, 10, 15, 122, [32, 28], ['lance_charge', 'lance_sweep'], { keep: 215 }),
+    // Halves the damage its allies take for as long as it stands
+    warder: N('warder', ['유골함지기', '성혈함지기', '성물함지기', '심연의 함지기'], 'support', 54, 22, 6, 11, 80, [30, 26], ['ward_hymn', 'relic_ring']),
+    elite: N('elite', ['무덤 집행관', '진홍 집행관', '성전 집행관', '왕좌의 집행관'], 'elite', 245, 90, 16, 20, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge']),
     // Elites that belong to a floor. floors: where they appear (names follow the same order), escort: ordinary enemies beside them, keep: distance they like to hold
-    bellkeeper: N('bellkeeper', ['금 간 종의 묘지기'], 'elite', 235, 90, 16, 20, 84, [44, 36], ['toll_waves', 'hammer_toll', 'knell_swing'], { floors: [1] }),
-    houndmaster: N('houndmaster', ['피사냥개 조련사'], 'elite', 215, 84, 14, 18, 108, [40, 32], ['call_hounds', 'set_on', 'whip_crack', 'whip_sweep'], { floors: [2], escort: 1, keep: 190 }),
-    torturer: N('torturer', ['녹슨 사슬의 고문관', '핏빛 사슬의 고문관'], 'elite', 235, 90, 16, 20, 94, [46, 36], ['chain_drag', 'hook_sweep', 'iron_slam'], { floors: [1, 2] }),
+    bellkeeper: N('bellkeeper', ['금 간 종의 묘지기'], 'elite', 245, 90, 16, 20, 84, [44, 36], ['toll_waves', 'hammer_toll', 'knell_swing'], { floors: [1] }),
+    houndmaster: N('houndmaster', ['피사냥개 조련사'], 'elite', 225, 84, 14, 18, 108, [40, 32], ['call_hounds', 'set_on', 'whip_crack', 'whip_sweep'], { floors: [2], escort: 1, keep: 190 }),
+    torturer: N('torturer', ['녹슨 사슬의 고문관', '핏빛 사슬의 고문관'], 'elite', 245, 90, 16, 20, 94, [46, 36], ['chain_drag', 'hook_sweep', 'iron_slam'], { floors: [1, 2] }),
     // shield: share of frontal damage taken away, mirror: throws shots back and opens only to a parry or from behind, turn: how fast it turns
-    paladin: N('paladin', ['거울 방패의 성기사'], 'elite', 215, 90, 14, 20, 88, [44, 36], ['shield_rush', 'oath_cleave', 'mirror_rays'], { floors: [3], shield: 0.8, mirror: true, turn: 2.2 }),
+    paladin: N('paladin', ['거울 방패의 성기사'], 'elite', 225, 90, 14, 20, 88, [44, 36], ['shield_rush', 'oath_cleave', 'mirror_rays'], { floors: [3], shield: 0.8, mirror: true, turn: 2.2 }),
     // reel: seconds it is thrown off balance when an attack is parried or seen through
-    swordsman: N('swordsman', ['공허를 걷는 검객'], 'elite', 200, 84, 8, 20, 116, [38, 32], ['void_step_cut', 'offbeat_flurry', 'rift_cross'], { floors: [4], reel: 1.5 }),
-    witch: N('witch', ['잿불을 뿌리는 마녀', '꺼지지 않는 재의 마녀'], 'elite', 195, 78, 6, 18, 100, [36, 30], ['ash_bloom', 'cinder_fan', 'ember_wall', 'ash_step'], { floors: [3, 4], escort: 1, keep: 290 }),
+    swordsman: N('swordsman', ['공허를 걷는 검객'], 'elite', 210, 84, 8, 20, 116, [38, 32], ['void_step_cut', 'offbeat_flurry', 'rift_cross'], { floors: [4], reel: 1.5 }),
+    witch: N('witch', ['잿불을 뿌리는 마녀', '꺼지지 않는 재의 마녀'], 'elite', 205, 78, 6, 18, 100, [36, 30], ['ash_bloom', 'cinder_fan', 'ember_wall', 'ash_step'], { floors: [3, 4], escort: 1, keep: 290 }),
     // Called by the houndmaster only: never placed in a room, worth nothing
     hound: N('hound', ['피사냥개'], 'beast', 30, 12, 0, 10, 168, [32, 24], ['hound_lunge', 'hound_bite'])
   };
@@ -1403,13 +1460,21 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   // Pairs that never share a duel: together their warnings leave no way through
   const ELITE_CLASH = [];
   const eliteClash = (a, b) => a === b || ELITE_CLASH.some(q => q.includes(a) && q.includes(b));
-  const SQUADS = [['shieldbearer', 'marksman', 'acolyte'], ['shieldbearer', 'marksman', 'raider'], ['raider', 'raider', 'acolyte'], ['shieldbearer', 'marksman', 'marksman'], ['shieldbearer', 'raider', 'acolyte', 'marksman'], ['raider', 'marksman', 'marksman'], ['shieldbearer', 'shieldbearer', 'acolyte']];
+  // Ordinary rooms of each floor. Deeper floors field more bodies and mixes that need an answer: who hides behind whom, who has to fall first
+  const SQUADS = {
+    1: [['shieldbearer', 'marksman', 'acolyte', 'raider'], ['raider', 'raider', 'acolyte', 'bloated'], ['shieldbearer', 'marksman', 'marksman', 'bloated'], ['shieldbearer', 'shieldbearer', 'acolyte', 'marksman'], ['raider', 'bloated', 'bloated', 'marksman']],
+    2: [['lancer', 'shieldbearer', 'marksman', 'marksman', 'raider'], ['lancer', 'lancer', 'acolyte', 'bloated', 'raider'], ['shieldbearer', 'shieldbearer', 'acolyte', 'marksman', 'lancer'], ['raider', 'raider', 'raider', 'acolyte', 'bloated'], ['bloated', 'bloated', 'lancer', 'marksman', 'acolyte']],
+    3: [['warder', 'shieldbearer', 'raider', 'raider', 'marksman', 'bloated'], ['warder', 'lancer', 'lancer', 'marksman', 'marksman', 'shieldbearer'], ['lancer', 'acolyte', 'raider', 'raider', 'bloated', 'bloated'], ['warder', 'shieldbearer', 'shieldbearer', 'acolyte', 'marksman', 'lancer'], ['raider', 'raider', 'lancer', 'acolyte', 'marksman', 'marksman']],
+    4: [['warder', 'acolyte', 'raider', 'raider', 'lancer', 'shieldbearer', 'marksman'], ['warder', 'lancer', 'lancer', 'lancer', 'marksman', 'marksman', 'bloated'], ['warder', 'shieldbearer', 'shieldbearer', 'marksman', 'marksman', 'raider', 'acolyte'], ['raider', 'raider', 'lancer', 'bloated', 'bloated', 'bloated', 'acolyte'], ['warder', 'warder', 'raider', 'raider', 'lancer', 'marksman', 'shieldbearer']]
+  };
+  // late: rooms this many doors from the start hold one more. escort: ordinary enemies beside an elite. melee, ranged: how many may attack at once
+  const CROWD = { late: 3, escort: { 1: 2, 2: 2, 3: 3, 4: 3 }, melee: { 1: 2, 2: 2, 3: 3, 4: 3 }, ranged: { 1: 2, 2: 2, 3: 3, 4: 3 } };
   const ELITE_MODS = { berserk: { name: '광폭화', color: '#ff4d4d' }, flame_trail: { name: '화염 궤적', color: '#ff8a3c' }, split_barrage: { name: '분열 탄막', color: '#c07dff' }, vampiric: { name: '흡혈 오라', color: '#e0315a' } };
   const LAST_FLOOR = 4;
   // Multipliers for regular enemies on each floor
-  const FLOOR_SCALE = { 1: { hp: 1, dmg: 1, poise: 1, defense: 1 }, 2: { hp: 1.5, dmg: 1.35, poise: 1.23, defense: 1.27 }, 3: { hp: 2, dmg: 1.75, poise: 1.47, defense: 1.53 }, 4: { hp: 2.5, dmg: 2.1, poise: 1.7, defense: 1.8 } };
+  const FLOOR_SCALE = { 1: { hp: 1.25, dmg: 1.2, poise: 1, defense: 1 }, 2: { hp: 2.1, dmg: 1.65, poise: 1.23, defense: 1.27 }, 3: { hp: 3, dmg: 2.15, poise: 1.47, defense: 1.53 }, 4: { hp: 5, dmg: 2.9, poise: 1.7, defense: 1.8 } };
   // A boss takes its strength from the floor it stands on, so every boss of a floor is held to the same standard
-  const BOSS_FLOOR = { 1: { maxHp: 1050, maxPoise: 120, defense: 10, damage: 20 }, 2: { maxHp: 2000, maxPoise: 160, defense: 18, damage: 27 }, 3: { maxHp: 3100, maxPoise: 195, defense: 27, damage: 35 }, 4: { maxHp: 4320, maxPoise: 220, defense: 35, damage: 42 } };
+  const BOSS_FLOOR = { 1: { maxHp: 1500, maxPoise: 150, defense: 10, damage: 20 }, 2: { maxHp: 3400, maxPoise: 215, defense: 18, damage: 27 }, 3: { maxHp: 5400, maxPoise: 265, defense: 27, damage: 35 }, 4: { maxHp: 6300, maxPoise: 300, defense: 35, damage: 42 } };
   const B = (id, kind, name, title, floors, glow, o) => ({ id, kind, name, title, floors, glow, hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
   // floors: where the boss can appear
   const BOSSES = [
@@ -1454,6 +1519,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   const COVENANTS = [
     Q('blood_frenzy', '피의 광기', 5, 0.08, { lore: '저들도 피 냄새를 맡았다', mod: { enemyDamage: 0.2 }, text: l => `적 공격력 +${l * 20}%` }),
     Q('iron_trial', '강철의 시련', 5, 0.08, { lore: '무른 적에게서는 배울 것이 없다', mod: { enemyHp: 0.2 }, text: l => `적과 보스의 체력, 체간 +${l * 20}%` }),
+    Q('gathering_dead', '몰려드는 망자', 5, 0.06, { lore: '문을 열기도 전에 그들이 먼저 와 있다', mod: { enemyCount: 0.2 }, text: l => `방에 나오는 적의 수 +${l * 20}%. 늘어난 적은 골드와 조각을 주지 않음` }),
     Q('swift_curse', '신속의 저주', 5, 0.06, { lore: '죽음이 걸음을 재촉한다', mod: { enemySpeed: 0.08 }, text: l => `적의 이동과 탄 속도 +${l * 8}%` }),
     Q('dry_chalice', '메마른 성배', 5, 0.05, { lore: '잔은 비고 목은 탄다', mod: { heal: -0.15 }, text: l => `물약 회복량 -${l * 15}%` }),
     Q('last_sand', '꺼지는 모래', 5, 0.06, { lore: '모래는 누구도 기다리지 않는다', limit: LIMIT, text: l => `한 층에 ${LIMIT[l]}분. 넘기면 체력이 계속 감소` }),
@@ -1479,9 +1545,11 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     { name: '굶주린 성소', odds: [0.3, 0.36, 0.39, 0.42], cost: 0.45, item: 0.75, blessing: 0.3, min: 2, lift: 2, color: '#ff5a4a' },
     { name: '울부짖는 성소', odds: [0.1, 0.14, 0.21, 0.28], cost: 0.7, item: 1, blessing: 0, min: 3, lift: 2, color: '#ff2f3f' }
   ];
-  const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '모래가 다하기 전에 모두 쓰러뜨려라', timer: 30 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 강자를 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
+  // foe, elite, boss, chest: gold given, as [base, per floor]. price: what each grade costs, times [base + per floor]
+  const GOLD = { foe: [2, 1], elite: [12, 2], boss: [40, 15], chest: [14, 6], clutter: [2, 1], price: { Common: 30, Rare: 56, Epic: 100, Legendary: 165, Unique: 260 }, rise: [0.8, 0.2] };
+  const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '모래가 다하기 전에 모두 쓰러뜨려라', timer: 50 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 강자를 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
   const ROOM_NAME = { hub: '등불이 남은 거처', start: '어둠의 어귀', combat: '망자의 방', elite: '이름난 망자의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
-  DN.World = { BOSS_LOOT, CHESTS, SHRINES, ENEMIES, SQUADS, elitesOn, ELITE_CLASH, eliteClash, ELITE_MODS, LAST_FLOOR, FLOOR_SCALE, BOSS_FLOOR, BOSSES, bossesOn, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
+  DN.World = { BOSS_LOOT, CHESTS, SHRINES, GOLD, ENEMIES, SQUADS, CROWD, elitesOn, ELITE_CLASH, eliteClash, ELITE_MODS, LAST_FLOOR, FLOOR_SCALE, BOSS_FLOOR, BOSSES, bossesOn, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
 })(window.DungeonNight = window.DungeonNight || {});
 // ===== engine/core.js =====
 // Core services: safe storage, input, object pools, collision, spawn placement.
@@ -1585,9 +1653,9 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   function generate(floor, seed) {
     for (let tries = 0; ; tries++) {
       const r = DN.rng((seed + tries * 7919 + floor * 104729) >>> 0), rooms = [], grid = {}, key = (x, y) => x + ',' + y; let ok = true;
-      const add = (x, y, type, o = {}) => { const id = `f${floor}_r${rooms.length}`, m = { id, floor, gridX: x, gridY: y, type, eventType: null, eventState: 'IDLE', eventTimer: 0, doors: { north: null, south: null, east: null, west: null }, cleared: false, visited: false, killedEnemyIds: [], seed: Math.floor(r() * 1e9), w: 1160, h: 560, ...o }; rooms.push(m); grid[key(x, y)] = m; return m; };
+      const add = (x, y, type, o = {}) => { const id = `f${floor}_r${rooms.length}`, m = { id, floor, depth: 0, gridX: x, gridY: y, type, eventType: null, eventState: 'IDLE', eventTimer: 0, doors: { north: null, south: null, east: null, west: null }, cleared: false, visited: false, killedEnemyIds: [], seed: Math.floor(r() * 1e9), w: 1160, h: 560, ...o }; rooms.push(m); grid[key(x, y)] = m; return m; };
       const link = (a, b, d) => { a.doors[d] = b.id; b.doors[DIR[d][2]] = a.id; };
-      const extend = (from, type, o, bias) => { const ds = shuffle(r, bias || ['east', 'east', 'north', 'south', 'west']); for (const d of ds) { const x = from.gridX + DIR[d][0], y = from.gridY + DIR[d][1]; if (grid[key(x, y)]) continue; const m = add(x, y, type, o); link(from, m, d); return m; } return null; };
+      const extend = (from, type, o, bias) => { const ds = shuffle(r, bias || ['east', 'east', 'north', 'south', 'west']); for (const d of ds) { const x = from.gridX + DIR[d][0], y = from.gridY + DIR[d][1]; if (grid[key(x, y)]) continue; const m = add(x, y, type, { ...o, depth: from.depth + 1 }); link(from, m, d); return m; } return null; };
       const start = add(0, 0, floor === 1 ? 'hub' : 'start'), combats = 3 + Math.floor(r() * 2), seq = Array(combats).fill('combat'); seq[1 + Math.floor(r() * (combats - 1))] = 'elite'; let cur = start; const mids = [];
       for (const t of [...seq, 'sanctuary', 'boss']) { cur = extend(cur, t, t === 'boss' ? { w: 1320, h: 720 } : {}, t === 'boss' ? ['north', 'east', 'south', 'west'] : null); if (!cur) { ok = false; break; } if (t === 'combat' || t === 'elite') mids.push(cur); }
       if (!ok) continue;
@@ -1600,6 +1668,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     }
   }
 
+  const BACK = ['marksman', 'acolyte', 'warder', 'lancer']; // stand behind the others
   // Deterministic contents; fixtures reserve space before anything else is placed
   function furnish(room, o = {}) {
     const r = DN.rng(room.seed), cx = room.w / 2, cy = room.h / 2, th = room.floor; room.solids = []; room.reserved = []; room.props = []; room.traps = []; room.spawns = []; room.fixtures = []; room.sigil = room.type === 'boss' || room.type === 'hub' || room.eventType === 'sacrifice_shrine'; room.furnished = true; room.broken = room.broken || {};
@@ -1623,9 +1692,11 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
       const kinds = th === 1 ? ['spikes', 'mire'] : th === 2 ? ['spikes', 'mire', 'powder'] : th === 3 ? ['spikes', 'holy', 'powder'] : ['spikes', 'ash', 'powder']; const nt = 2 + Math.floor(r() * 2);
       for (let i = 0; i < nt; i++) { const k = kinds[i % kinds.length], p = findSafePlacement(room, room.w * (0.2 + r() * 0.6), room.h * (0.35 + r() * 0.5), 72, { half: 34, tag: k }); if (k === 'powder') { if (!room.broken['x' + i]) solid('powder', p.x, p.y, 28, 22, { id: 'x' + i, explosive: true, breakable: true }); } else room.traps.push({ kind: k, x: p.x, y: p.y, r: k === 'spikes' ? 40 : 54, phase: r() * 3 }); }
       const mk = (kind, i, x, y, ex = {}) => { const p = findSafePlacement(room, x, y, 60, { half: 22, tag: 'spawn', reserve: true }); room.spawns.push({ id: `${room.id}_e${i}`, kind, x: p.x, y: p.y, ...ex }); };
-      const mods = shuffle(r, Object.keys(W.ELITE_MODS)), squad = pick(r, W.SQUADS), draw = DN.rng(room.seed ^ 0x3c91), here = W.elitesOn(th), first = pick(draw, here), rivals = here.filter(k => !W.eliteClash(first, k)), escort = W.ENEMIES[first].escort; // elites are drawn from their own stream too
+      const mods = shuffle(r, Object.keys(W.ELITE_MODS)), squad = pick(r, W.SQUADS[th]), draw = DN.rng(room.seed ^ 0x3c91), here = W.elitesOn(th), first = pick(draw, here), rivals = here.filter(k => !W.eliteClash(first, k)), escort = W.ENEMIES[first].escort === undefined ? W.CROWD.escort[th] : W.ENEMIES[first].escort, late = room.type === 'combat' && room.depth >= W.CROWD.late ? [pick(draw, squad)] : []; // elites are drawn from their own stream too
       if (room.eventType === 'double_elite') { mk(first, 0, cx - 130, cy - 60, { mod: mods[0] }); mk(rivals.length ? pick(draw, rivals) : first, 1, cx + 130, cy - 60, { mod: mods[1] }); }
-      else { const list = room.type === 'elite' ? [first, ...squad.slice(0, escort === undefined ? 2 : escort)] : [...squad, ...(th > 1 && r() < 0.6 ? [pick(r, ['raider', 'marksman'])] : [])]; list.forEach((k, i) => { const back = k === 'marksman' || k === 'acolyte'; mk(k, i, cx + (r() - 0.5) * (back ? 640 : 380), cy + (r() - 0.5) * 260, k === first && room.type === 'elite' ? { mod: mods[0] } : {}); }); }
+      else { const list = room.type === 'elite' ? [first, ...shuffle(draw, squad).slice(0, escort)] : [...squad, ...late]; list.forEach((k, i) => { const back = BACK.includes(k); mk(k, i, cx + (r() - 0.5) * (back ? 640 : 380), cy + (r() - 0.5) * 260, k === first && room.type === 'elite' ? { mod: mods[0] } : {}); }); }
+      // Sworn crowds: more of the same squad. They pay nothing, the oath already does
+      const more = Math.round(room.spawns.length * (DN.Game.mod('enemyCount') - 1)), base = room.spawns.length; for (let i = 0; i < more; i++) { const k = pick(draw, squad); mk(k, base + i, cx + (draw() - 0.5) * (BACK.includes(k) ? 700 : 520), cy + (draw() - 0.5) * 300, { extra: true }); }
     }
     return room;
   }
@@ -1654,7 +1725,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   G.settleRate = () => 1 + W.COVENANTS.reduce((a, c) => a + c.bonus * G.covenant(c.id), 0);
   G.weaponCap = () => I.RANK.length - 1 - G.covenant('rusted_oath');
   G.floorLimit = () => W.COVENANTS.find(c => c.limit).limit[G.covenant('last_sand')] * 60;
-  G.restockCost = () => Math.round(40 * G.mod('price'));
+  G.restockCost = () => Math.round(40 * (W.GOLD.rise[0] + W.GOLD.rise[1] * S.currentFloor) * G.mod('price'));
 
   // ---------- six stat layers, always summed from scratch ----------
   G.equipped = () => { const r = S.run; return r ? [r.weapons[r.wi], r.armor.helm, r.armor.chest, r.armor.boots, r.accessory].filter(Boolean) : []; };
@@ -1722,9 +1793,11 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   };
   G.breakSolid = s => {
     if (s.gone) return; s.gone = true; const room = S.currentRoom; if (s.id) room.broken[s.id] = true; const mat = { urn: 'clay', barrel: 'wood', candles: 'ivory', pillar: DN.THEME[room.floor].stone, powder: 'iron', needle: 'bone' }[s.kind] || 'clay'; Art.stampDecal(room, { kind: 'debris', x: s.x, y: s.y - 8, seed: s.x | 0, mat }); const ramp = DN.MAT[mat].ramp; G.spark(s.x, s.y - 8, 14, [ramp[2], ramp[3], ramp[4]], 130); sfx('smash'); room.reserved = room.reserved.filter(q => !(q.x === s.x && q.y === s.y));
-    if (s.kind === 'needle') return; if (s.kind === 'pillar') { S.shake = 8; room.props.push({ kind: 'rubble', x: s.x, y: s.y }); } else if (s.explosive) DN.Combat.explode(s.x, s.y - 6, 96, 34 * W.FLOOR_SCALE[room.floor].dmg, 'n'); else { const q = Math.random(); if (q < 0.4) G.pickup('gold', s.x, s.y, 2 + room.floor * 2); else if (q < 0.5) G.pickup('heal', s.x, s.y, 6 + room.floor * 2); }
+    if (s.kind === 'needle') return; if (s.kind === 'pillar') { S.shake = 8; room.props.push({ kind: 'rubble', x: s.x, y: s.y }); } else if (s.explosive) DN.Combat.explode(s.x, s.y - 6, 96, 34 * W.FLOOR_SCALE[room.floor].dmg, 'n'); else { const q = Math.random(); if (q < 0.4) G.pickup('gold', s.x, s.y, G.goldFor('clutter', room.floor)); else if (q < 0.5) G.pickup('heal', s.x, s.y, 6 + room.floor * 2); }
   };
   G.pickup = (type, x, y, v) => S.pickups.push({ type, x, y, v, t: 0, vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 60 });
+
+  G.goldFor = (k, floor) => W.GOLD[k][0] + W.GOLD[k][1] * floor;
 
   // ---------- loot ----------
   const WEIGHT = { 1: [50, 37, 12, 1, 0], 2: [24, 42, 26, 7.5, 0.5], 3: [11, 36, 34, 15, 4], 4: [5, 29, 38, 21, 7] };
@@ -1737,8 +1810,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   function announce(d) { const g = I.RANK.indexOf(d.item.rarity) - 3; if (g < 0 || d.item.found) return; d.item.found = true; const c = DN.RARITY[d.item.rarity]; S.zones.push({ kind: 'blast', x: d.x, y: d.y - 8, r: g ? 150 : 80, t: 0, life: g ? 0.6 : 0.4, color: c, owner: 'fx' }); G.spark(d.x, d.y - 16, g ? 34 : 16, [c, '#fff5e0'], g ? 220 : 130, 170); if (g) S.shake = Math.max(S.shake, 5); sfx(g ? 'lootRed' : 'lootGold'); }
   G.drop = (item, x, y) => { const room = S.currentRoom, spot = findSafePlacement(room, x, y, 56, { half: 16, tag: 'drop' }), d = { kind: 'drop', item, x: spot.x, y: spot.y, spot, t: 0, born: S.time }; room.drops.push(d); announce(d); return d; };
   G.removeDrop = d => { const r = S.currentRoom; r.drops = r.drops.filter(q => q !== d); r.reserved = r.reserved.filter(q => q !== d.spot); };
-  const PRICE = { Common: 28, Rare: 52, Epic: 92, Legendary: 150, Unique: 230 };
-  G.fillStock = room => { const ids = []; room.stock = Array.from({ length: room.stallSize }, (_, i) => { const it = G.rollItem({ slots: i === 0 ? ['potion'] : i === 1 ? ['weapon'] : ['helm', 'chest', 'boots', 'accessory', 'weapon'], not: ids }); ids.push(it.id); return { item: it, price: Math.round(PRICE[it.rarity] * (0.9 + 0.1 * room.floor) * G.mod('price')), sold: false }; }); };
+  G.fillStock = room => { const ids = []; room.stock = Array.from({ length: room.stallSize }, (_, i) => { const it = G.rollItem({ slots: i === 0 ? ['potion'] : i === 1 ? ['weapon'] : ['helm', 'chest', 'boots', 'accessory', 'weapon'], not: ids }); ids.push(it.id); return { item: it, price: Math.round(W.GOLD.price[it.rarity] * (W.GOLD.rise[0] + W.GOLD.rise[1] * room.floor) * G.mod('price')), sold: false }; }); };
   // Swaps gear in; returns what came out. Never raises current HP
   G.equip = (item, slotIndex) => { item.found = true; const r = S.run, p = S.player, hp = p.hp; let old = null; DN.Combat.cancelAct(p); if (item.slot === 'weapon') { let i = slotIndex !== undefined ? slotIndex : !r.weapons[1] && r.weapons[0] ? 1 : r.wi; old = r.weapons[i]; r.weapons[i] = item; r.wi = i; } else if (item.slot === 'accessory') { old = r.accessory; r.accessory = item; } else if (item.slot === 'potion') { old = r.potion; r.potion = item; item.charges = Math.max(0, Math.min(item.charges, item.maxCharges)); } else { old = r.armor[item.slot]; r.armor[item.slot] = item; } G.recalculateStats(); p.hp = Math.max(1, Math.min(hp, S.stats.maxHp)); sfx('equip'); return old; };
   const SHARD = { Common: 1, Rare: 2, Epic: 4, Legendary: 6, Unique: 9 };
@@ -1757,7 +1829,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
       case 'drop': { G.removeDrop(f); const old = G.equip(f.item); if (old) G.drop(old, f.x, f.y); return true; }
       case 'stand': { const s = room.stock[f.index]; if (s.sold) return false; if (r.gold < s.price) { G.say('골드가 모자라다', 1.4); sfx('deny'); return false; } r.gold -= s.price; s.sold = true; sfx('buy'); const old = G.equip(s.item); if (old) G.drop(old, f.x, f.y + 60); return true; }
       case 'restock': { if (room.restocked || !G.util('restock')) return false; const cost = G.restockCost(); if (r.gold < cost) { G.say('골드가 모자라다', 1.4); sfx('deny'); return false; } r.gold -= cost; room.restocked = true; G.fillStock(room); sfx('buy'); return true; }
-      case 'chest': { const q = W.CHESTS[f.tier]; f.open = true; sfx('pickup'); G.spark(f.x, f.y - 16, 22, ['#ffcf4a', '#fff5c4', '#cc8f30'], 120, 120); const n = 1 + (Math.random() < 0.35 ? 1 : 0); for (let i = 0; i < n; i++) G.drop(G.rollItem({ min: q.min, lift: q.lift, slots: i ? ['potion', 'accessory'] : undefined }), f.x + (i ? 70 : 0), f.y + 62); G.pickup('gold', f.x, f.y + 20, 14 + 8 * room.floor); if (room.fixtures.every(o => o.kind !== 'chest' || o.open)) room.eventState = 'RESOLVED'; return true; }
+      case 'chest': { const q = W.CHESTS[f.tier]; f.open = true; sfx('pickup'); G.spark(f.x, f.y - 16, 22, ['#ffcf4a', '#fff5c4', '#cc8f30'], 120, 120); const n = 1 + (Math.random() < 0.35 ? 1 : 0); for (let i = 0; i < n; i++) G.drop(G.rollItem({ min: q.min, lift: q.lift, slots: i ? ['potion', 'accessory'] : undefined }), f.x + (i ? 70 : 0), f.y + 62); G.pickup('gold', f.x, f.y + 20, G.goldFor('chest', room.floor)); if (room.fixtures.every(o => o.kind !== 'chest' || o.open)) room.eventState = 'RESOLVED'; return true; }
       case 'shrine': { if (room.eventState === 'RESOLVED') return false; const q = W.SHRINES[f.tier]; room.eventState = 'RESOLVED'; p.hp = Math.max(1, p.hp - p.hp * q.cost); f.used = true; S.shake = 6; sfx('ult'); G.spark(f.x, f.y - 30, 30, ['#dc2626', '#8f1020', '#ffbf7a'], 160, 140); if (Math.random() < q.item) { G.drop(G.rollItem({ min: q.min, lift: q.lift }), f.x, f.y + 70); G.say('성소가 피에 답했다', 2); } else { G.addBuff('shrine', { attackPowerPct: q.blessing }, 1e9, { floorOnly: true, name: '성소의 축복' }); G.say(`성소가 힘을 빌려준다 · 이 층에서 공격력 +${Math.round(q.blessing * 100)}%`, 2.4); } return true; }
       case 'bonfire': G.rest(f); return true;
       case 'portal': if (f.used) return false; f.used = true; sfx('portal'); G.requestFloor(S.currentFloor + 1); return true;
@@ -1774,13 +1846,13 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
 
   // ---------- kills and room completion ----------
   G.onKill = e => {
-    const r = S.run, room = S.currentRoom; if (e.master) { DN.Combat.killEffects(e); return; } /* called into the fight, so worth nothing */ r.kills++; if (e.id && !room.killedEnemyIds.includes(e.id)) room.killedEnemyIds.push(e.id); if (G.trait('blood_drinker')) G.heal(3, true); DN.Combat.killEffects(e); const n = e.elite ? 12 : 1; const q = G.earnShards(n * (0.7 + 0.3 * room.floor)); if (e.elite) { if (q) G.text(e.x, e.y - 80, `피의 조각 +${q}`, '#ff7a6b'); G.drop(G.rollItem({ min: room.eventType === 'double_elite' ? 2 : 1 }), e.x, e.y); } G.pickup('gold', e.x, e.y, (e.elite ? 16 : 4) + room.floor * 2); if (Math.random() < 0.08) G.pickup('heal', e.x, e.y, 8 + room.floor * 3);
+    const r = S.run, room = S.currentRoom; if (e.master) { DN.Combat.killEffects(e); return; } /* called into the fight, so worth nothing */ r.kills++; if (e.id && !room.killedEnemyIds.includes(e.id)) room.killedEnemyIds.push(e.id); if (G.trait('blood_drinker')) G.heal(3, true); DN.Combat.killEffects(e); DN.AI.onDeath(e); const n = e.elite ? 12 : 0.4; const q = e.extra ? 0 : G.earnShards(n * (0.7 + 0.3 * room.floor)); if (e.elite) { if (q) G.text(e.x, e.y - 80, `피의 조각 +${q}`, '#ff7a6b'); G.drop(G.rollItem({ min: room.eventType === 'double_elite' ? 2 : 1 }), e.x, e.y); } if (!e.extra) G.pickup('gold', e.x, e.y, G.goldFor(e.elite ? 'elite' : 'foe', room.floor)); if (Math.random() < 0.08) G.pickup('heal', e.x, e.y, 8 + room.floor * 3);
     Art.stampDecal(room, { kind: 'blood', x: e.x, y: e.y, seed: (e.x * 7 + e.y) | 0, angle: e.lastA || 0 });
   };
   G.checkClear = () => { const room = S.currentRoom; if (!room || room.cleared || room.type === 'boss' || !G.isFight(room) || S.enemies.length || !room.spawns.every(s => room.killedEnemyIds.includes(s.id))) return; room.cleared = true; const f = room.floor, cx = room.w / 2, cy = room.h / 2, won = room.eventState === 'ACTIVE'; if (room.type === 'event') { room.eventState = 'RESOLVED'; room.eventTimer = 0; }
     let n = 4 + f * 2; if (room.eventType === 'time_attack' && won) { n += 14 + 5 * f; G.drop(G.rollItem({ min: 2 }), cx, cy); G.say('모래보다 먼저 시련을 끝냈다', 2); } else if (room.eventType === 'double_elite') { n += 24 + 6 * f; G.say('두 강자가 흙으로 돌아갔다', 2); } else if (room.type === 'combat' && Math.random() < (G.trait('greedy_eye') ? 0.7 : 0.5)) G.drop(G.rollItem(), cx, cy); const got = G.earnShards(n); if (got) G.text(S.player.x, S.player.y - 96, `피의 조각 +${got}`, '#ff7a6b'); sfx('door'); S.zones = S.zones.filter(z => z.owner === 'p' || z.owner === 'fx'); S.projs.sweep(q => q.owner === 'p'); };
   G.finishBoss = b => { // end of the death sequence: the body leaves every list and only the floor stain remains
-    const room = S.currentRoom, f = S.currentFloor; S.enemies = S.enemies.filter(e => e !== b); S.activeBoss = null; room.boss = null; room.cleared = true; S.ult = null; S.run.kills++; S.zones.length = 0; S.projs.clear(); Art.stampDecal(room, { kind: 'blood', x: b.x, y: b.y, seed: 9 }); Art.stampDecal(room, { kind: 'scorch', x: b.x, y: b.y, seed: 4 }); G.text(b.x, b.y - 120, `피의 조각 +${G.earnShards(35 + 40 * f)}`, '#ff7a6b', 18); G.pickup('gold', b.x, b.y, 50 + 30 * f);
+    const room = S.currentRoom, f = S.currentFloor; S.enemies = S.enemies.filter(e => e !== b); S.activeBoss = null; room.boss = null; room.cleared = true; S.ult = null; S.run.kills++; S.zones.length = 0; S.projs.clear(); Art.stampDecal(room, { kind: 'blood', x: b.x, y: b.y, seed: 9 }); Art.stampDecal(room, { kind: 'scorch', x: b.x, y: b.y, seed: 4 }); G.text(b.x, b.y - 120, `피의 조각 +${G.earnShards(35 + 40 * f)}`, '#ff7a6b', 18); G.pickup('gold', b.x, b.y, G.goldFor('boss', f));
     if (f < W.LAST_FLOOR) { const cx = room.w / 2, cy = room.h / 2, q = findSafePlacement(room, cx, cy, 72, { half: 30, tag: 'portal' }); room.portal = { kind: 'portal', x: q.x, y: q.y, used: false, floor: f, t: 0 }; G.drop(G.bossWeapon(b.def.signatureDropId), cx - 130, cy + 60); G.drop(G.rollItem({ min: W.BOSS_LOOT.min, lift: W.BOSS_LOOT.lift, slots: ['chest', 'helm', 'boots', 'accessory'] }), cx + 130, cy + 60); sfx('portal'); }
     else { G.drop(G.bossWeapon(b.def.signatureDropId), b.x, b.y); S.state = 'GAME_CLEAR'; S.clearT = 0; }
   };
@@ -1843,7 +1915,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   // ---------- enemy takes damage ----------
   C.baseDamage = (mult = 1) => { const w = weapon(), st = S.stats, p = S.player; let v = (w ? w.damage : 6) * mult * st.attackPower / 10; if (p.hp <= st.maxHp * 0.35) { if (G.trait('desperate_hunger')) v *= 1.25; v *= 1 + G.effect('lowHpDamage'); } if (p.hp >= st.maxHp * 0.7) v *= 1 + G.effect('highHpDamage'); if (w && w.souls) v *= 1 + G.effect('souls') * w.souls; return v; };
   C.hurtEnemy = (e, raw, o = {}) => {
-    if (e.dead || e.invul || !isFinite(raw)) return 0; const p = S.player, st = S.stats; if ((e.elite || e.boss) && G.trait('abyss_hunter')) raw *= 1.15; if (e.elite || e.boss) raw *= 1 + G.effect('giantbane'); if (e.hp >= e.maxHp * 0.9) raw *= 1 + G.effect('fullHpDamage'); let crit = o.crit || Math.random() < st.critChance; if (o.direct && p.critNext > 0) { crit = true; p.critNext = 0; } if (crit) raw *= st.critMult;
+    if (e.dead || e.invul || !isFinite(raw)) return 0; const p = S.player, st = S.stats; if ((e.elite || e.boss) && G.trait('abyss_hunter')) raw *= 1.15; if (e.elite || e.boss) raw *= 1 + G.effect('giantbane'); if (e.wardT > 0) { raw *= 0.5; G.spark(e.x, e.y - 24, 3, ['#ffe9b0', '#ffffff'], 90, 40); } if (e.hp >= e.maxHp * 0.9) raw *= 1 + G.effect('fullHpDamage'); let crit = o.crit || Math.random() < st.critChance; if (o.direct && p.critNext > 0) { crit = true; p.critNext = 0; } if (crit) raw *= st.critMult;
     let poise = (o.poise || 0) * (1 + G.effect('poiseMult')), exec = false; const from = o.from || p, at = e.mirror ? p : from /* a blast that lands behind the mirror is not a blow from behind: the player has to stand there */, side = Math.abs(angDiff(Math.atan2(at.y - e.y, at.x - e.x), e.facing));
     if (e.shield && e.guardT <= 0 && !e.staggerT) { if ((o.strong && !e.mirror) || side > 1.75) { e.guardT = e.mirror ? 3.5 : 3; e.stunT = Math.max(e.stunT, 0.8); e.act = null; sfx('stagger'); G.text(e.x, e.y - 74, '가드 붕괴', '#ffcf4a'); G.spark(e.x, e.y - 20, 12, ['#ffcf4a', '#c39055', '#ffffff'], 150); } else if (side < 1.2) { raw *= 1 - e.shield; poise *= 0.4; sfx('block'); } }
     if (e.staggerT > 0 && o.melee && o.direct && !e.execed) { exec = true; e.execed = true; raw = raw + C.baseDamage(5.2 * (1 + G.effect('execution'))); crit = true; }
@@ -2027,7 +2099,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   const { moveAndSlide, findSafePlacement, clampRoom } = DN.Core, S = DN.state, G = DN.Game, C = DN.Combat, W = DN.World, A = DN.AI = {}, PI = Math.PI, sin = Math.sin, cos = Math.cos, sfx = id => DN.Audio.play(id), rnd = (a, b) => a + Math.random() * (b - a);
   const toP = e => Math.atan2(S.player.y - 8 - (e.y - 8), S.player.x - e.x), distP = e => Math.hypot(S.player.x - e.x, S.player.y - e.y);
 
-  A.makeEnemy = (s, room) => { const d = W.ENEMIES[s.kind], f = W.FLOOR_SCALE[room.floor], hp = Math.round(d.maxHp * f.hp * G.mod('enemyHp')), el = d.role === 'elite'; return { id: s.id, kind: s.kind, variant: 'f' + room.floor, name: d.name[d.floors ? d.floors.indexOf(room.floor) : room.floor - 1] || d.name[0], role: d.role, x: s.x, y: s.y, w: d.hitbox.width, h: d.hitbox.height, tall: el ? 92 : d.role === 'beast' ? 44 : 62, hp, maxHp: hp, poise: 0, maxPoise: Math.round(d.maxPoise * f.poise * G.mod('enemyHp')), poiseHold: 0, defense: d.defense * f.defense, damage: d.damage * f.dmg, speed: d.moveSpeed, attacks: d.attacks, shield: d.shield || 0, elite: el, mod: s.mod || null, keep: d.keep || 0, turn: d.turn || 6, reel: d.reel || 0, mirror: !!d.mirror, mirrorT: 0, master: s.master || null, rest: {}, calls: 0, facing: PI / 2, act: null, cd: rnd(0.7, 1.9), stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, spawnT: 0.6, flash: 0, kx: 0, ky: 0, animT: Math.random() * 3, anim: 'idle', at: 0, strafe: Math.random() < 0.5 ? 1 : -1, lastHit: 9, nudge: 0 }; };
+  A.makeEnemy = (s, room) => { const d = W.ENEMIES[s.kind], f = W.FLOOR_SCALE[room.floor], hp = Math.round(d.maxHp * f.hp * G.mod('enemyHp')), el = d.role === 'elite'; return { id: s.id, kind: s.kind, variant: 'f' + room.floor, name: d.name[d.floors ? d.floors.indexOf(room.floor) : room.floor - 1] || d.name[0], role: d.role, x: s.x, y: s.y, w: d.hitbox.width, h: d.hitbox.height, tall: el ? 92 : d.role === 'beast' ? 44 : 62, hp, maxHp: hp, poise: 0, maxPoise: Math.round(d.maxPoise * f.poise * G.mod('enemyHp')), poiseHold: 0, defense: d.defense * f.defense, damage: d.damage * f.dmg, speed: d.moveSpeed, attacks: d.attacks, shield: d.shield || 0, elite: el, mod: s.mod || null, keep: d.keep || 0, turn: d.turn || 6, reel: d.reel || 0, mirror: !!d.mirror, mirrorT: 0, master: s.master || null, rest: {}, calls: 0, facing: PI / 2, act: null, cd: rnd(0.7, 1.9), stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, wardT: 0, wardBy: null, spent: false, extra: !!s.extra, spawnT: 0.6, flash: 0, kx: 0, ky: 0, animT: Math.random() * 3, anim: 'idle', at: 0, strafe: Math.random() < 0.5 ? 1 : -1, lastHit: 9, nudge: 0 }; };
   A.makeBoss = (floor, room) => { const d = W.BOSSES.find(b => b.id === room.bossId) || W.bossesOn(floor)[0], n = W.BOSS_FLOOR[floor], hp = Math.round(n.maxHp * G.mod('enemyHp')), q = findSafePlacement(room, room.w / 2, room.h * 0.4, 60, { half: 34, reserve: false }); room.env = null; A.clearNeedles(room); return { id: room.id + '_boss', def: d, bossId: d.id, boss: true, kind: d.kind, name: d.name, title: d.title, x: q.x, y: q.y, w: 64, h: 64, tall: 150, hp, maxHp: hp, poise: 0, maxPoise: Math.round(n.maxPoise * G.mod('enemyHp')), poiseHold: 0, defense: n.defense, damage: n.damage, speed: d.moveSpeed, phase: 1, facing: PI / 2, act: null, cd: 1.6, ultT: d.ultimateCooldown * 0.55, last: null, stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, spawnT: 1.2, transT: 0, flash: 0, kx: 0, ky: 0, animT: 0, anim: 'idle', at: 0, wings: 0, lastHit: 9, nudge: 0, invul: false, dying: false, dieT: 0, strafe: 1 }; };
 
   // ---------- step helpers ----------
@@ -2045,6 +2117,11 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
 
   A.kit = { strip, step, cone, line, circ, bullet, mark, ring, inRoom, rnd, toP, distP };
 
+  const WARD = 340; // how far a warder reaches
+  const blowUp = (e, r) => C.explode(e.x, e.y - 8, r, e.damage * 2.8, 'n', { color: glow(e) }); // the player takes half of it
+  // A swollen body that is cut down still bursts, a moment later
+  A.onDeath = e => { if (e.kind !== 'bloated' || e.spent) return; const x = e.x, y = e.y - 8, r = 74; S.zones.push({ kind: 'mark', owner: 'e', src: e, x, y, r, t: 0, warn: 0.8, life: 0, color: glow(e), fn: () => blowUp({ ...e, x, y: y + 8 }, r) }); };
+
   // ---------- regular attacks ----------
   A.ATTACKS = {
     spear_thrust: { range: 108, run: e => [step('thrust', 0.72, 0.5, line(e, 118, 34))] },
@@ -2055,6 +2132,12 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     war_hymn: { range: 900, run: e => [step('cast', 0.95, 0.5, null, { fire: () => { sfx('heal'); for (const a of S.enemies) if (!a.boss && Math.hypot(a.x - e.x, a.y - e.y) < 330) { a.hymnT = 6; a.hp = Math.min(a.maxHp, a.hp + a.maxHp * 0.12); G.spark(a.x, a.y - 20, 10, [glow(e), '#fff'], 80, 120); } } })] },
     leap_slash: { range: 190, min: 70, run: e => [step('overhead_slam', 0.62, 0.55, circ(e, 58, 110), { leap: 118, dmg: 1.15 })] },
     cleaver_rush: { range: 82, run: e => [step('slash_right', 0.46, 0.18, cone(e, 84, 1.9), { lunge: 40, dmg: 0.8 }), step('slash_left', 0.3, 0.5, cone(e, 84, 1.9), { lunge: 40, dmg: 0.8 })] },
+    // The body itself is the weapon: whoever stands near it pays, its own side too
+    burst: { range: 84, run: e => [step('cast', 0.95, 0.4, circ(e, 92), { parry: false, fire: () => { e.spent = true; e.dead = true; blowUp(e, 92); } })] },
+    lance_charge: { range: 430, min: 130, run: e => [step('thrust', 0.85, 0.75, line(e, 340, 46), { charge: { dist: 320, speed: 720 }, dmg: 1.2 })] },
+    lance_sweep: { range: 112, run: e => [step('slash_right', 0.68, 0.6, cone(e, 118, 2.1), { lunge: 20, dmg: 0.9 })] },
+    ward_hymn: { range: 900, rest: 6, when: e => S.enemies.some(a => a !== e && !a.boss && a.role !== 'beast' && Math.hypot(a.x - e.x, a.y - e.y) < WARD), run: e => [step('cast', 0.9, 0.5, null, { fire: () => { sfx('heal'); for (const a of S.enemies) if (a !== e && !a.boss && a.kind !== e.kind && Math.hypot(a.x - e.x, a.y - e.y) < WARD) { a.wardT = 5; a.wardBy = e; G.spark(a.x, a.y - 20, 10, ['#ffe9b0', '#fff'], 80, 120); } } })] },
+    relic_ring: { range: 260, rest: 4, run: e => [step('cast', 0.85, 0.7, null, { fire: () => { sfx('toll'); ring(e, { grow: 230 * G.mod('enemySpeed'), life: 1.15, dmg: e.damage * 0.8 }); } })] },
     great_sweep: { range: 128, run: e => [step('slash_right', 0.82, 0.26, cone(e, 136, 2.5), { lunge: 30 }), step('slash_left', 0.5, 0.6, cone(e, 136, 2.5), { lunge: 30 })] },
     earth_splitter: { range: 230, run: e => [step('overhead_slam', 0.98, 0.8, line(e, 250, 62), { dmg: 1.35, heavy: true, fire2: () => { S.shake = 7; sfx('boom'); } })] },
     shadow_charge: { range: 420, min: 150, run: e => [step('thrust', 0.8, 0.6, line(e, 340, 56), { charge: { dist: 320, speed: 760 }, dmg: 1.2 })] }
@@ -2079,12 +2162,12 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   }
   // One of a pack bites at a time, and master and pack never warn together: two warnings at once can close every way out
   const winding = e => e.act && !e.act.fired, packBusy = e => e.master ? winding(e.master) || S.enemies.some(q => q !== e && q.master === e.master && q.act) : S.enemies.some(q => q.master === e && winding(q));
-  const meleeBusy = () => S.enemies.filter(e => e.act && e.role !== 'marksman' && e.role !== 'support').length;
+  const RANGED = ['marksman', 'support'], busy = ranged => S.enemies.filter(e => e.act && !e.elite && RANGED.includes(e.role) === ranged).length, meleeBusy = () => busy(false), room4 = e => { const far = RANGED.includes(e.role); return busy(far) < W.CROWD[far ? 'ranged' : 'melee'][S.currentRoom.floor]; };
 
   function think(e, dt) { // steering by role; returns desired velocity
     const p = S.player, d = distP(e), a = toP(e), sp = e.speed * G.mod('enemySpeed') * (e.hymnT > 0 ? 1.2 : 1) * (e.mod === 'berserk' && e.hp < e.maxHp * 0.5 ? 1.4 : 1); e.facing += C.angDiff(a, e.facing) * Math.min(1, dt * e.turn); e.cd -= dt; if (p.dead) return [0, 0];
-    for (const k in e.rest) e.rest[k] -= dt; if (e.cd <= 0 && !(e.elite && A.pending(e)) && !packBusy(e)) { const opts = e.attacks.filter(k => { const q = A.ATTACKS[k]; return d < q.range && d >= (q.min || 0) && !(e.rest[k] > 0) && (!q.when || q.when(e)) && (k !== 'war_hymn' || S.enemies.length > 1); }); if (opts.length && (e.role === 'marksman' || e.role === 'support' || e.elite || meleeBusy() < 2)) { const k = opts[Math.floor(Math.random() * opts.length)]; A.begin(e, A.ATTACKS[k].run(e)); if (A.ATTACKS[k].rest) e.rest[k] = A.ATTACKS[k].rest; e.cd = e.elite ? rnd(0.9, 1.6) : rnd(1.5, 2.7); return [0, 0]; } }
-    let want = 0, side = 0; if (e.role === 'marksman' || e.role === 'support') { const near = e.role === 'support' ? 300 : 250; want = d < near ? -1 : d > near + 120 ? 1 : 0; side = want ? 0.35 : 0.55; } else if (e.keep) { want = d < e.keep - 45 ? -1 : d > e.keep + 45 ? 1 : 0; side = 0.5; } else { const stop = e.elite ? 88 : e.role === 'vanguard' ? 78 : 62; want = d > stop ? 1 : d < stop * 0.6 ? -0.4 : 0; side = d < 170 ? 0.45 : 0.1; if (meleeBusy() >= 2 && d < 150) want = -0.3; }
+    for (const k in e.rest) e.rest[k] -= dt; if (e.cd <= 0 && !(e.elite && A.pending(e)) && !packBusy(e)) { const opts = e.attacks.filter(k => { const q = A.ATTACKS[k]; return d < q.range && d >= (q.min || 0) && !(e.rest[k] > 0) && (!q.when || q.when(e)) && (k !== 'war_hymn' || S.enemies.length > 1); }); if (opts.length && (e.elite || room4(e))) { const k = opts[Math.floor(Math.random() * opts.length)]; A.begin(e, A.ATTACKS[k].run(e)); if (A.ATTACKS[k].rest) e.rest[k] = A.ATTACKS[k].rest; e.cd = e.elite ? rnd(0.9, 1.6) : rnd(1.5, 2.7); return [0, 0]; } }
+    let want = 0, side = 0; if (e.role === 'marksman' || e.role === 'support') { const near = e.role === 'support' ? 300 : 250; want = d < near ? -1 : d > near + 120 ? 1 : 0; side = want ? 0.35 : 0.55; } else if (e.keep) { want = d < e.keep - 45 ? -1 : d > e.keep + 45 ? 1 : 0; side = 0.5; } else { const stop = e.elite ? 88 : e.role === 'vanguard' ? 78 : 62; want = d > stop ? 1 : d < stop * 0.6 ? -0.4 : 0; side = d < 170 ? 0.45 : 0.1; if (e.role !== 'burster' && meleeBusy() >= W.CROWD.melee[S.currentRoom.floor] && d < 150) want = -0.3; }
     return [(cos(a) * want - sin(a) * side * e.strafe) * sp, (sin(a) * want + cos(a) * side * e.strafe) * sp];
   }
   // What an attack left behind must be over before the next one starts, so two attacks never stack into something nobody could dodge. Pools and shots in flight do not count. An elite waits only for what it left itself
@@ -2110,7 +2193,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   A.update = dt => {
     const p = S.player, room = S.currentRoom; if (S.ult && !S.activeBoss) S.ult = null;
     for (const e of [...S.enemies]) {
-      if (e.dead) continue; for (const k of ['flash', 'guardT', 'slowT', 'hymnT']) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt); e.animT += dt; e.lastHit += dt; let vx = 0, vy = 0;
+      if (e.dead) continue; if (e.wardBy && (e.wardBy.dead || !S.enemies.includes(e.wardBy))) { e.wardT = 0; e.wardBy = null; } for (const k of ['flash', 'guardT', 'slowT', 'hymnT', 'wardT']) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt); e.animT += dt; e.lastHit += dt; let vx = 0, vy = 0;
       if (e.dying) { e.dieT += dt; e.anim = 'death'; e.at = Math.min(1, e.dieT / 1.2); if (Math.random() < 0.7) G.spark(e.x + rnd(-30, 30), e.y - rnd(10, 90), 3, [glow(e), '#fff', '#4a4552'], 180, 160); if (e.dieT >= 1.7) G.finishBoss(e); continue; }
       if (e.boss && e.transT > 0) { bossTransition(e, dt); continue; } if (e.boss && e.phase === 1 && e.def.hasPhase2 && e.hp <= e.maxHp * e.def.phase2Threshold && e.hp > 0) { enterPhase2(e); continue; }
       if (e.spawnT > 0) { e.spawnT -= dt; e.anim = 'idle'; e.at = e.animT / 1.8; continue; }
@@ -2320,6 +2403,8 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   R.camera = dt => { const t = target(), k = 1 - Math.pow(0.002, dt); S.cam.x += (t.x - S.cam.x) * k; S.cam.y += (t.y - S.cam.y) * k; };
 
   const TYPE = { combat: '#c9584e', elite: '#ff8a3c', event: '#4f9dff', sanctuary: '#84e36b', boss: '#ff3b3b', start: '#a8a8b0', hub: '#a8a8b0' }; R.TYPE = TYPE;
+  // A pale shell and a thread to the one who keeps it
+  const ward = (e, T) => { const X = Math.round(e.x / 2), Y = Math.round((e.y - 4) / 2), r = Math.round(e.w / 2) + 3, a = 0.45 + 0.2 * wave(sin(T * 5), 0.5); og.lineWidth = 1; og.strokeStyle = '#ffe9b0'; og.globalAlpha = a; og.beginPath(); og.ellipse(X, Y, r, r * 0.55, 0, 0, 7); og.stroke(); const s = e.wardBy; if (s) { og.globalAlpha = a * 0.6; og.fillStyle = '#ffe9b0'; const n = Math.max(2, Math.round(Math.hypot(s.x - e.x, s.y - e.y) / 18)); for (let i = 1; i < n; i++) { const k = (i + T * 2 % 1) / n; og.fillRect(Math.round((e.x + (s.x - e.x) * k) / 2), Math.round((e.y - 24 + (s.y - e.y) * k) / 2), 1, 1); } } og.globalAlpha = 1; };
   const GLYPH = { combat: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], elite: ['#.#.#', '#####', '.###.', '.###.', '.#.#.'], event: ['.###.', '#...#', '..##.', '.....', '..#..'], sanctuary: ['..#..', '.##..', '.###.', '#####', '.###.'], boss: ['#...#', '##.##', '#####', '#.#.#', '.###.'], start: ['..#..', '.###.', '#####', '.#.#.', '.#.#.'] }; GLYPH.hub = GLYPH.start; R.GLYPH = GLYPH;
   function shapePath(g, s, k = 1) { g.beginPath(); const X = s.x / 2, Y = s.y / 2; if (s.k === 'ring') { const r0 = s.r0 / 2; g.arc(X, Y, r0 + (s.r1 / 2 - r0) * k, 0, 2 * PI); g.closePath(); g.moveTo(X + r0, Y); g.arc(X, Y, r0, 2 * PI, 0, true); g.closePath(); } else if (s.k === 'circle') g.arc(X, Y, Math.max(1, s.r / 2 * k), 0, 7); else if (s.k === 'cone') { g.moveTo(X, Y); g.arc(X, Y, s.r / 2 * k, s.a - s.arc / 2, s.a + s.arc / 2); g.closePath(); } else if (s.k === 'line') { const c = cos(s.a), n = sin(s.a), w = s.w / 4, L = s.len / 2 * k; g.moveTo(X - n * w, Y + c * w); g.lineTo(X + c * L - n * w, Y + n * L + c * w); g.lineTo(X + c * L + n * w, Y + n * L - c * w); g.lineTo(X + n * w, Y - c * w); g.closePath(); } }
   // Ordered-dither fills keep the actors readable under warnings and match the pixel grid
@@ -2381,7 +2466,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     D.sort((a, b) => a.y - b.y); for (const d of D) d.f('body'); for (const q of S.projs.live) light(q.x, q.y, q.r * 5 + 18, 0.7, q.color, 0.3);
     ctx.setTransform(R.scale, 0, 0, R.scale, 0, 0); const vis = L.filter(l => l.x + l.radius > cx && l.x - l.radius < cx + VW && l.y + l.radius > cy && l.y - l.radius < cy + VH); A.drawDarkness(ctx, { w: VW, h: VH, ambient: dim > 0.5 ? 'rgba(3,4,9,0.88)' : env ? env.ambientTint : th.ambient, lights: vis.map(l => ({ x: l.x - cx, y: l.y - cy, radius: q8(l.radius), alpha: l.alpha })) }); ctx.translate(-cx, -cy); for (const l of vis) if (l.c) A.drawGlow(ctx, { x: l.x, y: l.y, radius: q8(l.radius * 0.9), color: l.c, alpha: l.g || 0.3 });
     // post-lighting: telegraphs and zones on the art-pixel grid
-    og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 640, 360); og.translate(-cx / 2, -cy / 2); for (const d of room.drops) loot(d, T); zones(); for (const e of S.enemies) if (e.act && !e.act.fired && e.act.shape) telegraph(e.act.shape, e.act.t / e.act.wind, e.act.steps[e.act.i].parry === false ? '#c04dff' : e.boss || e.elite ? '#ff4d6a' : '#ff6a3c'); if (S.ult) for (const q of S.ult.safe) { og.strokeStyle = og.fillStyle = '#ffec9c'; og.fillStyle = dither('#ffec9c', 1); og.globalAlpha = 0.45 + 0.15 * wave(sin(T * 8), 1); og.beginPath(); og.arc(q.x / 2, q.y / 2, q.r / 2, 0, 7); og.fill(); og.globalAlpha = 1; og.lineWidth = 2; og.stroke(); }
+    og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 640, 360); og.translate(-cx / 2, -cy / 2); for (const d of room.drops) loot(d, T); zones(); for (const e of S.enemies) if (e.wardT > 0) ward(e, T); for (const e of S.enemies) if (e.act && !e.act.fired && e.act.shape) telegraph(e.act.shape, e.act.t / e.act.wind, e.act.steps[e.act.i].parry === false ? '#c04dff' : e.boss || e.elite ? '#ff4d6a' : '#ff6a3c'); if (S.ult) for (const q of S.ult.safe) { og.strokeStyle = og.fillStyle = '#ffec9c'; og.fillStyle = dither('#ffec9c', 1); og.globalAlpha = 0.45 + 0.15 * wave(sin(T * 8), 1); og.beginPath(); og.arc(q.x / 2, q.y / 2, q.r / 2, 0, 7); og.fill(); og.globalAlpha = 1; og.lineWidth = 2; og.stroke(); }
     if (p.act && p.act.type === 'aim' && w) { const c = Math.min(1, p.act.t / 0.75); og.globalAlpha = 0.25 + 0.5 * c; og.fillStyle = w.visual.accentColor || '#fff'; for (let i = 14; i < 170 + c * 80; i += 7) og.fillRect(Math.round((p.x + cos(p.aim) * i * 2) / 2), Math.round((p.y - 28 + sin(p.aim) * i * 2) / 2), c >= 1 ? 2 : 1, c >= 1 ? 2 : 1); } og.globalAlpha = 1; ctx.imageSmoothingEnabled = false; ctx.drawImage(ov, 0, 0, 640, 360, cx, cy, 1280, 720);
     doors(room, T); for (const d of D) d.f('fx');
     for (const z of S.zones) if (z.kind === 'echo' && z.shape && z.warn - z.t < 0.16) spark4(z.x + cos(z.facing) * 38, z.y - 90, 16, '#fff6e0');

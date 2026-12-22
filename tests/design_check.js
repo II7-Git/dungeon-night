@@ -31,6 +31,8 @@ same('bosses marked as ready', W.BOSSES.length, (doc.match(/^\| [^|]+ \| \d \| �
 // ---------- items ----------
 for (const [what, re, list] of [['weapons', /^\| 무기 \| 2칸/, I.WEAPONS], ['armor', /^\| 방어구 /, I.ARMORS], ['accessories', /^\| 장신구 \| 1칸/, I.ACCESSORIES], ['potions', /^\| 물약 \| 1칸/, I.POTIONS]]) { const r = row(what, re); if (r) { within(`${what} minimum`, list.length, [num(r[2]), Infinity]); same(`${what} count`, list.length, num(r[3])); } }
 { const hit = c => { const l = I.WEAPONS.filter(w => w.category === c); return l.reduce((a, w) => a + w.poiseDamage * w.comboSteps.reduce((q, s) => q + s.poiseMult, 0) / w.comboSteps.length, 0) / l.length; }, m = find('melee poise', /원거리의 ([\d.~]+)배인 체간 피해/); if (m) within('melee poise damage against ranged', hit('melee') / hit('ranged'), range(m[1])); }
+// Every skill waits as long as its archetype asks for
+{ const TYPE = { switch: '원소 전환', dash: '돌진', wave: '검기', spin: '회전', slam: '내려찍기', barrage: '탄막', zone: '장판', pull: '끌어당김', snipe: '저격', orbit: '공전', buff: '강화' }, rows = Object.fromEntries(Object.entries(TYPE).map(([k, ko]) => [k, row(`${ko} cooldown`, new RegExp(`^\\| ${ko} \\| [\\d~]+ \\|`))])); for (const w of I.WEAPONS) { const r = rows[w.skill.archetype]; if (r) within(`${w.name} skill cooldown`, w.skillCooldown, range(r[1])); else { checks++; fails.push(`${w.name}: no cooldown range for ${w.skill.archetype}`); } } }
 
 // ---------- rewards ----------
 { const GRADE = { 희귀: 1, 영웅: 2, 전설: 3, 고유: 4 }, m = find('boss weapon', /(\d+)% 확률로 전용 무기, 나머지는 (..) 이상/), l = find('boss odds', /기본 확률보다 ([\d.]+)배씩/); if (m) { same('boss weapon chance', W.BOSS_LOOT.signature, m[1] / 100); same('boss lowest grade', W.BOSS_LOOT.min, GRADE[m[2]]); } if (l) same('boss lift', W.BOSS_LOOT.lift, num(l[1]));

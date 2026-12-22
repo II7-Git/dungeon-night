@@ -2118,6 +2118,8 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   A.kit = { strip, step, cone, line, circ, bullet, mark, ring, inRoom, rnd, toP, distP };
 
   const WARD = 340; // how far a warder reaches
+  // Whom a warder can shelter: never another warder, a hound, or one already in the care of another
+  const flock = e => S.enemies.filter(a => !a.dead && !a.boss && a.kind !== e.kind && a.role !== 'beast' && !(a.wardT > 0 && a.wardBy !== e) && Math.hypot(a.x - e.x, a.y - e.y) < WARD);
   const blowUp = (e, r) => C.explode(e.x, e.y - 8, r, e.damage * 2.8, 'n', { color: glow(e) }); // the player takes half of it
   // A swollen body that is cut down still bursts, a moment later
   A.onDeath = e => { if (e.kind !== 'bloated' || e.spent) return; const x = e.x, y = e.y - 8, r = 74; S.zones.push({ kind: 'mark', owner: 'e', src: e, x, y, r, t: 0, warn: 0.8, life: 0, color: glow(e), fn: () => blowUp({ ...e, x, y: y + 8 }, r) }); };
@@ -2136,7 +2138,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     burst: { range: 84, run: e => [step('cast', 0.95, 0.4, circ(e, 92), { parry: false, fire: () => { e.spent = true; e.dead = true; blowUp(e, 92); } })] },
     lance_charge: { range: 430, min: 130, run: e => [step('thrust', 0.85, 0.75, line(e, 340, 46), { charge: { dist: 320, speed: 720 }, dmg: 1.2 })] },
     lance_sweep: { range: 112, run: e => [step('slash_right', 0.68, 0.6, cone(e, 118, 2.1), { lunge: 20, dmg: 0.9 })] },
-    ward_hymn: { range: 900, rest: 6, when: e => S.enemies.some(a => a !== e && !a.boss && a.role !== 'beast' && Math.hypot(a.x - e.x, a.y - e.y) < WARD), run: e => [step('cast', 0.9, 0.5, null, { fire: () => { sfx('heal'); for (const a of S.enemies) if (a !== e && !a.boss && a.kind !== e.kind && Math.hypot(a.x - e.x, a.y - e.y) < WARD) { a.wardT = 5; a.wardBy = e; G.spark(a.x, a.y - 20, 10, ['#ffe9b0', '#fff'], 80, 120); } } })] },
+    ward_hymn: { range: 900, rest: 6, when: e => flock(e).length > 0, run: e => [step('cast', 0.9, 0.5, null, { fire: () => { sfx('heal'); for (const a of flock(e)) { a.wardT = 5; a.wardBy = e; G.spark(a.x, a.y - 20, 10, ['#ffe9b0', '#fff'], 80, 120); } } })] },
     relic_ring: { range: 260, rest: 4, run: e => [step('cast', 0.85, 0.7, null, { fire: () => { sfx('toll'); ring(e, { grow: 230 * G.mod('enemySpeed'), life: 1.15, dmg: e.damage * 0.8 }); } })] },
     great_sweep: { range: 128, run: e => [step('slash_right', 0.82, 0.26, cone(e, 136, 2.5), { lunge: 30 }), step('slash_left', 0.5, 0.6, cone(e, 136, 2.5), { lunge: 30 })] },
     earth_splitter: { range: 230, run: e => [step('overhead_slam', 0.98, 0.8, line(e, 250, 62), { dmg: 1.35, heavy: true, fire2: () => { S.shake = 7; sfx('boom'); } })] },

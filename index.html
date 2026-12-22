@@ -1176,7 +1176,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   // Share of the raw shard value that is actually earned on each floor: quitting early pays little, going deep pays more
   const SHARD_RATE = { 1: 0.08, 2: 0.12, 3: 0.17, 4: 0.22 }, SALVAGE_RATE = { 1: 0.5, 2: 0.65, 3: 0.8, 4: 1 };
   // Rewards. min: lowest grade that can appear, lift: each grade above common is this much likelier than the one below it, on top of the floor's own odds
-  const BOSS_LOOT = { signature: 0.4, min: 2, lift: 3 };
+  const BOSS_LOOT = { signature: 0.25, min: 2, lift: 3 };
   // odds: share of each tier on floors 1 to 4
   const CHESTS = [
     { name: '낡은 궤짝', odds: [0.6, 0.5, 0.4, 0.3], min: 1, lift: 1, color: '#c9b28a', glow: '#b98a4a' },

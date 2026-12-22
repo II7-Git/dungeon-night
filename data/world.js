@@ -20,7 +20,7 @@
       moveSpeed: 118, ultimatePattern: 'abyssal_cataclysm_judgment', ultimateCooldown: 30, phase2EnvEffect: { torchColor: 'violet', glow: '#a855f7', ambientTint: 'rgba(24,6,40,0.60)', particle: '#c07dff' },
       phase1Patterns: ['delayed_sweeping_cleave', 'two_hit_combo_thrust', 'abyss_orb_fan'], phase2Patterns: ['delayed_triple_cleave', 'pillar_breaker_charge', 'abyss_nova_ring', 'gravity_rune_rain'],
       hasHiddenPhase: true, hiddenPhaseTitle: '타락한 심연의 마왕', hiddenPhaseHpRefill: 1, hiddenPhaseVisual: { addDemonWings: true, wingColor: '#7f1d1d', auraColor: '#dc2626' }, hiddenPhaseEnvEffect: { torchColor: 'red', glow: '#ef4444', ambientTint: 'rgba(36,4,10,0.58)', particle: '#ff7a3c' },
-      hiddenPhasePatterns: ['demon_wing_shockwave', 'crimson_meteor_barrage', 'delayed_abyssal_cross', 'pillar_breaker_charge', 'delayed_triple_cleave'], guaranteedDropId: 'wpn_sovereign_halberd' })
+      hiddenPhasePatterns: ['demon_wing_shockwave', 'crimson_meteor_barrage', 'delayed_abyssal_cross', 'pillar_breaker_charge', 'delayed_triple_cleave'], guaranteedDropId: 'wpn_sovereign_greatsword' })
   };
   const S = (id, name, key, step, max, cost, fmt) => ({ id, name, key, step, max, cost, fmt });
   const STATS = [S('maxHp', '최대 체력', 'maxHp', 12, 8, 18, '+12'), S('maxStamina', '최대 스태미나', 'maxStamina', 8, 6, 16, '+8'), S('attackPower', '기본 공격력', 'attackPower', 0.8, 8, 24, '+8%'), S('defense', '기본 방어력', 'defense', 5, 6, 18, '+5'), S('moveSpeed', '이동 속도', 'moveSpeed', 6, 5, 20, '+6')];

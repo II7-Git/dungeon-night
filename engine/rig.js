@@ -10,7 +10,7 @@
   // Weapon hold profiles override the neutral stance
   const HOLD = {
     one: {}, shield: { la: -0.25, lr: 6.4, lh: 2.6, twist: 0.1 },
-    two: { ra: 0.5, rr: 7.2, rh: 0, wa: 0.55, we: -0.38, grip: 1, twist: 0.35, frx: 3.8, flx: -3.8 },
+    two: { ra: 0.5, rr: 7.2, rh: 0, wa: 0.55, we: -0.35, grip: 1, twist: 0.35, frx: 3.8, flx: -3.8 },
     pole: { ra: 1.05, rr: 6.6, rh: 1.4, wa: 0.75, we: 1.12, grip: 1, gripAt: -6, twist: 0.3 },
     gun: { ra: 0.25, rr: 8.6, rh: 4.4, wa: 0, we: 0, la: -0.5, lr: 5.2, lh: 1.6, twist: -0.25 },
     rifle: { ra: 0.6, rr: 4.4, rh: 3.6, wa: -0.06, we: 0, grip: 1, gripAt: 7, twist: 0.4 },

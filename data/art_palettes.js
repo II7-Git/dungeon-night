@@ -49,5 +49,5 @@
     3: { name: '빛을 잃은 성당', stone: 'stone3', flame: 'blue', glow: '#7dbdf0', accent: '#bfe0ff', foe: '#ffe08a', ambient: 'rgba(6,10,22,0.54)', banner: 'ivory', stain: ['#1a2233', '#262b3c'], mortar: '#070910', windows: true },
     4: { name: '심연의 왕좌', stone: 'stone4', flame: 'gold', glow: '#f0b040', accent: '#c07dff', foe: '#c07dff', ambient: 'rgba(7,4,16,0.55)', banner: 'violet', stain: ['#2b1450', '#3a1c66'], mortar: '#05040a' }
   };
-  DN.RARITY = { Common: '#a8a8b0', Rare: '#4f9dff', Epic: '#b066ff', Unique: '#ffc53d', Legendary: '#ff4d4d' };
+  DN.RARITY = { Common: '#a8a8b0', Rare: '#4f9dff', Epic: '#b066ff', Legendary: '#ffc53d', Unique: '#ff4d4d' };
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));

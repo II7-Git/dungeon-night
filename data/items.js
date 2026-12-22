@@ -13,58 +13,58 @@
   const TWO = [st('slash_right', 1, 1, 14, 140, 0.25), st('overhead_slam', 1.6, 1.8, 24, 150, 0.6)];
   const SHOT = [st('shoot', 1, 1, 0, 0, 0.05)], CAST = [st('cast', 1, 1, 0, 0, 0.1)];
   const P = (kind, speed, r, o = {}) => ({ proj: { kind, speed, r, n: 1, spread: 0, life: 1.1, ...o } });
-  const m = 'melee', g = 'ranged', h = 'hybrid', C = 'Common', R = 'Rare', E = 'Epic', U = 'Unique', L = 'Legendary';
+  const m = 'melee', g = 'ranged', h = 'hybrid', C = 'Common', R = 'Rare', E = 'Epic', L = 'Legendary', U = 'Unique';
   const WEAPONS = [
     W('wpn_dawn_sword', '여명의 장검', m, C, 16, 11, 1.25, 12, 5, 64, 'parry', '여명 가르기', 6, K('wave', ['pierce'], '#ffe2a0', 1.8), V('sword', '#b9c4cc', '#ffe2a0'), LIGHT, '균형 잡힌 장검. 패링으로 반격의 틈을 연다.', { starter: true }),
     W('wpn_ember_pistol', '그을린 단총', g, C, 11, 5, 2.1, 7, 0, 420, 'aim', '속사', 7, K('barrage', ['pierce'], '#ff8a3c', 0.8), V('pistol', '#7d8794', '#ff8a3c'), SHOT, '거리를 지키는 단총. 조준 사격은 더 깊이 박힌다.', { starter: true, ...P('bullet', 620, 5) }),
     W('wpn_worn_greatsword', '닳은 대검', m, C, 28, 19, 0.85, 20, 8, 76, 'heavy', '대지 강타', 7, K('slam', ['stagger'], '#c9b28a', 2), V('greatsword', '#8d97a0', '#c9b28a'), HEAVY, '무겁고 느리지만 체간을 크게 무너뜨린다.', { starter: true }),
     W('wpn_thorn_dagger', '가시 단검', m, C, 10, 6, 1.95, 8, 4, 50, 'parry', '그림자 도약', 4.5, K('dash', ['bleed'], '#c86a7a', 1.5), V('dagger', '#a7b0b8', '#c86a7a'), QUICK, '빠른 찌르기로 상처를 벌린다.'),
     W('wpn_patrol_spear', '순찰병의 창', m, C, 15, 11, 1.15, 12, 5, 92, 'guard', '꿰뚫는 돌진', 6, K('dash', ['pierce', 'stagger'], '#d8c48a', 1.7), V('spear', '#a08a68', '#d8c48a'), SPEAR, '긴 사거리와 든든한 막기를 갖춘 창.'),
-    W('wpn_penitent_bow', '속죄의 활', g, C, 17, 7, 1.15, 10, 0, 480, 'aim', '참회의 화살비', 8, K('barrage', ['fan'], '#e8dcb0', 0.9), V('bow', '#72482c', '#e8dcb0'), SHOT, '꾸준한 화살. 조준하면 적을 꿰뚫는다.', P('arrow', 680, 5)),
-    W('wpn_war_axe', '전투 도끼', m, C, 20, 15, 1.02, 15, 6, 62, 'heavy', '회전 도끼날', 6.5, K('spin', ['stagger'], '#d49a6a', 1.1), V('axe', '#8a93a0', '#d49a6a'), LIGHT, '방패째 쪼개는 투박한 도끼.'),
+    W('wpn_penitent_bow', '속죄의 활', g, R, 17, 7, 1.15, 10, 0, 480, 'aim', '참회의 화살비', 8, K('barrage', ['fan'], '#e8dcb0', 0.9), V('bow', '#72482c', '#e8dcb0'), SHOT, '꾸준한 화살. 조준하면 적을 꿰뚫는다.', P('arrow', 680, 5)),
+    W('wpn_war_axe', '전투 도끼', m, R, 20, 15, 1.02, 15, 6, 62, 'heavy', '회전 도끼날', 6.5, K('spin', ['stagger'], '#d49a6a', 1.1), V('axe', '#8a93a0', '#d49a6a'), LIGHT, '방패째 쪼개는 투박한 도끼.'),
     W('wpn_blood_katana', '핏빛 곡도', m, R, 23, 13, 1.4, 12, 5, 70, 'parry', '혈월참', 5.5, K('dash', ['bleed', 'reset_on_kill'], '#ff5a5a', 1.9), V('katana', '#d9a0a0', '#ff5a5a'), QUICK, '처치하면 스킬이 곧바로 되돌아온다.'),
-    W('wpn_reliquary_hammer', '성구 망치', m, R, 34, 27, 0.78, 22, 9, 70, 'heavy', '심판의 종소리', 8, K('slam', ['delayed_blast', 'stagger'], '#ffcf4a', 1.8), V('hammer', '#b9a26a', '#ffcf4a'), TWO, '한 박자 늦은 두 번째 충격이 뒤따른다.'),
+    W('wpn_reliquary_hammer', '성구 망치', m, E, 34, 27, 0.78, 22, 9, 70, 'heavy', '심판의 종소리', 8, K('slam', ['delayed_blast', 'stagger'], '#ffcf4a', 1.8), V('hammer', '#b9a26a', '#ffcf4a'), TWO, '한 박자 늦은 두 번째 충격이 뒤따른다.'),
     W('wpn_butcher_cleavers', '도살자의 칼', m, R, 17, 11, 1.75, 11, 5, 54, 'parry', '난도질', 6, K('spin', ['lifesteal'], '#d14c3d', 0.9), V('cleavers', '#8a7f7a', '#d14c3d'), QUICK, '벨수록 피를 빼앗는 쌍칼.'),
-    W('wpn_ripple_crossbow', '파문 쇠뇌', g, R, 26, 11, 0.95, 13, 0, 520, 'aim', '파열 볼트', 7, K('snipe', ['delayed_blast'], '#9444ec', 2.4), V('crossbow', '#6f7b93', '#9444ec'), SHOT, '묵직한 볼트가 관통한 뒤 터진다.', P('arrow', 760, 6, { pierce: 1 })),
-    W('wpn_starfall_staff', '별무리 지팡이', g, R, 18, 8, 1.2, 11, 0, 420, 'aim', '공전하는 별', 9, K('orbit', ['clear_bullets'], '#7dd3fc', 0.7), V('staff', '#7dd3fc', '#7dd3fc'), CAST, '별이 주위를 돌며 탄막을 지운다.', P('orb', 420, 8, { homing: 2.2 })),
-    W('wpn_judgement_rifle', '심판의 장총', g, R, 36, 15, 0.7, 17, 0, 640, 'aim', '단죄의 일격', 9, K('snipe', ['pierce', 'stagger'], '#ffcf4a', 3), V('rifle', '#7d8794', '#ffcf4a'), SHOT, '한 발의 무게로 전열을 꿰뚫는다.', P('bullet', 900, 5, { pierce: 1 })),
+    W('wpn_ripple_crossbow', '파문 쇠뇌', g, E, 26, 11, 0.95, 13, 0, 520, 'aim', '파열 볼트', 7, K('snipe', ['delayed_blast'], '#9444ec', 2.4), V('crossbow', '#6f7b93', '#9444ec'), SHOT, '묵직한 볼트가 관통한 뒤 터진다.', P('arrow', 760, 6, { pierce: 1 })),
+    W('wpn_starfall_staff', '별무리 지팡이', g, C, 18, 8, 1.2, 11, 0, 420, 'aim', '공전하는 별', 9, K('orbit', ['clear_bullets'], '#7dd3fc', 0.7), V('staff', '#7dd3fc', '#7dd3fc'), CAST, '별이 주위를 돌며 탄막을 지운다.', P('orb', 420, 8, { homing: 2.2 })),
+    W('wpn_judgement_rifle', '심판의 장총', g, E, 36, 15, 0.7, 17, 0, 640, 'aim', '단죄의 일격', 9, K('snipe', ['pierce', 'stagger'], '#ffcf4a', 3), V('rifle', '#7d8794', '#ffcf4a'), SHOT, '한 발의 무게로 전열을 꿰뚫는다.', P('bullet', 900, 5, { pierce: 1 })),
     W('wpn_harvest_scythe', '수확의 낫', m, R, 24, 16, 1, 15, 6, 86, 'heavy', '끌어당기는 수확', 7, K('pull', ['bleed'], '#84e36b', 1.6), V('scythe', '#a7c4b0', '#84e36b'), HEAVY, '흩어진 적을 한곳으로 거두어들인다.'),
-    W('wpn_executioner_axe', '처형 도끼', m, E, 41, 30, 0.8, 22, 9, 76, 'heavy', '참수 회전', 8, K('spin', ['stagger', 'clear_bullets'], '#ff7a45', 1.3), V('greataxe', '#8f8a94', '#ff7a45'), HEAVY, '크게 휘둘러 탄막까지 베어낸다.', { canCutProjectiles: true }),
-    W('wpn_flame_cannon', '화염 포신', g, E, 40, 18, 0.65, 19, 0, 460, 'aim', '불바다', 9, K('zone', ['burn'], '#ff7a2c', 0.8), V('cannon', '#6b6570', '#ff7a2c'), SHOT, '포탄이 터진 자리에 불길을 남긴다.', P('shell', 480, 9, { explode: 62 })),
+    W('wpn_executioner_axe', '처형 도끼', m, L, 41, 30, 0.8, 22, 9, 76, 'heavy', '참수 회전', 8, K('spin', ['stagger', 'clear_bullets'], '#ff7a45', 1.3), V('greataxe', '#8f8a94', '#ff7a45'), HEAVY, '크게 휘둘러 탄막까지 베어낸다.', { canCutProjectiles: true }),
+    W('wpn_flame_cannon', '화염 포신', g, L, 40, 18, 0.65, 19, 0, 460, 'aim', '불바다', 9, K('zone', ['burn'], '#ff7a2c', 0.8), V('cannon', '#6b6570', '#ff7a2c'), SHOT, '포탄이 터진 자리에 불길을 남긴다.', P('shell', 480, 9, { explode: 62 })),
     W('wpn_twin_fang', '쌍두 칼날', m, E, 25, 17, 1.45, 13, 6, 72, 'parry', '송곳니 폭풍', 6.5, K('spin', ['advance', 'bleed'], '#5ce6d6', 1), V('twinblade', '#9fc4c4', '#5ce6d6'), LIGHT, '전진하며 회전하는 두 갈래 칼날.'),
-    W('wpn_frost_oath', '서리 맹세검', h, E, 27, 17, 1.2, 13, 6, 68, 'parry', '서리 장막', 7.5, K('zone', ['slow'], '#8fd4ff', 0.6), V('sword', '#bfeaff', '#7dd3fc'), LIGHT, '마지막 일격이 서리 검기를 날린다.', { finisher: { kind: 'wave', speed: 460, r: 18, mult: 0.8 } }),
-    W('wpn_storm_spear', '폭풍의 창', h, E, 26, 18, 1.2, 14, 6, 98, 'guard', '낙뢰 투창', 7, K('wave', ['pierce', 'chain_blast'], '#ffe86b', 1.9), V('spear', '#c8c49a', '#ffe86b'), SPEAR, '꿰뚫은 적마다 벼락이 떨어진다.', { finisher: { kind: 'arrow', speed: 640, r: 9, mult: 0.7 } }),
-    W('wpn_plague_bow', '역병의 활', g, E, 27, 11, 1.2, 12, 0, 500, 'aim', '역병 구름', 8, K('zone', ['bleed', 'slow'], '#9acb4a', 0.7), V('bow', '#5a6b3a', '#9acb4a'), SHOT, '세 갈래 독화살을 흩뿌린다.', P('arrow', 640, 5, { n: 3, spread: 0.2, split: 0.5 })),
+    W('wpn_frost_oath', '서리 맹세검', h, L, 27, 17, 1.2, 13, 6, 68, 'parry', '서리 장막', 7.5, K('zone', ['slow'], '#8fd4ff', 0.6), V('sword', '#bfeaff', '#7dd3fc'), LIGHT, '마지막 일격이 서리 검기를 날린다.', { finisher: { kind: 'wave', speed: 460, r: 18, mult: 0.8 } }),
+    W('wpn_storm_spear', '폭풍의 창', h, L, 26, 18, 1.2, 14, 6, 98, 'guard', '낙뢰 투창', 7, K('wave', ['pierce', 'chain_blast'], '#ffe86b', 1.9), V('spear', '#c8c49a', '#ffe86b'), SPEAR, '꿰뚫은 적마다 벼락이 떨어진다.', { finisher: { kind: 'arrow', speed: 640, r: 9, mult: 0.7 } }),
+    W('wpn_plague_bow', '역병의 활', g, L, 27, 11, 1.2, 12, 0, 500, 'aim', '역병 구름', 8, K('zone', ['bleed', 'slow'], '#9acb4a', 0.7), V('bow', '#5a6b3a', '#9acb4a'), SHOT, '세 갈래 독화살을 흩뿌린다.', P('arrow', 640, 5, { n: 3, spread: 0.2, split: 0.5 })),
     W('wpn_bone_staff', '뼈의 성서 지팡이', g, E, 25, 11, 1.15, 13, 0, 440, 'aim', '망자의 행렬', 8.5, K('barrage', ['homing', 'lifesteal'], '#e6d8b0', 0.8), V('staff', '#d6c7a0', '#e6bd7e'), CAST, '적을 쫓는 망령이 생명을 가져온다.', P('orb', 380, 8, { homing: 3.2 })),
-    W('wpn_eclipse_greatsword', '월식의 대검', m, U, 44, 30, 0.9, 22, 9, 80, 'heavy', '월식 회귀 참격', 6, K('wave', ['boomerang_return', 'pull_in'], '#38bdf8', 1.8, 'slam_shockwave'), V('greatsword', '#7dd3fc', '#38bdf8', true), HEAVY, '되돌아오는 월식 검기 뒤에 충격파가 터진다.'),
+    W('wpn_eclipse_greatsword', '월식의 대검', m, L, 44, 30, 0.9, 22, 9, 80, 'heavy', '월식 회귀 참격', 6, K('wave', ['boomerang_return', 'pull_in'], '#38bdf8', 1.8, 'slam_shockwave'), V('greatsword', '#7dd3fc', '#38bdf8', true), HEAVY, '되돌아오는 월식 검기 뒤에 충격파가 터진다.'),
     W('wpn_funeral_bell', '장송의 종망치', m, U, 47, 36, 0.76, 24, 10, 76, 'heavy', '마지막 조종', 9, K('slam', ['stagger', 'clear_bullets'], '#5ce6d6', 1.9, 'nova'), V('hammer', '#a8925a', '#22b8b8', true), TWO, '내려친 자리에서 종소리의 고리가 퍼진다.', { bossOnly: true }),
     W('wpn_crimson_reaper', '핏빛 미사의 낫', m, U, 42, 26, 1.05, 17, 7, 92, 'heavy', '피의 전례', 7.5, K('pull', ['hp_cost', 'lifesteal'], '#dc2626', 2.2, 'spin_reap'), V('scythe', '#d9a0a0', '#dc2626', true), HEAVY, '피를 바쳐 적을 모으고 한꺼번에 거둔다.', { bossOnly: true }),
     W('wpn_shroud_needle', '수의를 꿰는 바늘', m, U, 35, 24, 1.2, 14, 6, 100, 'guard', '산 자의 바느질', 6.5, K('dash', ['pierce', 'bleed', 'slow'], '#5ce6d6', 2, 'nova'), V('needle', '#c9c2ae', '#5ce6d6', true), SPEAR, '꿰뚫고 지나간 자리에 상처와 냉기가 남는다.', { bossOnly: true }),
     W('wpn_countess_rapier', '식지 않는 세검', m, U, 31, 18, 1.7, 12, 6, 78, 'parry', '핏빛 무도', 5.5, K('dash', ['bleed', 'lifesteal'], '#dc2626', 1.9, 'wave_cross'), V('rapier', '#d9b8b8', '#dc2626', true), QUICK, '스치는 상처마다 피를 마신다.', { bossOnly: true }),
     W('wpn_fallen_grace', '추락한 은총', g, U, 34, 14, 1.2, 13, 0, 470, 'aim', '하늘의 대답', 9, K('zone', ['burn', 'clear_bullets'], '#ffcf4a', 1.9, 'nova'), V('sunstaff', '#d9bd72', '#ffcf4a', true), CAST, '땅에 머무는 빛이 탄을 지우고 적을 태운다.', { bossOnly: true, ...P('orb', 460, 9, { homing: 2.8 }) }),
     W('wpn_blind_verdict', '눈먼 판결', m, U, 50, 35, 0.86, 22, 9, 88, 'heavy', '두 번째 판결', 8, K('slam', ['delayed_blast', 'stagger'], '#ffcf4a', 2, 'slam_shockwave'), V('verdict', '#8b96a3', '#ffcf4a', true), HEAVY, '내려친 자리에 한 박자 늦은 판결이 떨어진다.', { bossOnly: true }),
-    W('wpn_star_devourer', '별을 삼킨 지팡이', g, U, 36, 15, 1.25, 14, 0, 460, 'aim', '붕괴하는 별', 9, K('pull', ['clear_bullets'], '#c07dff', 1.8, 'nova'), V('staff', '#c07dff', '#9444ec', true), CAST, '작은 별을 무너뜨려 모든 것을 삼킨다.', P('orb', 440, 10, { homing: 2.6, pierce: 1 })),
-    W('wpn_twin_moon', '쌍월', m, U, 34, 20, 1.55, 13, 6, 74, 'parry', '쌍월 난무', 6, K('dash', ['reset_on_kill', 'clear_bullets'], '#ffd9ec', 1.8, 'wave_cross'), V('katana', '#e8dcf4', '#ff9ac8', true), QUICK, '돌진 뒤 교차하는 두 개의 달을 남긴다.', { canCutProjectiles: true }),
-    W('wpn_sovereign_greatsword', '찬탈자의 흑대검', h, L, 56, 38, 1.05, 18, 8, 100, 'heavy', '왕좌의 붕괴', 8, K('wave', ['pierce', 'lingering', 'lifesteal'], '#c07dff', 2.2, 'slam_shockwave'), V('kingblade', '#3b3f58', '#c07dff', true), HEAVY, '심연을 가르고 그 자리에 균열을 남긴다.', { bossOnly: true, finisher: { kind: 'wave', speed: 480, r: 22, mult: 0.8 } }),
-    W('wpn_last_cannon', '종언의 포신', g, L, 62, 26, 0.7, 20, 0, 520, 'aim', '종언의 불꽃', 10, K('snipe', ['burn', 'delayed_blast'], '#ff4d4d', 3.4, 'nova'), V('cannon', '#7a3a3a', '#ff4d4d', true), SHOT, '하늘과 땅을 함께 태우는 포격.', P('shell', 540, 11, { explode: 84 })),
-    W('wpn_daybringer', '새벽을 부르는 검', h, L, 44, 27, 1.35, 13, 7, 74, 'parry', '첫 번째 새벽', 7, K('buff', ['radiant'], '#ffec9c', 1.6, 'wave_cross'), V('sword', '#fff0c0', '#ffcf4a', true), LIGHT, '칼날이 빛나는 동안 모든 일격이 검기를 낳는다.', { finisher: { kind: 'wave', speed: 520, r: 20, mult: 1 } }),
-    W('wpn_blood_king', '피의 왕의 쌍도', m, L, 33, 19, 1.9, 11, 6, 62, 'parry', '왕의 향연', 7, K('spin', ['hp_cost', 'lifesteal', 'bleed'], '#ff3b3b', 1.4, 'spin_reap'), V('cleavers', '#c04848', '#ff3b3b', true), QUICK, '스스로 흘린 피만큼 더 많은 피를 거둔다.')
+    W('wpn_star_devourer', '별을 삼킨 지팡이', g, L, 36, 15, 1.25, 14, 0, 460, 'aim', '붕괴하는 별', 9, K('pull', ['clear_bullets'], '#c07dff', 1.8, 'nova'), V('staff', '#c07dff', '#9444ec', true), CAST, '작은 별을 무너뜨려 모든 것을 삼킨다.', P('orb', 440, 10, { homing: 2.6, pierce: 1 })),
+    W('wpn_twin_moon', '쌍월', m, L, 34, 20, 1.55, 13, 6, 74, 'parry', '쌍월 난무', 6, K('dash', ['reset_on_kill', 'clear_bullets'], '#ffd9ec', 1.8, 'wave_cross'), V('katana', '#e8dcf4', '#ff9ac8', true), QUICK, '돌진 뒤 교차하는 두 개의 달을 남긴다.', { canCutProjectiles: true }),
+    W('wpn_sovereign_greatsword', '찬탈자의 흑대검', h, U, 56, 38, 1.05, 18, 8, 100, 'heavy', '왕좌의 붕괴', 8, K('wave', ['pierce', 'lingering', 'lifesteal'], '#c07dff', 2.2, 'slam_shockwave'), V('kingblade', '#3b3f58', '#c07dff', true), HEAVY, '심연을 가르고 그 자리에 균열을 남긴다.', { bossOnly: true, finisher: { kind: 'wave', speed: 480, r: 22, mult: 0.8 } }),
+    W('wpn_last_cannon', '종언의 포신', g, U, 62, 26, 0.7, 20, 0, 520, 'aim', '종언의 불꽃', 10, K('snipe', ['burn', 'delayed_blast'], '#ff4d4d', 3.4, 'nova'), V('cannon', '#7a3a3a', '#ff4d4d', true), SHOT, '하늘과 땅을 함께 태우는 포격.', P('shell', 540, 11, { explode: 84 })),
+    W('wpn_daybringer', '새벽을 부르는 검', h, U, 44, 27, 1.35, 13, 7, 74, 'parry', '첫 번째 새벽', 7, K('buff', ['radiant'], '#ffec9c', 1.6, 'wave_cross'), V('sword', '#fff0c0', '#ffcf4a', true), LIGHT, '칼날이 빛나는 동안 모든 일격이 검기를 낳는다.', { finisher: { kind: 'wave', speed: 520, r: 20, mult: 1 } }),
+    W('wpn_blood_king', '피의 왕의 쌍도', m, U, 33, 19, 1.9, 11, 6, 62, 'parry', '왕의 향연', 7, K('spin', ['hp_cost', 'lifesteal', 'bleed'], '#ff3b3b', 1.4, 'spin_reap'), V('cleavers', '#c04848', '#ff3b3b', true), QUICK, '스스로 흘린 피만큼 더 많은 피를 거둔다.')
   ];
   const A = (id, name, slot, rarity, stats, visual, description) => ({ id, name, slot, rarity, stats, visual, description });
   const ARMORS = [
     A('arm_watch_sallet', '파수꾼의 투구', 'helm', C, { defense: 6, maxHp: 8 }, { helm: 'sallet', set: 'plate', mat: 'steel' }, '낡았지만 믿음직한 투구.'),
     A('arm_pilgrim_hood', '순례자의 두건', 'helm', R, { maxStamina: 18, critChance: 0.04 }, { helm: 'hood', set: 'leather', mat: 'moss' }, '숨을 고르고 급소를 읽게 한다.'),
     A('arm_warden_helm', '묵시의 대투구', 'helm', E, { defense: 15, maxHp: 22 }, { helm: 'great', set: 'dark', mat: 'dark' }, '시야를 좁히는 대신 두려움을 막는다.'),
-    A('arm_horned_visage', '뿔 달린 형상', 'helm', U, { attackPower: 2, critMult: 0.25, defense: 8 }, { helm: 'horned', set: 'blood', mat: 'blood' }, '쓰러뜨린 짐승의 분노가 깃들었다.'),
+    A('arm_horned_visage', '뿔 달린 형상', 'helm', L, { attackPower: 2, critMult: 0.25, defense: 8 }, { helm: 'horned', set: 'blood', mat: 'blood' }, '쓰러뜨린 짐승의 분노가 깃들었다.'),
     A('arm_scout_leather', '척후의 가죽갑옷', 'chest', C, { defense: 8, moveSpeed: 8 }, { set: 'leather', mat: 'leather' }, '가볍고 소리가 나지 않는다.'),
     A('arm_blacksteel', '흑철 판금', 'chest', R, { defense: 18, maxHp: 15 }, { set: 'dark', mat: 'dark' }, '두껍게 덧댄 흑철의 무게.'),
     A('arm_bloodiron', '혈철 판금', 'chest', E, { defense: 18, attackPower: 1.5, maxHp: 20 }, { set: 'blood', mat: 'blood' }, '피를 머금을수록 붉게 달아오른다.'),
-    A('arm_gilded_saint', '성자의 금갑', 'chest', U, { defense: 26, maxHp: 35, maxStamina: 10 }, { set: 'gilded', mat: 'gold' }, '빛바랜 기도가 갑옷 안쪽에 새겨져 있다.'),
-    A('arm_abyss_mail', '심연의 갑주', 'chest', L, { defense: 32, maxHp: 45, attackPower: 2 }, { set: 'abyss', mat: 'obsidian' }, '입은 자의 그림자가 하나 더 늘어난다.'),
+    A('arm_gilded_saint', '성자의 금갑', 'chest', L, { defense: 26, maxHp: 35, maxStamina: 10 }, { set: 'gilded', mat: 'gold' }, '빛바랜 기도가 갑옷 안쪽에 새겨져 있다.'),
+    A('arm_abyss_mail', '심연의 갑주', 'chest', U, { defense: 32, maxHp: 45, attackPower: 2 }, { set: 'abyss', mat: 'obsidian' }, '입은 자의 그림자가 하나 더 늘어난다.'),
     A('arm_worn_boots', '해진 장화', 'boots', C, { moveSpeed: 10, defense: 2 }, { boots: 'leather', mat: 'leather' }, '먼 길을 걸어온 장화.'),
     A('arm_iron_greaves', '철제 각반', 'boots', R, { moveSpeed: 14, defense: 8 }, { boots: 'iron', mat: 'iron' }, '단단한 발걸음을 약속한다.'),
     A('arm_windstep', '바람걸음', 'boots', E, { moveSpeed: 28, maxStamina: 12 }, { boots: 'navy', mat: 'navy' }, '발자국이 한 박자 늦게 남는다.'),
-    A('arm_nightstride', '밤을 걷는 군화', 'boots', L, { moveSpeed: 34, defense: 12, critChance: 0.06 }, { boots: 'obsidian', mat: 'obsidian' }, '어둠이 먼저 길을 비킨다.')
+    A('arm_nightstride', '밤을 걷는 군화', 'boots', U, { moveSpeed: 34, defense: 12, critChance: 0.06 }, { boots: 'obsidian', mat: 'obsidian' }, '어둠이 먼저 길을 비킨다.')
   ];
   const X = (id, name, rarity, stats, effects, color, description, icon = 'ring') => ({ id, name, slot: 'accessory', rarity, stats, effects, color, icon, description });
   const ACCESSORIES = [
@@ -75,9 +75,9 @@
     X('acc_ember_heart', '꺼져가는 심장', E, { attackPower: 1 }, { lowHpDamage: 0.4 }, '#ff7a45', '체력이 35% 아래면 피해가 크게 오른다.', 'amulet'),
     X('acc_glass_oath', '유리 맹세', E, { maxHpPct: -0.25, attackPowerPct: 0.3 }, {}, '#ff5a8a', '최대 체력을 바쳐 공격력을 얻는다.'),
     X('acc_hunter_eye', '사냥꾼의 눈', R, { critChance: 0.1 }, {}, '#ebc34a', '급소가 또렷하게 보인다.'),
-    X('acc_blood_chalice', '피의 성배 목걸이', U, {}, { lifesteal: 0.04 }, '#dc2626', '입힌 피해의 일부를 생명으로 되돌린다.', 'amulet'),
-    X('acc_time_shard', '멈춘 시간의 조각', U, { moveSpeed: 8 }, { cooldown: 0.25 }, '#9444ec', '무기 스킬이 더 빨리 돌아온다.', 'amulet'),
-    X('acc_abyss_signet', '심연의 인장', L, { attackPowerPct: 0.18, critMult: 0.4, critChance: 0.08 }, { poiseMult: 0.15 }, '#c07dff', '심연이 손끝을 이끈다.')
+    X('acc_blood_chalice', '피의 성배 목걸이', L, {}, { lifesteal: 0.04 }, '#dc2626', '입힌 피해의 일부를 생명으로 되돌린다.', 'amulet'),
+    X('acc_time_shard', '멈춘 시간의 조각', L, { moveSpeed: 8 }, { cooldown: 0.25 }, '#9444ec', '무기 스킬이 더 빨리 돌아온다.', 'amulet'),
+    X('acc_abyss_signet', '심연의 인장', U, { attackPowerPct: 0.18, critMult: 0.4, critChance: 0.08 }, { poiseMult: 0.15 }, '#c07dff', '심연이 손끝을 이끈다.')
   ];
   const F = (id, name, rarity, maxCharges, heal, effect, color, description) => ({ id, name, slot: 'potion', rarity, maxCharges, heal, effect, color, description });
   const POTIONS = [
@@ -88,10 +88,10 @@
     F('pot_stone', '석화의 물약', R, 3, 0.35, { buff: { defense: 40 }, dur: 8 }, '#8a93a0', '회복 후 피부가 돌처럼 굳는다.'),
     F('pot_quicksilver', '수은의 물약', E, 3, 0.3, { buff: { moveSpeed: 50 }, dur: 8, cooldown: 1 }, '#a9fff0', '발이 빨라지고 스킬이 되돌아온다.'),
     F('pot_nova', '폭발하는 성배', E, 3, 0.35, { nova: 3 }, '#ffcf4a', '마시는 순간 주위를 터뜨린다.'),
-    F('pot_kings_wine', '왕의 포도주', U, 2, 0.75, { buff: { critChance: 0.2 }, dur: 10 }, '#9a1f4a', '크게 회복하고 급소를 꿰뚫어 본다.'),
-    F('pot_phoenix_tear', '불사조의 눈물', L, 3, 0.55, { regen: 0.05, dur: 8 }, '#ffec9c', '마신 뒤에도 상처가 계속 아문다.')
+    F('pot_kings_wine', '왕의 포도주', L, 2, 0.75, { buff: { critChance: 0.2 }, dur: 10 }, '#9a1f4a', '크게 회복하고 급소를 꿰뚫어 본다.'),
+    F('pot_phoenix_tear', '불사조의 눈물', U, 3, 0.55, { regen: 0.05, dur: 8 }, '#ffec9c', '마신 뒤에도 상처가 계속 아문다.')
   ];
   const ALL = [...WEAPONS, ...ARMORS, ...ACCESSORIES, ...POTIONS], byId = Object.fromEntries(ALL.map(i => [i.id, i]));
   let uid = 1; const make = (id, o) => { const d = byId[id]; const it = { ...d, uid: uid++, ...o }; if (it.slot === 'potion' && it.charges === undefined) it.charges = it.maxCharges; return it; };
-  DN.Items = { WEAPONS, ARMORS, ACCESSORIES, POTIONS, ALL, byId, make, RANK: [C, R, E, U, L], KO: { Common: '일반', Rare: '희귀', Epic: '영웅', Unique: '고유', Legendary: '전설' }, SLOT: { weapon: '무기', helm: '투구', chest: '갑옷', boots: '신발', accessory: '장신구', potion: '물약' } };
+  DN.Items = { WEAPONS, ARMORS, ACCESSORIES, POTIONS, ALL, byId, make, RANK: [C, R, E, L, U], KO: { Common: '일반', Rare: '희귀', Epic: '영웅', Legendary: '전설', Unique: '고유' }, SLOT: { weapon: '무기', helm: '투구', chest: '갑옷', boots: '신발', accessory: '장신구', potion: '물약' } };
 })(window.DungeonNight = window.DungeonNight || {});

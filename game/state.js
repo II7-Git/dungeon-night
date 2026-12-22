@@ -96,13 +96,15 @@
   G.bossItem = id => { const it = I.make(id); return it.slot === 'weapon' && I.RANK.indexOf(it.rarity) > G.weaponCap() ? G.rollItem({ slots: ['weapon'], min: 4 }) : it; };
   // The boss's own weapon, or another weapon from better odds than the floor gives
   G.bossWeapon = id => { const { signature, min, lift } = W.BOSS_LOOT; return Math.random() < signature ? G.bossItem(id) : G.rollItem({ slots: ['weapon'], min, lift }); };
-  G.drop = (item, x, y) => { const room = S.currentRoom, spot = findSafePlacement(room, x, y, 56, { half: 16, tag: 'drop' }), d = { kind: 'drop', item, x: spot.x, y: spot.y, spot, t: 0 }; room.drops.push(d); return d; };
+  // A legendary or unique piece rings out once, the first time it falls; gear put back down stays quiet
+  function announce(d) { const g = I.RANK.indexOf(d.item.rarity) - 3; if (g < 0 || d.item.found) return; d.item.found = true; const c = DN.RARITY[d.item.rarity]; S.zones.push({ kind: 'blast', x: d.x, y: d.y - 8, r: g ? 150 : 80, t: 0, life: g ? 0.6 : 0.4, color: c, owner: 'fx' }); G.spark(d.x, d.y - 16, g ? 34 : 16, [c, '#fff5e0'], g ? 220 : 130, 170); if (g) S.shake = Math.max(S.shake, 5); sfx(g ? 'lootRed' : 'lootGold'); }
+  G.drop = (item, x, y) => { const room = S.currentRoom, spot = findSafePlacement(room, x, y, 56, { half: 16, tag: 'drop' }), d = { kind: 'drop', item, x: spot.x, y: spot.y, spot, t: 0, born: S.time }; room.drops.push(d); announce(d); return d; };
   G.removeDrop = d => { const r = S.currentRoom; r.drops = r.drops.filter(q => q !== d); r.reserved = r.reserved.filter(q => q !== d.spot); };
-  const PRICE = { Common: 28, Rare: 52, Epic: 92, Unique: 150, Legendary: 230 };
+  const PRICE = { Common: 28, Rare: 52, Epic: 92, Legendary: 150, Unique: 230 };
   G.fillStock = room => { const ids = []; room.stock = Array.from({ length: room.stallSize }, (_, i) => { const it = G.rollItem({ slots: i === 0 ? ['potion'] : i === 1 ? ['weapon'] : ['helm', 'chest', 'boots', 'accessory', 'weapon'], not: ids }); ids.push(it.id); return { item: it, price: Math.round(PRICE[it.rarity] * (0.9 + 0.1 * room.floor) * G.mod('price')), sold: false }; }); };
   // Swaps gear in; returns what came out. Never raises current HP
   G.equip = (item, slotIndex) => { const r = S.run, p = S.player, hp = p.hp; let old = null; DN.Combat.cancelAct(p); if (item.slot === 'weapon') { let i = slotIndex !== undefined ? slotIndex : !r.weapons[1] && r.weapons[0] ? 1 : r.wi; old = r.weapons[i]; r.weapons[i] = item; r.wi = i; } else if (item.slot === 'accessory') { old = r.accessory; r.accessory = item; } else if (item.slot === 'potion') { old = r.potion; r.potion = item; item.charges = Math.max(0, Math.min(item.charges, item.maxCharges)); } else { old = r.armor[item.slot]; r.armor[item.slot] = item; } G.recalculateStats(); p.hp = Math.max(1, Math.min(hp, S.stats.maxHp)); sfx('equip'); return old; };
-  const SHARD = { Common: 1, Rare: 2, Epic: 4, Unique: 6, Legendary: 9 };
+  const SHARD = { Common: 1, Rare: 2, Epic: 4, Legendary: 6, Unique: 9 };
   G.dismantle = d => { if (!G.util('dismantle') || !d || d.kind !== 'drop' || !S.currentRoom.drops.includes(d)) return false; G.removeDrop(d); const n = G.addShards(Math.max(1, SHARD[d.item.rarity] * W.SALVAGE_RATE[S.currentFloor])); G.text(d.x, d.y - 30, `피의 조각 +${n}`, '#ff7a6b'); G.spark(d.x, d.y, 14, ['#dc2626', '#f9703e', '#ffbf7a'], 110); sfx('smash'); return true; };
 
   // ---------- interaction: one nearest target only ----------

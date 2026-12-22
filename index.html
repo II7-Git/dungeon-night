@@ -1820,7 +1820,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   // ---------- needles and thread ----------
   // Needles are breakable solids. Thread hangs between two of them and is lost when either one breaks
   A.clearNeedles = room => { for (const s of room.solids) if (s.kind === 'needle') s.gone = true; room.solids = room.solids.filter(s => s.kind !== 'needle'); };
-  const needle = (x, y, life) => { const q = inRoom(x, y), room = S.currentRoom, s = DN.Core.makeSolid('needle', q.x, q.y + 8, 22, 18, { breakable: true }); room.solids = room.solids.filter(o => o.kind !== 'needle' || !o.gone); room.solids.push(s); G.later(life, () => { if (!s.gone) { s.gone = true; G.spark(s.x, s.y - 14, 5, ['#e6d8b0', '#8a8494'], 70); } }); return s; };
+  const needle = (x, y, life) => { const q = inRoom(x, y), room = S.currentRoom, s = DN.Core.makeSolid('needle', q.x, q.y + 8, 22, 18, { breakable: true }); room.solids = room.solids.filter(o => o.kind !== 'needle' || !o.gone); room.solids.push(s); S.zones.push({ kind: 'timer', owner: 'fx', x: 0, y: 0, r: 0, t: 0, warn: life, life: 0, fn: () => { if (!s.gone) { s.gone = true; G.spark(s.x, s.y - 14, 5, ['#e6d8b0', '#8a8494'], 70); } } }); return s; };
   const between = (a, b, w) => ({ k: 'line', x: a.x, y: a.y - 8, a: Math.atan2(b.y - a.y, b.x - a.x), len: Math.hypot(b.x - a.x, b.y - a.y), w });
   const thread = (b, n1, n2, warn, dmg) => { if (n1 && n2) strip(b, between(n1, n2, 22), warn, dmg, { color: '#ff4d5e', off: () => n1.gone || n2.gone }); };
 

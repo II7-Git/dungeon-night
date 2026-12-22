@@ -48,9 +48,26 @@
     W('wpn_sovereign_greatsword', '찬탈자의 흑대검', h, U, 56, 38, 1.05, 18, 8, 100, 'heavy', '왕좌의 붕괴', 8, K('wave', ['pierce', 'lingering', 'lifesteal'], '#c07dff', 2.2, 'slam_shockwave'), V('kingblade', '#3b3f58', '#c07dff', true), HEAVY, '왕을 벤 검은 왕관보다 무거웠다. 말코르는 그 무게를 내려놓는 법을 끝내 배우지 못했다.', { bossOnly: true, finisher: { kind: 'wave', speed: 480, r: 22, mult: 0.8 } }),
     W('wpn_last_cannon', '종언의 포신', g, U, 62, 26, 0.7, 20, 0, 520, 'aim', '종언의 불꽃', 10, K('snipe', ['burn', 'delayed_blast'], '#ff4d4d', 3.4, 'nova'), V('cannon', '#7a3a3a', '#ff4d4d', true), SHOT, '마지막 전쟁을 끝내기 위해 만들어졌다. 전쟁은 끝났다. 남은 이가 없었으므로.', P('shell', 540, 11, { explode: 84 })),
     W('wpn_daybringer', '새벽을 부르는 검', h, U, 44, 27, 1.35, 13, 7, 74, 'parry', '첫 번째 새벽', 7, K('buff', ['radiant'], '#ffec9c', 1.6, 'wave_cross'), V('sword', '#fff0c0', '#ffcf4a', true), LIGHT, '긴 밤의 끝에서 누군가 이 검을 들어 올렸다. 그날 이후, 새벽은 빚을 갚듯 찾아온다.', { finisher: { kind: 'wave', speed: 520, r: 20, mult: 1 } }),
-    W('wpn_blood_king', '피의 왕의 쌍도', m, U, 33, 19, 1.9, 11, 6, 62, 'parry', '왕의 향연', 7, K('spin', ['hp_cost', 'lifesteal', 'bleed'], '#ff3b3b', 1.4, 'spin_reap'), V('cleavers', '#c04848', '#ff3b3b', true), QUICK, '왕은 적의 피로 잔을 채우고, 모자라면 제 피로 마저 채웠다. 잔치는 아직 끝나지 않았다.')
+    W('wpn_blood_king', '피의 왕의 쌍도', m, U, 33, 19, 1.9, 11, 6, 62, 'parry', '왕의 향연', 7, K('spin', ['hp_cost', 'lifesteal', 'bleed'], '#ff3b3b', 1.4, 'spin_reap'), V('cleavers', '#c04848', '#ff3b3b', true), QUICK, '왕은 적의 피로 잔을 채우고, 모자라면 제 피로 마저 채웠다. 잔치는 아직 끝나지 않았다.'),
+    W('wpn_broken_oath', '부러진 기사의 검', m, C, 14, 10, 1.5, 9, 5, 48, 'parry', '남은 반쪽의 맹세', 5, K('dash', ['stagger'], '#b8c0c8', 1.6), V('broken', '#9aa3ab', '#b8c0c8'), QUICK, '검이 부러지던 날 기사는 울지 않았다. 남은 반쪽을 쥐고, 남은 길을 걸었을 뿐이다.'),
+    W('wpn_grave_shovel', '묘지기의 삽', m, C, 17, 16, 0.95, 15, 7, 78, 'heavy', '흙을 덮는 손', 7, K('slam', ['slow'], '#a08a68', 1.8), V('shovel', '#7f7a72', '#a08a68'), HEAVY, '산 자를 위해 판 구덩이는 없었다. 다만 몇몇은 너무 일찍 누웠다.'),
+    W('wpn_penitent_mace', '참회자의 철퇴', m, R, 21, 20, 1.05, 15, 7, 58, 'heavy', '무릎 꿇리는 죄', 7, K('slam', ['stagger', 'slow'], '#d8b070', 1.8), V('mace', '#7d7682', '#d8b070'), LIGHT, '제 등을 내리치던 쇠가 어느 날 방향을 바꾸었다. 죄는 여전히 갚아지지 않았다.'),
+    W('wpn_raven_pick', '까마귀 부리', m, R, 18, 18, 1.15, 13, 6, 60, 'parry', '눈을 쪼는 새', 6, K('dash', ['bleed', 'stagger'], '#9aa8c8', 1.8), V('warpick', '#5f6675', '#9aa8c8'), LIGHT, '전장이 고요해지면 까마귀가 내려앉는다. 이 부리는 고요를 기다리지 않는다.', { effects: { fullHpDamage: 0.2 } }),
+    W('wpn_witch_candelabra', '마녀의 촛대', g, R, 20, 8, 1.1, 12, 0, 420, 'aim', '촛농의 고리', 8, K('zone', ['burn', 'slow'], '#ffb45a', 0.8), V('candelabra', '#8a7a5a', '#ffb45a'), CAST, '화형대에 오르던 밤, 마녀는 제 불을 먼저 켜 두었다. 촛불은 바람에도 비에도 눕지 않는다.', P('orb', 400, 8, { n: 3, spread: 0.26, split: 0.42 })),
+    W('wpn_wolf_claws', '늑대의 손톱', m, E, 24, 11, 1.75, 9, 5, 50, 'parry', '굶주린 도약', 5, K('dash', ['bleed', 'reset_on_kill'], '#c9ced6', 1.8), V('claws', '#aeb6c0', '#c9ced6'), QUICK, '늑대를 흉내 내던 사냥꾼이 있었다. 겨울이 끝났을 때, 마을에는 늑대만이 돌아왔다.', { effects: { frenzy: 0.06 } }),
+    W('wpn_drowned_harp', '물에 잠긴 하프', g, E, 21, 10, 1.15, 12, 0, 440, 'aim', '가라앉은 자장가', 8, K('barrage', ['fan', 'slow'], '#6fd0d8', 0.7), V('harp', '#6f7f78', '#6fd0d8'), SHOT, '배가 가라앉은 뒤에도 연주는 멎지 않았다. 듣는 이가 물결뿐이어도 노래는 끝을 알지 못한다.', P('wave', 380, 12, { n: 2, spread: 0.18, split: 0.62, pierce: 2 })),
+    W('wpn_returning_crescent', '돌아오는 초승달', g, E, 21, 9, 1.05, 12, 0, 420, 'aim', '흩어지는 달무리', 9, K('orbit', ['clear_bullets', 'bleed'], '#cfd8ff', 0.6), V('chakram', '#c2c9dc', '#cfd8ff'), CAST, '던진 이는 떠났으나 달은 제 손을 찾아 돌아온다. 빈손을 만나면, 다시 한번 밤을 돈다.', P('disc', 640, 11, { boomerang: true, pierce: 9, life: 1.6 })),
+    W('wpn_giant_ballista', '거인 사냥꾼의 노포', g, E, 29, 20, 0.56, 18, 0, 660, 'aim', '성벽을 꿰는 말뚝', 9, K('snipe', ['stagger', 'bleed'], '#d8a860', 2.8), V('ballista', '#7b7468', '#d8a860'), SHOT, '성벽에 걸려 있던 것을 떼어 어깨에 멨다. 거인이 사라진 뒤로는 겨눌 하늘만 남았다.', { effects: { longshot: 0.6 }, ...P('arrow', 860, 7, { pierce: 2 }) }),
+    W('wpn_fire_ice_dance', '불과 얼음의 춤', m, L, 26, 15, 1.6, 11, 6, 62, 'parry', '엇갈리는 춤', 3, K('switch', [], '#ff7a2c', 1.3), { ...V('twinflame', '#a88a7c', '#ff7a2c'), lit: 'fire' }, QUICK, '한 자루는 불타는 왕궁에서, 한 자루는 얼어붙은 왕릉에서 나왔다. 둘은 서로를 미워하기에 결코 떨어지지 않는다.', { elements: {
+      fire: { name: '불', color: '#ff7a2c', finisher: { kind: 'wave', speed: 440, r: 20, mult: 0.8, burn: 0.25 } },
+      ice: { name: '얼음', color: '#7dd3fc', finisher: { kind: 'arrow', speed: 640, r: 9, mult: 0.4, n: 3, spread: 0.2, slow: true } }
+    } }),
+    W('wpn_sunken_trident', '가라앉은 왕의 삼지창', m, L, 31, 21, 1.1, 14, 6, 96, 'guard', '밀려오는 심해', 7.5, K('pull', ['slow', 'stagger'], '#4fc3d9', 2, 'wave_cross'), V('trident', '#7fa8a4', '#4fc3d9'), SPEAR, '왕은 바다를 다스렸으나 바다는 그것을 알지 못했다. 왕관은 떠올랐고, 창은 떠오르지 않았다.', { finisher: { kind: 'arrow', speed: 600, r: 9, mult: 0.35, n: 3, spread: 0.24 } }),
+    W('wpn_soul_eater', '영혼을 먹는 검', m, L, 40, 26, 0.95, 18, 8, 82, 'heavy', '삼켜진 이들의 비명', 7.5, K('spin', ['advance', 'lifesteal'], '#8fe0b0', 1.1, 'nova'), V('souleater', '#6b7a80', '#8fe0b0', true), HEAVY, '날밑에 박힌 눈은 벤 자의 얼굴을 빠짐없이 기억한다. 밤이 깊으면 그 이름을 하나씩 되뇐다.', { effects: { souls: 0.05 } }),
+    W('wpn_myth_breaker', '신화 파괴자의 대검', m, U, 58, 42, 0.86, 23, 10, 88, 'heavy', '신전이 무너진 날', 9, K('slam', ['delayed_blast', 'stagger'], '#ffd98a', 2.1, 'slam_shockwave'), V('mythbreaker', '#a8a29a', '#ffd98a', true), HEAVY, '무너진 신상의 등뼈를 깎아 검으로 삼았다. 노래 속의 거인도, 제단 위의 신도, 베이고 나면 한 줌의 돌이었다.', { effects: { giantbane: 0.25 } }),
+    W('wpn_sun_fang', '해를 삼킨 이빨', m, U, 56, 36, 0.98, 20, 9, 80, 'heavy', '빛을 물어뜯다', 8, K('wave', ['chain_blast', 'stagger'], '#ffb03a', 2.2, 'spin_reap'), V('fangaxe', '#7a6a5a', '#ffb03a', true), HEAVY, '늑대는 해를 물었고 세상은 어두워졌다. 이빨이 뽑힌 뒤에도, 해는 아직 놓여나지 못했다.', { effects: { finisherHeal: 0.03 } })
   ];
-  const A = (id, name, slot, rarity, stats, visual, description) => ({ id, name, slot, rarity, stats, visual, description });
+  const A = (id, name, slot, rarity, stats, visual, description, effects = {}) => ({ id, name, slot, rarity, stats, visual, description, effects });
   const ARMORS = [
     A('arm_watch_sallet', '파수꾼의 투구', 'helm', C, { defense: 6, maxHp: 8 }, { helm: 'sallet', set: 'plate', mat: 'steel' }, '교대할 이가 오지 않은 지 오래다. 그럼에도 투구는 여전히 문 쪽을 바라본다.'),
     A('arm_pilgrim_hood', '순례자의 두건', 'helm', R, { maxStamina: 18, critChance: 0.04 }, { helm: 'hood', set: 'leather', mat: 'moss' }, '성지에 닿은 자는 없었다. 다만 두건만이 다음 순례자에게 대물림되었다.'),
@@ -64,7 +81,20 @@
     A('arm_worn_boots', '끝나지 않은 순례의 장화', 'boots', C, { moveSpeed: 10, defense: 2 }, { boots: 'leather', mat: 'leather' }, '밑창은 다섯 번 갈았고 주인은 여섯 번 바뀌었다. 길은 아직 끝나지 않았다.'),
     A('arm_iron_greaves', '행군하는 망자의 각반', 'boots', R, { moveSpeed: 14, defense: 8 }, { boots: 'iron', mat: 'iron' }, '왕의 군대는 죽어서도 걸음을 멈추라는 명을 받지 못했다.'),
     A('arm_windstep', '바람을 딛는 장화', 'boots', E, { moveSpeed: 28, maxStamina: 12 }, { boots: 'navy', mat: 'navy' }, '발자국이 한 박자 늦게 남는다. 뒤쫓던 자들은 늘 빈자리만을 찾아냈다.'),
-    A('arm_nightstride', '밤을 걷는 군화', 'boots', U, { moveSpeed: 34, defense: 12, critChance: 0.06 }, { boots: 'obsidian', mat: 'obsidian' }, '어둠이 먼저 길을 비킨다. 두려워서인지 반가워서인지는 알 길이 없다.')
+    A('arm_nightstride', '밤을 걷는 군화', 'boots', U, { moveSpeed: 34, defense: 12, critChance: 0.06 }, { boots: 'obsidian', mat: 'obsidian' }, '어둠이 먼저 길을 비킨다. 두려워서인지 반가워서인지는 알 길이 없다.'),
+    A('arm_mail_coif', '사슬 두건', 'helm', C, { defense: 4, maxStamina: 10 }, { helm: 'coif', set: 'mail', mat: 'iron' }, '고리 하나마다 병사 하나의 이름을 붙였다. 녹슨 고리부터 차례로 잊혔다.'),
+    A('arm_plague_mask', '역병 의사의 가면', 'helm', R, { defense: 6, critChance: 0.03 }, { helm: 'beak', set: 'plague', mat: 'bone' }, '부리에는 마른 꽃을 채웠다. 의사는 끝내 병을 고치지 못했으나, 냄새만은 이겨 냈다.', { bleedDamage: 0.5 }),
+    A('arm_wax_helm', '촛농 덮인 투구', 'helm', E, { defense: 11, maxHp: 15 }, { helm: 'candle', set: 'wax', mat: 'bronze' }, '기도가 끝날 때까지 투구를 벗지 않기로 했다. 촛농이 눈구멍 가까이 흘러내렸을 때도 기도는 길었다.', { skillDamage: 0.2 }),
+    A('arm_broken_crown', '부서진 왕관', 'helm', L, { defense: 12, maxHp: 20, attackPower: 1 }, { helm: 'crown', set: 'fallen', mat: 'dark' }, '왕관은 둘로 갈라졌고 왕국도 그러했다. 이것을 쓴 자의 귀에는 아직 무릎 꿇는 소리가 들린다.', { execution: 0.6 }),
+    A('arm_gambeson', '전장을 건넌 솜갑옷', 'chest', C, { defense: 7, maxHp: 12 }, { set: 'gambeson', mat: 'bone', cut: 'gambeson' }, '기운 자리가 처음의 천보다 많다. 바늘을 쥐었던 손도 여럿이었다.'),
+    A('arm_drowned_mail', '익사한 수도사의 사슬옷', 'chest', R, { defense: 15, maxStamina: 12 }, { set: 'drowned', mat: 'pale', cut: 'drowned' }, '수도원이 잠기던 날 종은 물속에서도 울렸다. 사슬 사이로 아직 물이 새어 나온다.', { killStamina: 12 }),
+    A('arm_thorn_king', '가시나무 왕의 갑옷', 'chest', E, { defense: 20, maxHp: 18 }, { set: 'thorn', mat: 'iron', cut: 'thorn' }, '숲은 왕을 품에 안았고, 다시는 놓아주지 않았다. 다가오는 이는 모두 그 포옹을 나누어 받는다.', { thorns: 1.5 }),
+    A('arm_black_knight', '흑기사의 갑옷', 'chest', L, { defense: 22, attackPower: 2.5, maxHp: 15 }, { set: 'blackknight', mat: 'dark', cut: 'blackknight' }, '불타는 성에서 홀로 걸어 나온 기사가 있었다. 갑옷은 검게 그을었고, 불은 아직 안에서 꺼지지 않았다.', { parryFury: 0.35 }),
+    A('arm_black_night', '검은 밤의 갑옷', 'chest', U, { defense: 26, maxHp: 30, moveSpeed: 14, critMult: 0.3 }, { set: 'nightfall', mat: 'navy', cut: 'nightfall' }, '달도 별도 뜨지 않은 밤을 두드려 펴서 지었다. 입은 자의 자리에는 사람 대신 어둠이 서 있다.', { rollCrit: 4 }),
+    A('arm_bone_greaves', '뼈마디 각반', 'boots', C, { moveSpeed: 8, maxHp: 10 }, { boots: 'bonewalk', mat: 'dark', cut: 'bonewalk' }, '걸을 때마다 달그락거린다. 어느 쪽 뼈가 내는 소리인지는 묻지 않는 편이 낫다.'),
+    A('arm_hunter_boots', '사냥꾼의 장화', 'boots', R, { moveSpeed: 14, maxStamina: 6 }, { boots: 'hunter', mat: 'moss', cut: 'hunter' }, '젖은 낙엽 위에서도 소리가 나지 않는다. 사냥감이 마지막으로 들은 것은 제 숨소리였다.', { rollCost: 5 }),
+    A('arm_ember_treads', '불씨를 밟는 장화', 'boots', E, { moveSpeed: 20, defense: 6 }, { boots: 'ember', mat: 'iron', cut: 'ember' }, '불탄 마을을 끝까지 걸어간 이의 신. 밑창에 밴 불은 그 길을 아직 다 걷지 못했다.', { rollFire: 0.3 }),
+    A('arm_frozen_river', '얼어붙은 강의 각반', 'boots', L, { moveSpeed: 26, defense: 12 }, { boots: 'frost', mat: 'pale', cut: 'frost' }, '강은 건너던 군대를 품은 채 얼었다. 봄은 여러 번 왔으나 강은 녹지 않았다.', { dodgeFrost: 1 })
   ];
   const X = (id, name, rarity, stats, effects, color, description, icon = 'ring') => ({ id, name, slot: 'accessory', rarity, stats, effects, color, icon, description });
   const ACCESSORIES = [
@@ -77,7 +107,15 @@
     X('acc_hunter_eye', '잠들지 않는 사냥꾼의 눈', R, { critChance: 0.1 }, {}, '#ebc34a', '사냥꾼은 죽기 전에 한쪽 눈을 남겼다. 눈은 아직 사냥감을 좇는다.'),
     X('acc_blood_chalice', '피의 성배 목걸이', L, {}, { lifesteal: 0.04 }, '#dc2626', '목마른 성배는 주인을 가리지 않는다. 다만 빈 채로 있는 것을 견디지 못할 뿐이다.', 'amulet'),
     X('acc_time_shard', '멈춘 시간의 조각', L, { moveSpeed: 8 }, { cooldown: 0.25 }, '#9444ec', '종탑이 무너지던 순간이 굳어 조각이 되었다. 귀를 대면 끝나지 않은 종소리가 들린다.', 'amulet'),
-    X('acc_abyss_signet', '심연의 인장', U, { attackPowerPct: 0.18, critMult: 0.4, critChance: 0.08 }, { poiseMult: 0.15 }, '#c07dff', '너무 오래 들여다본 자의 손끝을, 이제는 심연이 이끈다.')
+    X('acc_abyss_signet', '심연의 인장', U, { attackPowerPct: 0.18, critMult: 0.4, critChance: 0.08 }, { poiseMult: 0.15 }, '#c07dff', '너무 오래 들여다본 자의 손끝을, 이제는 심연이 이끈다.'),
+    X('acc_prayer_beads', '닳은 기도 구슬', C, { maxStamina: 12 }, {}, '#c8a878', '구슬은 엄지 모양으로 닳았다. 무엇을 빌었는지는 구슬도 듣지 못했다.', 'beads'),
+    X('acc_soldier_tag', '병사의 인식표', C, { defense: 5, maxHp: 8 }, {}, '#a7b0b8', '이름은 칼로 그어 지워져 있다. 돌아갈 곳을 스스로 지운 자의 것이다.', 'tag'),
+    X('acc_nailed_charm', '못 박힌 부적', R, { defense: 4 }, { thorns: 1 }, '#ff5a5a', '저주를 막으려 못을 박았다. 못이 박힌 것은 부적만이 아니었다.', 'nail'),
+    X('acc_ash_censer', '재의 향로', R, { maxHp: 10 }, { killStamina: 15 }, '#ffb45a', '장례마다 피우던 향이 아직 남아 있다. 누군가 쓰러질 때마다 연기가 한 번 숨을 쉰다.', 'censer'),
+    X('acc_twin_serpent', '쌍둥이 뱀 팔찌', E, {}, { skillReset: 0.25 }, '#84e36b', '한 마리가 삼키면 다른 한 마리가 뱉는다. 둘의 다툼에 손목의 주인은 끼어들 수 없다.', 'serpent'),
+    X('acc_raven_talon', '까마귀 발톱', E, { critChance: 0.04 }, { fullHpDamage: 0.35 }, '#9aa8c8', '까마귀는 가장 먼저 내려앉아 가장 좋은 것을 가져간다.', 'talon'),
+    X('acc_undying_ember', '꺼지지 않는 불씨', L, { attackPower: 1 }, { killBlast: 1.2 }, '#ff7a2c', '재를 아무리 덮어도 불씨는 다음 장작을 찾는다. 장작이 비명을 지르는지는 개의치 않는다.', 'cinder'),
+    X('acc_day_night', '낮과 밤의 고리', U, { attackPowerPct: 0.12, maxHp: 20 }, { highHpDamage: 0.25, lowHpLeech: 0.08 }, '#ffcf4a', '낮은 싸우라 하고 밤은 살아남으라 한다. 고리는 두 목소리가 맞물린 자리에서 태어났다.', 'eclipse')
   ];
   const F = (id, name, rarity, maxCharges, heal, effect, color, description) => ({ id, name, slot: 'potion', rarity, maxCharges, heal, effect, color, description });
   const POTIONS = [

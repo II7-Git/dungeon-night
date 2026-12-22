@@ -22,7 +22,8 @@
 
   // ---------- six stat layers, always summed from scratch ----------
   G.equipped = () => { const r = S.run; return r ? [r.weapons[r.wi], r.armor.helm, r.armor.chest, r.armor.boots, r.accessory].filter(Boolean) : []; };
-  G.effect = k => { const a = S.run && S.run.accessory; return (a && a.effects && a.effects[k]) || 0; };
+  // Special effects add up over the weapon in hand, the armour and the accessory
+  G.effect = k => { let v = 0; for (const e of G.equipped()) v += (e.effects && e.effects[k]) || 0; return v; };
   G.recalculateStats = () => {
     const base = W.BASE, flat = {}, pct = {}, add = o => { for (const k in o || {}) { if (k.endsWith('Pct')) pct[k.slice(0, -3)] = (pct[k.slice(0, -3)] || 0) + o[k]; else flat[k] = (flat[k] || 0) + o[k]; } };
     add(base); for (const s of W.STATS) add({ [s.key]: s.step * (S.meta ? S.meta.stats[s.id] : 0) }); for (const t of W.TRAITS) if (G.trait(t.id)) add(t.stats);
@@ -137,7 +138,7 @@
 
   // ---------- kills and room completion ----------
   G.onKill = e => {
-    const r = S.run, room = S.currentRoom; r.kills++; if (e.id && !room.killedEnemyIds.includes(e.id)) room.killedEnemyIds.push(e.id); if (G.trait('blood_drinker')) G.heal(3, true); const n = e.elite ? 12 : 1; const q = G.earnShards(n * (0.7 + 0.3 * room.floor)); if (e.elite) { if (q) G.text(e.x, e.y - 80, `피의 조각 +${q}`, '#ff7a6b'); G.drop(G.rollItem({ min: room.eventType === 'double_elite' ? 2 : 1 }), e.x, e.y); } G.pickup('gold', e.x, e.y, (e.elite ? 16 : 4) + room.floor * 2); if (Math.random() < 0.08) G.pickup('heal', e.x, e.y, 8 + room.floor * 3);
+    const r = S.run, room = S.currentRoom; r.kills++; if (e.id && !room.killedEnemyIds.includes(e.id)) room.killedEnemyIds.push(e.id); if (G.trait('blood_drinker')) G.heal(3, true); DN.Combat.killEffects(e); const n = e.elite ? 12 : 1; const q = G.earnShards(n * (0.7 + 0.3 * room.floor)); if (e.elite) { if (q) G.text(e.x, e.y - 80, `피의 조각 +${q}`, '#ff7a6b'); G.drop(G.rollItem({ min: room.eventType === 'double_elite' ? 2 : 1 }), e.x, e.y); } G.pickup('gold', e.x, e.y, (e.elite ? 16 : 4) + room.floor * 2); if (Math.random() < 0.08) G.pickup('heal', e.x, e.y, 8 + room.floor * 3);
     Art.stampDecal(room, { kind: 'blood', x: e.x, y: e.y, seed: (e.x * 7 + e.y) | 0, angle: e.lastA || 0 });
   };
   G.checkClear = () => { const room = S.currentRoom; if (!room || room.cleared || room.type === 'boss' || !G.isFight(room) || S.enemies.length || !room.spawns.every(s => room.killedEnemyIds.includes(s.id))) return; room.cleared = true; const f = room.floor, cx = room.w / 2, cy = room.h / 2, won = room.eventState === 'ACTIVE'; if (room.type === 'event') { room.eventState = 'RESOLVED'; room.eventTimer = 0; }

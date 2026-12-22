@@ -7,15 +7,15 @@ const args = process.argv.slice(2), list = args.includes('--list'), base = args.
 // bundle: groups of verify_bundle.js by the first word of their names; run: whole scripts.
 // Left out on purpose, so they run everything: engine/core.js, game/main.js, game/state.js, game/dungeon.js, game/combat.js (loop, stats, rooms and fighting that every group leans on)
 const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21', '22', '23', 'B'], MAP = [
-  [/^data\/items\.js$/, ['every', 'text', '05', '06', '09', '10', '11', '12', '15', '16', '18', '19', '22', '24', 'A', 'B', 'D', 'ui'], ['weapon_power', 'dodge_check']],
+  [/^data\/items\.js$/, ['every', 'text', '05', '06', '09', '10', '11', '12', '15', '16', '18', '19', '22', '24', '25', 'A', 'B', 'D', 'ui'], ['weapon_power', 'dodge_check']],
   [/^data\/art_palettes\.js$/, ['every', ...BOSS, '17', '19', '24', 'ui'], []],
-  [/^engine\/(actor_art|boss_art|rig|weapon_art)\.js$/, ['every', ...BOSS, '19', 'ui'], []],
-  [/^engine\/(env_art|pixel|ui_art)\.js$/, ['every', ...BOSS, '01', '03', '13', '19', 'C', 'ui'], []],
+  [/^engine\/(actor_art|boss_art|rig|weapon_art)\.js$/, ['every', ...BOSS, '19', '25', 'ui'], []],
+  [/^engine\/(env_art|pixel|ui_art)\.js$/, ['every', ...BOSS, '01', '03', '13', '19', '25', 'C', 'ui'], []],
   [/^engine\/(audio|settings)\.js$/, ['14', '17', '24', 'ui'], []],
   [/^game\/ai\.js$/, ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', 'D'], ['dodge_check']],
   [/^game\/boss_ai\.js$/, [...BOSS, '12', '15', '16', '17'], ['dodge_check']],
   [/^game\/render\.js$/, ['every', ...BOSS, '13', '14', '17', '19', '24', 'ui'], []],
-  [/^(game\/ui\.js|src\/(style\.css|template\.html))$/, ['text', '04', '06', '09', '12', '13', '14', '15', '17', '18', 'D', 'E', 'ui'], []],
+  [/^(game\/ui\.js|src\/(style\.css|template\.html))$/, ['text', '04', '06', '09', '12', '13', '14', '15', '17', '18', '25', 'D', 'E', 'ui'], []],
   [/^docs\/design\/GAME_DESIGN\.md$/, [], ['weapon_power']], // its grade ranges are what the scores are held against
   [/^tests\/dodge_check\.js$/, [], ['dodge_check']], [/^tests\/weapon_power\.js$/, [], ['weapon_power']],
   // Rule, value and pose checks always run; the rest are tools that no check depends on, or are run by hand

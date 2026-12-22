@@ -12,9 +12,10 @@
 - [docs/QA_AND_BUG_LOG.md](docs/QA_AND_BUG_LOG.md): 좌표계·데이터 키·API 계약, 버그 기록 (해당 부분을 고칠 때)
 
 ## 작업 방식 요약
-- 모든 작업은 `dev`에서 `feature/기능명`으로 분기하고 PR로 `dev`에 합친다. `dev`와 `main`에 직접 커밋하지 않는다.
+- 모든 작업은 `dev`에서 `feature/기능명`, `fix/문제명`, `chore/작업명`으로 분기하고 PR로 `dev`에 합친다. 출시용 브랜치는 WORKFLOW 1번에 있다. `dev`와 `main`에 직접 커밋하지 않는다.
 - 게임 변경은 CI를 통과하고, 위험한 변경이면 `code-reviewer` 리뷰도 통과해야 Claude가 `dev`에 병합한다. 리뷰가 필요한 변경은 WORKFLOW 0번에 있다.
 - 기능 개발 중에는 그 기능의 검사만 돌린다. 전체 테스트는 `main`에 반영하기 전에 돌린다.
+- PR과 커밋 제목은 `Feat: …`, `Fix: …`처럼 종류를 붙여 기능을 요약하고, PR 본문은 양식의 모든 항목을 채운다. 종류는 WORKFLOW 2번에 있다.
 - 문서, `Package/`, 버전만 바뀌면 테스트와 리뷰 에이전트를 생략하고 Claude가 diff를 직접 확인한다.
 - `main` 반영과 버전 태그는 사용자가 그때마다 승인해야 한다.
 

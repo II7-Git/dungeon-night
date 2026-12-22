@@ -271,7 +271,7 @@
     const k = KIND[s.kind], d = dirOf(s.facing), anim = s.anim || 'idle', N = FRAMES[anim] || 8, loop = LOOPS[anim], fi = loop ? Math.floor((s.t % 1 + 1) % 1 * N) : Math.min(N - 1, Math.floor(s.t * N)), t = loop ? fi / N : fi / (N - 1);
     const g = s.gear || {}, wp = s.kind === 'knight' ? s.weapon : null, w = s.wings ? Math.round(s.wings * 6) / 6 : 0, key = [s.kind, d, anim, fi, g.helm, g.armor, g.boots, g.helmSet, wp && wp.style + wp.bladeColor + wp.accentColor + wp.trim + wp.lit, w, s.variant].join('|');
     return cache.get(key, () => {
-      const a = d / DIRS * 2 * PI, hold = wp ? WA.HOLD[wp.style] || 'one' : k.hold, p = poseOf(k, anim, t, hold, wp ? wp.style : undefined), J = Rig.solve(p, k.dim, a), F = new Forge(...k.size, a, k.s), look = { ...(k.look || {}), ...(VARIANT[s.variant] || {}), helm: g.helm, armor: g.armor, boots: g.boots, helmSet: g.helmSet, weapon: wp, wings: w, flap: sin(t * 2 * PI), flask: anim === 'drink', raise: anim === 'cast' ? sin(t * PI) : 0 };
+      const a = d / DIRS * 2 * PI, hold = wp ? WA.HOLD[wp.style] || 'one' : k.hold, J = k.frame ? k.frame(anim, t) : Rig.solve(poseOf(k, anim, t, hold, wp ? wp.style : undefined), k.dim, a), F = new Forge(...k.size, a, k.s), look = { ...(k.look || {}), ...(VARIANT[s.variant] || {}), helm: g.helm, armor: g.armor, boots: g.boots, helmSet: g.helmSet, weapon: wp, wings: w, flap: sin(t * 2 * PI), flask: anim === 'drink', raise: anim === 'cast' ? sin(t * PI) : 0 };
       if (s.kind !== 'knight' || !wp) look.weapon = wp; OUTFIT[s.kind](F, J, look); const b = F.finish();
       const wl = s.kind === 'knight' ? (wp ? WA.LEN[wp.style] : 0) : k.reach || 0; b.smear = smear(k, { anim, a, wl, weapon: wp, glow: s.kind === 'knight' ? null : w ? '#ff5a36' : look.glow }, F, hold, t); F.free(); return b;
     });
@@ -289,8 +289,8 @@
     return b;
   }
   // Solved joints of any frame, for the pose check
-  const jointsOf = (kind, anim, t, style) => Rig.solve(poseOf(KIND[kind], anim, t, style ? WA.HOLD[style] : KIND[kind].hold, style), KIND[kind].dim);
-  // Modelling helpers for other files that add bodies (engine/boss_art.js)
+  const jointsOf = (kind, anim, t, style) => KIND[kind].frame ? KIND[kind].frame(anim, t) : Rig.solve(poseOf(KIND[kind], anim, t, style ? WA.HOLD[style] : KIND[kind].hold, style), KIND[kind].dim);
+  // Modelling helpers for other files that add bodies (engine/boss_art.js, engine/elite_art.js). A body that is not a person brings its own skeleton as `frame(anim, t)`
   DN.ActorKit = { line, ring, curve, sweep, eyes, slit, cloth, cape, panel, onCloth, skirt, robe, tatters, legs, hand, arms, pauldron, spikes, chest, belt, collar, horns, wield, HELM, OUTFIT, KIND, GLOW: [G1, G2, G3, G4] };
   DN.Art = Object.assign(DN.Art || {}, { jointsOf, drawActor, bakeActor: bake, KIND, FRAMES, HELMS: Object.keys(HELM), SETS });
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));

@@ -32,6 +32,7 @@
     const leech = (o.lifesteal ? 0.12 : 0) + G.effect('lifesteal') + (p.hp <= st.maxHp * 0.35 ? G.effect('lowHpLeech') : 0); if (leech) G.heal(dmg * leech, true); if (o.bleed) e.bleed = { t: 4, d: Math.max(1, dmg * 0.09) * (1 + G.effect('bleedDamage')) }; if (o.slow) e.slowT = 2;
     if (exec) { e.staggerT = 0.35; e.poise = 0; S.hitstop = 0.16; S.shake = 9; S.slow = 0.25; sfx('exec'); DN.Art.stampDecal(S.currentRoom, { kind: 'slash', x: e.x, y: e.y, angle: e.lastA }); }
     else if (o.direct) { S.hitstop = Math.max(S.hitstop, crit || o.strong ? 0.075 : 0.035); if (crit || o.strong) S.shake = Math.max(S.shake, 4); sfx(crit ? 'crit' : 'hit'); } else sfx('hit');
+    if (p.pull && p.pull.e === e) C.breakPull(0.9, 34);
     if (e.staggerT <= 0) { e.poise += poise; e.poiseHold = 3.5; if (e.poise >= e.maxPoise && !e.transT) { if (e.boss || e.elite) { e.staggerT = e.boss ? 3.4 : 2.6; e.execed = false; e.act = null; if (e.boss) S.ult = null; S.shake = 7; sfx('stagger'); G.text(e.x, e.y - e.tall - 34, '체간 붕괴', '#ffcf4a', 20); } else { e.stunT = Math.max(e.stunT, 0.55); e.poise = 0; e.act = null; } } }
     if (!e.boss) { const kb = (o.kb || 90) * (e.elite ? 0.35 : 1); e.kx += cos(e.lastA) * kb; e.ky += sin(e.lastA) * kb; if (o.strong && !e.elite) { e.stunT = Math.max(e.stunT, 0.4); e.act = null; } }
     if (e.hp <= 0) { if (e.boss) DN.AI.bossDown(e); else { e.dead = true; e.hp = 0; if (o.reset && weapon()) { weapon().cdT = 0; G.text(p.x, p.y - 92, '스킬 재사용 가능', '#7dd3fc'); } } } return dmg;
@@ -52,6 +53,11 @@
   const guardActive = p => p.act && ((p.act.type === 'parry' && p.act.t < (0.2 + G.effect('parryWindow') + (G.trait('still_mind') ? 0.06 : 0)) * G.mod('window')) || (p.act.type === 'guard' && p.act.t < (0.12 + (G.trait('still_mind') ? 0.05 : 0)) * G.mod('window')));
   function perfectParry(p, src) { p.act = { type: 'riposte', t: 0, dur: 0.2 }; p.critNext = 2.5; p.st = Math.min(S.stats.maxStamina, p.st + 24); p.iframe = 0.35; fury(); S.hitstop = 0.13; S.shake = 7; sfx('parry'); G.text(p.x, p.y - 92, '받아쳤다', '#cfe6ff', 18); G.spark(p.x + cos(p.aim) * 24, p.y - 26 + sin(p.aim) * 16, 26, ['#ffffff', '#ffe9b0', '#7dd3fc'], 260, 90); S.flashFx = { x: p.x + cos(p.aim) * 26, y: p.y - 28 + sin(p.aim) * 18, t: 0.16 }; const e = src.e; if (e && !e.dead && !src.proj) { if (e.boss || e.elite) { if (!e.transT) { e.act = null; e.stunT = Math.max(e.stunT, 0.7); C.addPoise(e, 46 * (1 + G.effect('parryPoise'))); } } else { e.act = null; e.stunT = 1.7; if (e.shield) e.guardT = 3; } } }
   C.addPoise = (e, v) => { if (e.staggerT > 0 || e.invul) return; e.poise += v; e.poiseHold = 3.5; if (e.poise >= e.maxPoise) { e.staggerT = e.boss ? 3.4 : 2.6; e.execed = false; e.act = null; if (e.boss) S.ult = null; sfx('stagger'); G.text(e.x, e.y - e.tall - 34, '체간 붕괴', '#ffcf4a', 20); } };
+  // A chain drags the player to its owner until it runs out. A roll, a dash or a hit on the owner snaps it
+  C.startPull = (e, t) => { const p = S.player; p.pull = { e, act: e.act, t }; p.kx = p.ky = 0; };
+  C.breakPull = (stun, poise) => { const p = S.player, e = p.pull.e; p.pull = null; if (e.dead) return; e.act = null; e.stunT = Math.max(e.stunT, stun); C.addPoise(e, poise); sfx('stagger'); G.text(e.x, e.y - e.tall - 34, '사슬이 끊겼다', '#ffcf4a', 18); G.spark((p.x + e.x) / 2, (p.y + e.y) / 2 - 16, 18, ['#ffcf4a', '#8a8494', '#ffffff'], 200, 120); };
+  // Speed of the drag, or null when there is none
+  function dragged(p, dt) { const q = p.pull; if (!q) return null; if (p.act && ['roll', 'dash'].includes(p.act.type)) { C.breakPull(0.6, 16); return null; } const d = dist(q.e, p); if ((q.t -= dt) <= 0 || q.e.dead || q.e.act !== q.act || d < 74) { p.pull = null; return null; } return [(q.e.x - p.x) / d * 620, (q.e.y - p.y) / d * 620]; }
   C.trueDamage = v => { const p = S.player; if (p.dead) return; p.hp -= Math.round(v); p.flash = 0.2; S.shake = 6; sfx('hurt'); G.damageText(p.x, p.y - 84, Math.round(v), '#ff5a5a', 18); if (p.hp <= 0) G.playerDown(); };
   C.hurtPlayer = (dmg, src = {}) => {
     const p = S.player; if (!p || p.dead || S.state !== 'PLAYING' || S.pendingFloor) return false;
@@ -60,7 +66,7 @@
     let raw = dmg * G.mod('enemyDamage'); if (p.act && p.act.type === 'guard' && !src.hazard) { p.st -= raw * 0.7; p.stDelay = 0.8; sfx('block'); G.spark(p.x + cos(p.aim) * 20, p.y - 24, 8, ['#ffe9b0', '#ffffff'], 140); if (p.st > 0) raw *= 0.25; else { p.st = 0; p.act = null; warnStamina(p); } }
     const v = Math.max(1, Math.round(raw * (100 / (100 + S.stats.defense)))); p.hp -= v; p.iframe = src.hazard ? 0.3 : 0.5; p.flash = 0.12; S.shake = Math.max(S.shake, v > S.stats.maxHp * 0.2 ? 9 : 5); S.hitstop = Math.max(S.hitstop, 0.05); sfx('hurt'); G.damageText(p.x, p.y - 84, v, '#ff5a5a', 17); G.spark(p.x, p.y - 18, 10, ['#9a2529', '#d14c3d'], 150);
     if (G.effect('thorns') && !src.hazard) burst(G.effect('thorns'), 100, '#c86a7a');
-    if (src.x !== undefined && !(p.act && p.act.type === 'guard')) { const a = Math.atan2(p.y - src.y, p.x - src.x); p.kx += cos(a) * 150; p.ky += sin(a) * 150; } if (v > S.stats.maxHp * 0.09 && !(p.act && ['guard', 'dash', 'skill'].includes(p.act.type))) p.act = { type: 'hurt', t: 0, dur: 0.26 }; if (p.hp <= 0) G.playerDown(); return true;
+    if (src.x !== undefined && !(p.act && p.act.type === 'guard')) { const a = Math.atan2(p.y - src.y, p.x - src.x); p.kx += cos(a) * 150; p.ky += sin(a) * 150; } if (!src.light && v > S.stats.maxHp * 0.09 && !(p.act && ['guard', 'dash', 'skill'].includes(p.act.type))) p.act = { type: 'hurt', t: 0, dur: 0.26 }; if (p.hp <= 0) G.playerDown(); return true;
   };
   const warnStamina = p => { if (p.warnT > 0.35) return; p.warnT = 0.7; G.text(p.x, p.y - 96, '스태미나 부족', '#ff7a6b', 15); sfx('deny'); };
   const spend = (p, c) => { if (p.st < Math.min(c, 6) || p.st <= 0) { warnStamina(p); return false; } p.st = Math.max(0, p.st - c); p.stDelay = 0.42; return true; };
@@ -155,7 +161,7 @@
         default: vx *= 0.3; vy *= 0.3; if (k >= 1) p.act = null;
       }
     }
-    vx += p.kx; vy += p.ky; const damp = Math.pow(0.0008, dt); p.kx *= damp; p.ky *= damp; const rolling = p.act && (p.act.type === 'roll' || p.act.type === 'dash'); moveAndSlide(p, vx * dt, vy * dt, room, { breaks: rolling ? s => G.breakSolid(s) : null });
+    const drag = dragged(p, dt); if (drag) { vx = vx * 0.2 + drag[0]; vy = vy * 0.2 + drag[1]; } vx += p.kx; vy += p.ky; const damp = Math.pow(0.0008, dt); p.kx *= damp; p.ky *= damp; const rolling = p.act && (p.act.type === 'roll' || p.act.type === 'dash'); moveAndSlide(p, vx * dt, vy * dt, room, { breaks: rolling ? s => G.breakSolid(s) : null });
     if (p.stDelay > 0) p.stDelay -= dt; else if (!(p.act && p.act.type === 'guard' && p.act.t > 0.3)) p.st = Math.min(st.maxStamina, p.st + (p.act ? 18 : 38) * G.mod('staminaRegen') * dt); p.facing = face; animate(p, w);
     // doors
     if (p.doorT <= 0 && !clear && p.moving) { const cx = room.w / 2, cy = room.h / 2 + 10, nx = Math.abs(p.x - cx) < 36, ny = Math.abs(p.y - cy) < 38; let dir = null; if (nx && mvy < 0 && p.y <= p.h + 3) dir = 'north'; else if (nx && mvy > 0 && p.y >= room.h - 3) dir = 'south'; else if (ny && mvx < 0 && p.x <= p.w / 2 + 3) dir = 'west'; else if (ny && mvx > 0 && p.x >= room.w - p.w / 2 - 3) dir = 'east'; if (dir && room.doors[dir]) { if (!G.useDoor(dir)) G.useDoorBlocked(); } }
@@ -177,7 +183,7 @@
   }
   function zoneUpdate(dt) {
     const p = S.player; for (const z of [...S.zones]) { z.t += dt; if (z.follow) { z.x = p.x; z.y = p.y - 14; } if (z.pullE) for (const e of S.enemies) if (!e.dead && !e.boss && Math.hypot(e.x - z.x, e.y - z.y) < z.r) { const a = Math.atan2(z.y - e.y, z.x - e.x), k = z.pullE * dt * (e.elite ? 2 : 6); e.kx += cos(a) * k; e.ky += sin(a) * k; } if (z.pullP && !p.dead) { const a = Math.atan2(z.y - p.y, z.x - p.x), d = Math.hypot(z.x - p.x, z.y - p.y); if (d < z.pullR && d > 12) moveAndSlide(p, cos(a) * z.pullP * dt, sin(a) * z.pullP * dt, S.currentRoom); }
-      if (z.off && z.off(z)) { z.dead = true; continue; } if (z.move) z.move(z, dt); if (z.warn !== undefined) { if (z.t >= z.warn) { const f = z.fn; z.fn = null; z.dead = true; if (f) f(z); } continue; } if (z.every && z.t >= z.next) { z.next += z.every; if (z.fn) z.fn(z); } if (z.grow) { z.r0 = z.r; z.r += z.grow * dt; if (z.ring && !p.dead && !z.hitP) { const d = Math.hypot(p.x - z.x, p.y - 8 - z.y); if (d > z.r - z.band && d < z.r + 4) { const r = C.hurtPlayer(z.dmg, { x: z.x, y: z.y, parry: false }); if (r) z.hitP = true; } } } if (z.t >= z.life) z.dead = true; }
+      if (z.off && z.off(z)) { z.dead = true; continue; } if (z.move) z.move(z, dt); if (z.warn !== undefined) { if (z.t >= z.warn) { const f = z.fn; z.fn = null; z.dead = true; if (f) f(z); } continue; } if (z.every && z.t >= z.next) { z.next += z.every; if (z.fn) z.fn(z); } if (z.grow && !(z.t < z.from)) { z.r0 = z.r; z.r += z.grow * dt; if (z.ring && !p.dead && !z.hitP) { const d = Math.hypot(p.x - z.x, p.y - 8 - z.y); if (d > z.r - z.band && d < z.r + 4 && !(z.gap && Math.abs(angDiff(Math.atan2(p.y - 8 - z.y, p.x - z.x), z.gap.a)) < z.gap.w)) { const r = C.hurtPlayer(z.dmg, { x: z.x, y: z.y, parry: false }); if (r) z.hitP = true; } } } if (z.t >= z.life) z.dead = true; }
     S.zones = S.zones.filter(z => !z.dead);
   }
   C.trapState = t => { const c = (S.time + t.phase) % 3.2; return c < 1.7 ? 0 : c < 2.3 ? 1 : c < 2.85 ? 2 : 0; };

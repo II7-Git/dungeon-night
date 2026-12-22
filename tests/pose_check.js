@@ -2,7 +2,7 @@
 //   node tests/pose_check.js            fails when a limit below is broken
 //   node tests/pose_check.js --list     also prints every offending frame
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '..'), window = { DungeonNight: {} }, ctx = vm.createContext({ window, console });
-for (const f of ['data/art_palettes.js', 'engine/pixel.js', 'engine/rig.js', 'engine/weapon_art.js', 'engine/actor_art.js', 'engine/boss_art.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+for (const f of ['data/art_palettes.js', 'engine/pixel.js', 'engine/rig.js', 'engine/weapon_art.js', 'engine/actor_art.js', 'engine/boss_art.js', 'engine/elite_art.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const { V, Art, WeaponArt, M } = window.DungeonNight, deg = r => r * 180 / Math.PI, ang = (a, b) => deg(Math.acos(Math.max(-1, Math.min(1, V.dot(V.norm(a), V.norm(b)))))), dist = (a, b) => V.len(V.sub(a, b));
 const toSeg = (p, a, b) => { const d = V.sub(b, a), k = Math.max(0, Math.min(1, V.dot(V.sub(p, a), d) / V.dot(d, d))); return dist(p, V.add(a, V.mul(d, k))); };
 const LIMIT = {
@@ -25,10 +25,10 @@ const LOOP = ['idle', 'aim', 'walk', 'kneel'], AIR = ['roll', 'death', 'overhead
 const seen = new Map(); let frames = 0; const list = process.argv.includes('--list');
 const fail = (who, rule, frame, value) => { const k = who + ' | ' + rule, q = seen.get(k) || { n: 0, worst: 0, at: '' }; q.n++; if (Math.abs(value) >= Math.abs(q.worst)) { q.worst = value; q.at = frame; } seen.set(k, q); if (list) console.log(k, frame, value.toFixed(2)); };
 
-const COMMON = ['idle', 'walk', 'hurt', 'kneel', 'death'], ALL = ['slash_right', 'slash_left', 'overhead_slam', 'thrust', 'cast'], USED = { shieldbearer: ['thrust', 'guard'], marksman: ['aim', 'shoot'], acolyte: ['cast'], raider: ['slash_right', 'slash_left', 'overhead_slam'], merchant: [] }, HERO = ['roll', 'guard', 'drink', 'thrust', 'cast'];
+const COMMON = ['idle', 'walk', 'hurt', 'kneel', 'death'], ALL = ['slash_right', 'slash_left', 'overhead_slam', 'thrust', 'cast'], USED = { shieldbearer: ['thrust', 'guard'], marksman: ['aim', 'shoot'], acolyte: ['cast'], raider: ['slash_right', 'slash_left', 'overhead_slam'], merchant: [], hound: ['thrust', 'slash_right'] }, HERO = ['roll', 'guard', 'drink', 'thrust', 'cast'];
 // Actions the game really plays for this body
 const uses = (kind, hold) => [...COMMON, ...(kind !== 'knight' ? USED[kind] || ALL : ['rifle', 'gun'].includes(hold) ? [...HERO, 'aim', 'shoot'] : hold === 'bow' ? [...HERO, 'aim', 'draw'] : [...HERO, 'slash_right', 'slash_left', 'overhead_slam'])];
-const cast = Object.keys(Art.KIND).filter(k => k !== 'knight').map(k => [k, Art.KIND[k].hold, k]); for (const w of Object.keys(WeaponArt.HOLD)) if (w !== 'bell') cast.push(['knight', WeaponArt.HOLD[w], 'knight/' + w, w]);
+const cast = Object.keys(Art.KIND).filter(k => k !== 'knight' && !Art.KIND[k].frame).map(k => [k, Art.KIND[k].hold, k]); for (const w of Object.keys(WeaponArt.HOLD)) if (w !== 'bell') cast.push(['knight', WeaponArt.HOLD[w], 'knight/' + w, w]);
 for (const [kind, hold, name, style] of cast) for (const anim of uses(kind, hold)) {
   const n = Art.FRAMES[anim], reach = style ? WeaponArt.LEN[style] : Art.KIND[kind].reach || 0, loop = LOOP.includes(anim), hover = Art.KIND[kind].hover, who = `${name} ${anim}`; let prev = null, first = null;
   for (let i = 0; i < n; i++) {
@@ -47,5 +47,16 @@ for (const [kind, hold, name, style] of cast) for (const anim of uses(kind, hold
     const f = FAST[anim], fast = f && t >= f[0] && t <= f[1] + 1 / n, move = q => Math.max(...JOINTS.map(j => dist(V.sub(J[j], J.pelvis.t), V.sub(q[j], q.pelvis.t)))) / size; if (prev && calm) { const m = move(prev); if (m > (!fast ? LIMIT.jump : anim === 'hurt' || anim === 'guard' ? LIMIT.reflex : LIMIT.strike)) fail(who, fast ? 'strike skips' : 'sudden jump', at, m); } first = first || J; prev = J; if (loop && i === n - 1) { const m = move(first); if (m > (anim === 'walk' ? LIMIT.jump : LIMIT.loop)) fail(who, 'loop does not close', at, m); }
   }
 }
+// Bodies on four legs: the same questions, asked of their own skeleton
+const beasts = Object.keys(Art.KIND).filter(k => Art.KIND[k].frame), LEGS = ['foreR', 'foreL', 'hindR', 'hindL'];
+for (const kind of beasts) for (const anim of ['idle', 'walk', 'hurt', 'death', ...USED[kind]]) {
+  const n = Art.FRAMES[anim], loop = LOOP.includes(anim), who = `${kind} ${anim}`; let prev = null, first = null;
+  for (let i = 0; i < n; i++) {
+    const t = loop ? i / n : i / (n - 1), J = Art.jointsOf(kind, anim, t), at = `frame ${i}`, calm = anim !== 'death'; frames++; if (J.body.t[2] < 2.6) fail(who, 'body in the floor', at, J.body.t[2]); if (J.head.t[2] < 2) fail(who, 'head in the floor', at, J.head.t[2]); if (dist(J.head.t, M.ap(J.body, [0, 5.2, 0.8])) < 4) fail(who, 'head inside the chest', at, dist(J.head.t, M.ap(J.body, [0, 5.2, 0.8])));
+    if (calm && anim !== 'thrust' && Math.min(...LEGS.map(k => J[k][2][2])) > 1 + LIMIT.float) fail(who, 'all feet in the air', at, Math.min(...LEGS.map(k => J[k][2][2])));
+    for (const k of LEGS) { const [a, b, c] = J[k], q = ang(V.sub(a, b), V.sub(c, b)); if (Math.min(b[2], c[2]) < 0.6) fail(who, k + ' below the floor', at, Math.min(b[2], c[2])); if (calm && q < LIMIT.elbow) fail(who, k + ' folded shut', at, q); }
+    const move = q => Math.max(dist(V.sub(J.head.t, J.body.t), V.sub(q.head.t, q.body.t)), ...LEGS.flatMap(k => [1, 2].map(j => dist(V.sub(J[k][j], J.body.t), V.sub(q[k][j], q.body.t))))), f = FAST[anim], fast = f && t >= f[0] && t <= f[1] + 1 / n; if (prev) { const m = move(prev); if (m > (fast ? LIMIT.strike : LIMIT.jump)) fail(who, 'sudden jump', at, m); } first = first || J; prev = J; if (loop && i === n - 1) { const m = move(first); if (m > (anim === 'walk' ? LIMIT.jump : LIMIT.loop)) fail(who, 'loop does not close', at, m); }
+  }
+}
 for (const [k, q] of seen) console.log(`- ${k}: ${q.n} frame(s), worst ${q.worst.toFixed(2)} at ${q.at}`);
-console.log(seen.size ? `POSE CHECK FAILED: ${seen.size} problem(s) in ${frames} frames` : `poses ok: ${cast.length} bodies, ${frames} frames`); process.exit(seen.size ? 1 : 0);
+console.log(seen.size ? `POSE CHECK FAILED: ${seen.size} problem(s) in ${frames} frames` : `poses ok: ${cast.length + beasts.length} bodies, ${frames} frames`); process.exit(seen.size ? 1 : 0);

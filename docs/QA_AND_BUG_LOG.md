@@ -11,7 +11,8 @@
 | :-- | :-- | :-- | :-- |
 | player | 28×24 | shieldbearer | 34×28 |
 | marksman | 28×24 | acolyte (사제) | 28×24 |
-| raider (돌격병) | 32×26 | elite | 44×36 |
+| raider (돌격병) | 32×26 | elite (정예 전부) | 44×36 |
+| hound (사냥개) | 32×24 | houndmaster (조련사) | 40×32 |
 | boss (모든 층) | 64×64 | merchant | 44×30 |
 | pillar | 44×32 | urn / barrel | 26×22 |
 | brazier | 28×22 | chest | 44×28 |
@@ -26,7 +27,7 @@
 - **Weapon 추가 키 (선택)** `finisher{kind,speed,r,mult,n,spread,burn,slow}`, `proj.boomerang`, `effects{}`, `elements{fire,ice: {name,color,finisher}}`. `elements`가 있으면 깨어 있는 원소는 장비 개체의 `visual.lit`에 있음. `effects.rollCrit`의 값은 세기가 아니라 재사용 시간(초)이라 두 장비에 함께 두지 않음
 - **Accessory** `id,name,rarity,stats{},effects{},description` (무기와 방어구도 `effects{}`를 가질 수 있고 `G.effect(k)`가 장착한 것을 모두 더함)
 - **Potion** `id,name,rarity,maxCharges,heal,effect,description` · 런타임 `charges`
-- **Enemy** `id,name,role(vanguard|marksman|support|raider),floor,maxHp,maxPoise,defense,damage,moveSpeed,hitbox,attacks[],visual`
+- **Enemy** `id,name,role(vanguard|marksman|support|raider|elite|beast),floor,maxHp,maxPoise,defense,damage,moveSpeed,hitbox,attacks[],visual` · 정예 선택 키 `floors[]`(나오는 층), `escort`(함께 나오는 일반 적 수), `keep`(지키는 거리) · 런타임 `master`(사냥개의 주인), `rest{}`(공격별 대기 시간)
 - **Boss** [최초 프롬프트](design/ORIGINAL_PROMPT.md) 3장 [4]의 키 전체 + 런타임 `phase(1|2|3),hp,poise,state`
 - **Room** `id("f{floor}_r{n}"),floor,gridX,gridY,type,eventType,eventState,eventTimer,doors{north,south,east,west},cleared,visited,killedEnemyIds[]`
 - **MetaProgression** `version,bloodShards,stats{maxHp,maxStamina,attackPower,defense,moveSpeed},traits{},utils{},covenants{id:단계}` (version 2. 이전 저장의 `covenants[]`는 불러올 때 각 1단계로 변환)

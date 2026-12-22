@@ -34,7 +34,7 @@
     else if (o.direct) { S.hitstop = Math.max(S.hitstop, crit || o.strong ? 0.075 : 0.035); if (crit || o.strong) S.shake = Math.max(S.shake, 4); sfx(crit ? 'crit' : 'hit'); } else sfx('hit');
     if (e.staggerT <= 0) { e.poise += poise; e.poiseHold = 3.5; if (e.poise >= e.maxPoise && !e.transT) { if (e.boss || e.elite) { e.staggerT = e.boss ? 3.4 : 2.6; e.execed = false; e.act = null; if (e.boss) S.ult = null; S.shake = 7; sfx('stagger'); G.text(e.x, e.y - e.tall - 34, '체간 붕괴', '#ffcf4a', 20); } else { e.stunT = Math.max(e.stunT, 0.55); e.poise = 0; e.act = null; } } }
     if (!e.boss) { const kb = (o.kb || 90) * (e.elite ? 0.35 : 1); e.kx += cos(e.lastA) * kb; e.ky += sin(e.lastA) * kb; if (o.strong && !e.elite) { e.stunT = Math.max(e.stunT, 0.4); e.act = null; } }
-    if (e.hp <= 0) { if (e.boss) DN.AI.bossDown(e); else { e.dead = true; e.hp = 0; if (o.reset && weapon()) { weapon().cdT = 0; G.text(p.x, p.y - 92, '재사용 가능', '#7dd3fc'); } } } return dmg;
+    if (e.hp <= 0) { if (e.boss) DN.AI.bossDown(e); else { e.dead = true; e.hp = 0; if (o.reset && weapon()) { weapon().cdT = 0; G.text(p.x, p.y - 92, '스킬 재사용 가능', '#7dd3fc'); } } } return dmg;
   };
   C.killFx = e => { S.frags.push({ kind: e.kind, variant: e.variant, x: e.x, y: e.y, facing: e.facing, t: 0, life: 0.9 }); G.spark(e.x, e.y - 14, 18, ['#6d1420', '#9a2529', '#4a0b16'], 150, 90); };
 
@@ -103,7 +103,7 @@
 
   // ---------- player frame ----------
   const canCancel = p => { const a = p.act; if (!a) return true; if (a.type === 'attack' || a.type === 'heavy') return a.t < a.dur * 0.22 || a.t > a.dur * 0.6; if (a.type === 'skill') return a.fired; return ['guard', 'aim', 'riposte', 'drink', 'spin'].includes(a.type) || (a.type === 'parry' && a.t > 0.24); };
-  function startAttack(p) { const w = weapon(); if (!w) { if (!p.noWeaponT) { G.say('빈손이다', 1); p.noWeaponT = 1; } return; } const i = p.comboT > 0 ? p.combo % w.comboSteps.length : 0, step = w.comboSteps[i]; if (!spend(p, w.staminaCost * (step.dmgMult > 1.3 ? 1.25 : 1))) { p.buffer = null; return; } p.act = { type: 'attack', step, i, t: 0, dur: (0.6 / w.attackSpeed) * (step.motion === 'overhead_slam' ? 1.22 : 1), dir: p.aim, fired: false, w }; p.combo = i + 1; p.comboT = 0; }
+  function startAttack(p) { const w = weapon(); if (!w) { if (!p.noWeaponT) { G.say('빈손으로는 벨 수 없다', 1); p.noWeaponT = 1; } return; } const i = p.comboT > 0 ? p.combo % w.comboSteps.length : 0, step = w.comboSteps[i]; if (!spend(p, w.staminaCost * (step.dmgMult > 1.3 ? 1.25 : 1))) { p.buffer = null; return; } p.act = { type: 'attack', step, i, t: 0, dur: (0.6 / w.attackSpeed) * (step.motion === 'overhead_slam' ? 1.22 : 1), dir: p.aim, fired: false, w }; p.combo = i + 1; p.comboT = 0; }
   function playerUpdate(dt) {
     const p = S.player, room = S.currentRoom, st = S.stats, M = Input.mouse; for (const k of ['iframe', 'warnT', 'flash', 'critNext', 'doorT', 'comboT', 'noWeaponT']) if (p[k] > 0) p[k] = Math.max(0, p[k] - dt); for (const w of S.run.weapons) if (w && w.cdT > 0) w.cdT = Math.max(0, w.cdT - dt * (1 + G.effect('cooldown') + (G.trait('abyss_hunter') ? 0.15 : 0)));
     p.animT += dt; if (p.dead) { p.anim = 'death'; p.at = Math.min(1, p.deadT / 1.1); return; }
@@ -111,7 +111,7 @@
     p.aim = Math.atan2(M.y + S.cam.y - (p.y - 28), M.x + S.cam.x - p.x); const clear = S.state === 'GAME_CLEAR';
     if (!clear) {
       if (Input.take('Space')) p.buffer = { k: 'roll', t: 0.28 }; if (M.lp) p.buffer = { k: 'atk', t: 0.3 }; if (M.rp) p.buffer = { k: 'rmb', t: 0.22 }; if (Input.take('KeyQ')) p.buffer = { k: 'skill', t: 0.25 }; if (Input.take('KeyR') && (!p.act || canCancel(p))) { if (!(p.act && p.act.type === 'drink')) { p.act = null; drink(p); } }
-      if (Input.take('Tab')) C.swap(); if (Input.take('Digit1')) C.swap(0); if (Input.take('Digit2')) C.swap(1); if (Input.take('KeyE')) G.interact(); if (Input.take('KeyF')) { const f = G.nearest(); if (f && f.kind === 'drop') { if (!G.dismantle(f)) { G.say('무구 분해를 배워야 한다', 1.4); sfx('deny'); } } } if (S.state === 'MODAL' || S.pendingFloor) return;
+      if (Input.take('Tab')) C.swap(); if (Input.take('Digit1')) C.swap(0); if (Input.take('Digit2')) C.swap(1); if (Input.take('KeyE')) G.interact(); if (Input.take('KeyF')) { const f = G.nearest(); if (f && f.kind === 'drop') { if (!G.dismantle(f)) { G.say('피의 제단에서 무구 분해를 익혀야 한다', 1.4); sfx('deny'); } } } if (S.state === 'MODAL' || S.pendingFloor) return;
     }
     if (p.buffer && (p.buffer.t -= dt) <= 0) p.buffer = null; const w = weapon(), b = p.buffer;
     if (b) {

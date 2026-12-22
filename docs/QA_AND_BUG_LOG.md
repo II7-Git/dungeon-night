@@ -20,6 +20,7 @@
 
 ### 1.2 데이터 객체 키
 - **Weapon** `id,name,category(melee|ranged|hybrid),rarity,damage,poiseDamage,attackSpeed,staminaCost,staminaPayback,range,rmbAction,comboWindow,skillName,skillCooldown,skill{archetype,modifiers[],chain?,color,mult},visual{style,bladeColor,accentColor,glint},comboSteps[{motion,dmgMult,poiseMult,lunge,arcDeg,stagger}],description`
+- `description`은 문학적 설명만 담는다. 효과 문장은 `ui.js`(`skillText`, `EFF`, `potionText`)가 데이터에서 만든다. 특성·편의·서약은 `lore`(설명)와 `text`(효과)를 따로 둔다.
 - **Reward tier** `name,odds[floor],min,lift,color` + chest `glow` / shrine `cost,item,blessing` (`World.CHESTS`, `World.SHRINES`); fixtures keep the index in `tier`. Boss: `signatureDropId`, `World.BOSS_LOOT{signature,min,lift}`
 - **Armor** `id,name,slot(helm|chest|boots),rarity,stats{},visual{style,ramp},description`
 - **Accessory** `id,name,rarity,stats{},effects{},description`

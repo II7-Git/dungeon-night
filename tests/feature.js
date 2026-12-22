@@ -5,7 +5,7 @@ const { execFileSync, spawnSync } = require('child_process'), fs = require('fs')
 const args = process.argv.slice(2), list = args.includes('--list'), base = args.find(a => !a.startsWith('--')) || 'origin/dev', git = (...a) => execFileSync('git', ['-c', 'core.quotepath=off', ...a], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
 
 // bundle: groups of verify_bundle.js by the first word of their names; run: whole scripts.
-// Left out on purpose, so they run everything: engine/core.js, game/main.js, game/state.js, game/dungeon.js, game/combat.js, data/world.js (loop, stats, rooms, fighting and rules that every group leans on)
+// Left out on purpose, so they run everything: engine/core.js, game/main.js, game/state.js, game/dungeon.js, game/combat.js (loop, stats, rooms and fighting that every group leans on)
 const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21', '22', '23', 'B'], MAP = [
   [/^data\/items\.js$/, ['every', '05', '06', '09', '10', '11', '12', '15', '16', '18', '19', '22', '24', 'A', 'B', 'D', 'ui'], ['weapon_power', 'dodge_check']],
   [/^data\/art_palettes\.js$/, ['every', ...BOSS, '17', '19', '24', 'ui'], []],
@@ -22,12 +22,21 @@ const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21'
   [/^(index\.html|.*\.md|Package\/.*|src\/HowToPlay\.txt|\.gitignore|\.githooks\/.*|\.claude\/.*|package\.js|tests\/(guard_check|design_check|pose_check|final_run|perf|fuzz|scenes|motion_sheet|pose_sheet|capture_preview)\.js|tests\/(art_preview\.html|needs_tests\.sh))$/, [], []]
 ];
 
+// data/world.js holds every rule value of the game, so it is picked by the table that changed, not by the file.
+// A name that is not here (LAST_FLOOR, N, a new table) runs everything
+const FOES = ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', 'D'], UPGRADES = ['05', '06', '11', '12', '14', '15', '16', '18', '24', 'D', 'E', 'ui'], OATHS = ['05', '06', '12', '15', '16', '18', '20', '24', 'E', 'ui'], ROOMS = ['03', '04', '15', '18', '24', 'D', 'ui'], VALUES = {
+  ENEMIES: [FOES, []], SQUADS: [FOES, []], ELITE_MODS: [FOES, []], FLOOR_SCALE: [FOES, ['dodge_check']], BOSS_FLOOR: [FOES, ['dodge_check']], B: [FOES, ['dodge_check']], BOSSES: [FOES, ['dodge_check']], bossesOn: [FOES, ['dodge_check']],
+  S: [UPGRADES, ['weapon_power']], STATS: [UPGRADES, ['weapon_power']], T: [UPGRADES, ['weapon_power']], TRAITS: [UPGRADES, ['weapon_power']], UTILS: [UPGRADES, []], Q: [OATHS, []], COVENANTS: [OATHS, []], SHARD_RATE: [['07', '11', '12', '16', 'E'], []],
+  BOSS_LOOT: [['15', '18', '24'], []], CHESTS: [ROOMS, []], SHRINES: [ROOMS, []], EVENTS: [['04', '13', '15', '18', 'D', 'ui'], []], ROOM_NAME: [['04', '13', '15', '18', 'D', 'ui'], []]
+};
+const values = text => { const out = {}; let k = '(shared)'; for (const l of text.replace(/\r\n/g, '\n').split('\n')) { if (/^\s*(\/\/.*)?$/.test(l)) continue; const m = l.match(/^  const (\w+) =/); if (m) k = m[1]; else if (/^  [^\s}\]]/.test(l)) k = '(shared)'; out[k] = (out[k] || '') + l + '\n'; } return out; };
 const blocks = text => { const out = {}; let k = '(shared)'; for (const l of text.replace(/\r\n/g, '\n').split('\n')) { const m = l.match(/^  '([^']+)': \(\) =>/); if (m) k = m[1].split(/[ :]/)[0]; else if (/^\S/.test(l)) k = '(shared)'; out[k] = (out[k] || '') + l + '\n'; } return out; };
 function select() {
   let from; try { from = git('merge-base', base, 'HEAD').trim(); } catch (e) { return { all: `no common commit with ${base}` }; }
   const files = [...new Set([...git('diff', '--no-renames', '--name-only', from).split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')])].filter(Boolean), bundle = new Set(), run = new Set(); let game = false;
   for (const f of files) {
     if (f === 'tests/verify_bundle.js') { let old; try { old = blocks(git('show', `${from}:${f}`)); } catch (e) { return { all: f }; } const now = blocks(fs.readFileSync(path.join(root, f), 'utf8')); for (const k in now) if (now[k] !== old[k]) { if (k === '(shared)') return { all: 'the shared part of ' + f }; bundle.add(k); } for (const k in old) if (!(k in now)) return { all: `a removed group in ${f}: ${k}` }; continue; }
+    if (f === 'data/world.js') { let old; try { old = values(git('show', `${from}:${f}`)); } catch (e) { return { all: f }; } const now = values(fs.readFileSync(path.join(root, f), 'utf8')); for (const k of new Set([...Object.keys(old), ...Object.keys(now)])) if (now[k] !== old[k]) { if (!VALUES[k]) return { all: `${k} in ${f}` }; VALUES[k][0].forEach(q => bundle.add(q)); VALUES[k][1].forEach(q => run.add(q)); game = true; } continue; }
     if (f === 'package.json') { const strip = t => { const j = JSON.parse(t); delete j.version; delete j.scripts; return JSON.stringify(j); }; if (strip(git('show', `${from}:${f}`)) !== strip(fs.readFileSync(path.join(root, f), 'utf8'))) return { all: f }; continue; }
     if (f === 'tests/feature.js') continue;
     const m = MAP.find(q => q[0].test(f)); if (!m) return { all: f }; m[1].forEach(k => bundle.add(k)); m[2].forEach(k => run.add(k)); game = game || /^(data|engine|game|src)\//.test(f) && f !== 'src/HowToPlay.txt';

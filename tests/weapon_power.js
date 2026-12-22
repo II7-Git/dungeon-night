@@ -4,7 +4,7 @@
 // The ranges come from the grade table in docs/design/GAME_DESIGN.md.   node tests/weapon_power.js
 const fs = require('fs'), path = require('path'), launch = require('./browser'), url = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g, '/');
 const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'design', 'GAME_DESIGN.md'), 'utf8'), range = ko => { const m = doc.match(new RegExp(`^\\| ${ko} \\| (?:(\\d+)~(\\d+)|(\\d+) (미만|이상)) \\|`, 'm')); if (!m) throw new Error('no score range for ' + ko); return m[1] ? [+m[1], +m[2]] : m[4] === '미만' ? [0, +m[3]] : [+m[3], 1e9]; };
-const RANGE = { Common: range('일반'), Rare: range('희귀'), Epic: range('영웅'), Legendary: range('전설'), Unique: range('고유') }, SEC = 30, SEEDS = [3, 21], PAGES = 4;
+const RANGE = { Common: range('일반'), Rare: range('희귀'), Epic: range('영웅'), Legendary: range('전설'), Unique: range('고유') }, BOSS = range('보스 전용 고유'), SEC = 30, SEEDS = [3, 21], PAGES = 4;
 
 const measure = ({ ids, SEC, SEEDS }) => {
   const D = DungeonNight, S = D.state, G = D.Game, C = D.Combat, T = window.T, HP = 1e12, AT = [[0, 0], [34, -44], [34, 44]]; D.Render.draw = () => {}; D.UI.update = () => {};
@@ -18,12 +18,12 @@ const measure = ({ ids, SEC, SEEDS }) => {
       sum += L.reduce((a, e) => a + HP - e.hp, 0) / SEC / n;
     } return sum / SEEDS.length;
   };
-  return ids.map(id => { const w = D.Items.byId[id], one = dps(id, 1), three = dps(id, 3); return { name: w.name, grade: w.rarity, starter: !!w.starter, one, three, score: (one * 0.7 + three * 0.3) * (w.category === 'ranged' ? 1.5 : 1) }; });
+  return ids.map(id => { const w = D.Items.byId[id], one = dps(id, 1), three = dps(id, 3); return { name: w.name, grade: w.rarity, starter: !!w.starter, boss: !!w.bossOnly, one, three, score: (one * 0.7 + three * 0.3) * (w.category === 'ranged' ? 1.5 : 1) }; });
 };
 
 (async () => {
   const b = await launch(), open = async () => { const p = await b.newPage(); await p.goto(url); await p.evaluate(require('./bot')); return p; }, first = await open(), ids = await first.evaluate(() => DungeonNight.Items.WEAPONS.map(w => w.id)), rows = [];
   await Promise.all(Array.from({ length: PAGES }, async (_, i) => { const p = i ? await open() : first; rows.push(...await p.evaluate(measure, { ids: ids.filter((_, k) => k % PAGES === i), SEC, SEEDS })); })); await b.close();
-  let bad = 0; for (const r of rows.sort((a, c) => c.score - a.score)) { const [lo, hi] = RANGE[r.grade], ok = r.starter || (r.score >= lo && r.score < hi); if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${r.score.toFixed(0).padStart(4)}  ${r.grade.padEnd(9)} ${r.name}  one ${r.one.toFixed(0)}, each of three ${r.three.toFixed(0)}${r.starter ? ', starter' : ''}`); }
+  let bad = 0; for (const r of rows.sort((a, c) => c.score - a.score)) { const [lo, hi] = r.boss ? BOSS : RANGE[r.grade], ok = r.starter || (r.score >= lo && r.score < hi); if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${r.score.toFixed(0).padStart(4)}  ${r.grade.padEnd(9)} ${r.name}  one ${r.one.toFixed(0)}, each of three ${r.three.toFixed(0)}${r.starter ? ', starter' : ''}`); }
   console.log(bad ? `WEAPON POWER FAIL (${bad})` : `WEAPON POWER PASS (${rows.length} weapons)`); process.exit(bad ? 1 : 0);
 })();

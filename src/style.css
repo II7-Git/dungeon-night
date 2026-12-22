@@ -10,7 +10,7 @@ body{word-break:keep-all;color:#d8cfbd;font:700 14px/1.5 Galmuri11,NeoDunggeunmo
 .gauge i{position:absolute;inset:0 auto 0 0;background:linear-gradient(180deg,var(--a) 0 4px,var(--b) 4px 10px,var(--c) 10px)}
 .gauge i.lag{background:#e8c79a}.gauge b{position:absolute;left:6px;top:-4px;font-size:12px;line-height:20px;color:#fff;white-space:nowrap}
 .thin{height:10px}.hpc{--a:#f9806a;--b:#c22a2c;--c:#7d1420}.stc{--a:#b9e58a;--b:#5d9e45;--c:#2f6335}.poi{--a:#ffe9a0;--b:#cc8f30;--c:#8a5a20}.hid{--a:#ff8a5c;--b:#dc2626;--c:#6d0f14}
-.low{animation:low .12s steps(2) infinite}.low i{--a:#ff9a8a;--b:#ff2d2d;--c:#a80f14}@keyframes low{0%{transform:translateX(-3px)}100%{transform:translateX(3px)}}
+.low{animation:low .12s steps(2) infinite}#ui.calm .low{animation:none}.low i{--a:#ff9a8a;--b:#ff2d2d;--c:#a80f14}@keyframes low{0%{transform:translateX(-3px)}100%{transform:translateX(3px)}}
 .row{display:flex;gap:8px;align-items:center}.row canvas{width:26px;height:26px;flex:none}
 #vit{left:16px;top:14px;width:330px;height:112px}#vit .row{margin-top:8px;font-size:13px;gap:5px;white-space:nowrap}#vit .row span{margin-right:7px}
 #map{right:16px;top:14px;width:var(--mw);height:var(--mh);text-align:center;font-size:13px;white-space:nowrap}#mapbg{position:absolute;inset:0}#mapin{position:relative;padding:12px 12px 0}#mapc{width:calc(160px*var(--ms));height:calc(112px*var(--ms));display:block;margin:4px auto 0}#rname{color:#a89f92;font-size:12px;line-height:16px}

@@ -180,7 +180,7 @@
   // Stateless entry point. (x, y) is always the bottomCenter pivot
   function drawActor(ctx, s) {
     const k = KIND[s.kind], b = bake(s), px = s.px || DN.PX, al = s.alpha === undefined ? 1 : s.alpha, L = s.layer;
-    if (L !== 'fx') { const sh = shadow(k.shadow); if (s.shadow !== false) DN.blit(ctx, sh, k.shadow + 1, Math.round(k.shadow * 0.42) + 1, s.x, s.y, px, al); DN.blit(ctx, b.c, b.ox, b.oy, s.x, s.y, px, al); if (s.flash) DN.blit(ctx, DN.tinted(b.c, s.flash === true ? '#fff6e0' : s.flash), b.ox, b.oy, s.x, s.y, px, al * 0.85); }
+    if (L !== 'fx') { const sh = shadow(k.shadow); if (s.shadow !== false) DN.blit(ctx, sh, k.shadow + 1, Math.round(k.shadow * 0.42) + 1, s.x, s.y, px, al); DN.blit(ctx, b.c, b.ox, b.oy, s.x, s.y, px, al); if (s.flash) DN.blit(ctx, DN.tinted(b.c, s.flash === true ? '#fff6e0' : s.flash), b.ox, b.oy, s.x, s.y, px, al * (s.flashAlpha || 0.85)); }
     if (L !== 'body') { if (b.glow) DN.blit(ctx, b.glow.c, b.glow.ox, b.glow.oy, s.x, s.y, px, al); if (b.smear) DN.blit(ctx, b.smear.c, b.smear.ox, b.smear.oy, s.x, s.y, px, al); }
     return b;
   }

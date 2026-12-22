@@ -11,8 +11,9 @@
 | :-- | :-- | :-- | :-- |
 | player | 28×24 | shieldbearer | 34×28 |
 | marksman | 28×24 | acolyte (사제) | 28×24 |
-| raider (돌격병) | 32×26 | elite (정예 전부) | 44×36 |
+| raider (돌격병) | 32×26 | elite (집행관), bellkeeper (묘지기) | 44×36 |
 | hound (사냥개) | 32×24 | houndmaster (조련사) | 40×32 |
+| torturer (고문관) | 46×36 | | |
 | boss (모든 층) | 64×64 | merchant | 44×30 |
 | pillar | 44×32 | urn / barrel | 26×22 |
 | brazier | 28×22 | chest | 44×28 |

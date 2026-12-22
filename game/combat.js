@@ -59,10 +59,11 @@
   // A mirror shield swallows a shot from the front and, a moment after it flashes, throws one slow light back
   C.mirrored = (e, vx, vy) => e.mirror && e.guardT <= 0 && !(e.staggerT > 0) && Math.abs(angDiff(Math.atan2(-vy, -vx), e.facing)) < 1.2;
   function reflect(e) { const X = () => e.x + cos(e.facing) * 26, Y = () => e.y - 26 + sin(e.facing) * 14; sfx('block'); G.spark(X(), Y(), 8, ['#ffffff', '#bfe0ff', '#ffe08a'], 150); if (e.mirrorT > S.time) return; e.mirrorT = S.time + 0.7; G.later(0.34, () => { if (!S.enemies.includes(e) || e.dead || e.guardT > 0 || e.staggerT > 0) return; const p = S.player, a = Math.atan2(p.y - 24 - Y(), p.x - X()), v = 230 * G.mod('enemySpeed'); C.shoot({ x: X(), y: Y(), vx: cos(a) * v, vy: sin(a) * v, owner: 'e', src: e, r: 7, life: 3, kind: 'orb', color: '#bfe0ff', dmg: e.damage * 0.5 }); }); }
-  C.startPull = (e, t) => { const p = S.player; p.pull = { e, act: e.act, t }; p.kx = p.ky = 0; };
+  C.startPull = (e, t) => { const p = S.player; p.pull = { e, act: e.act, t, was: p.act }; p.kx = p.ky = 0; };
   C.breakPull = (stun, poise) => { const p = S.player, e = p.pull.e; p.pull = null; if (e.dead) return; e.act = null; e.stunT = Math.max(e.stunT, stun); C.addPoise(e, poise); sfx('stagger'); G.text(e.x, e.y - e.tall - 34, '사슬이 끊겼다', '#ffcf4a', 18); G.spark((p.x + e.x) / 2, (p.y + e.y) / 2 - 16, 18, ['#ffcf4a', '#8a8494', '#ffffff'], 200, 120); };
   // Speed of the drag, or null when there is none
-  function dragged(p, dt) { const q = p.pull; if (!q) return null; if (p.act && ['roll', 'dash'].includes(p.act.type)) { C.breakPull(0.6, 16); return null; } const d = dist(q.e, p); if ((q.t -= dt) <= 0 || q.e.dead || q.e.act !== q.act || d < 74) { p.pull = null; return null; } return [(q.e.x - p.x) / d * 620, (q.e.y - p.y) / d * 620]; }
+  // Only a roll begun after the hook has caught counts: the tail of one that failed to dodge it does not
+  function dragged(p, dt) { const q = p.pull; if (!q) return null; if (p.act && p.act !== q.was && ['roll', 'dash'].includes(p.act.type)) { C.breakPull(0.6, 16); return null; } const d = dist(q.e, p); if ((q.t -= dt) <= 0 || q.e.dead || q.e.act !== q.act || d < 74) { p.pull = null; return null; } return [(q.e.x - p.x) / d * 620, (q.e.y - p.y) / d * 620]; }
   C.trueDamage = v => { const p = S.player; if (p.dead) return; p.hp -= Math.round(v); p.flash = 0.2; S.shake = 6; sfx('hurt'); G.damageText(p.x, p.y - 84, Math.round(v), '#ff5a5a', 18); if (p.hp <= 0) G.playerDown(); };
   C.hurtPlayer = (dmg, src = {}) => {
     const p = S.player; if (!p || p.dead || S.state !== 'PLAYING' || S.pendingFloor) return false;

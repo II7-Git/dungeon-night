@@ -1,7 +1,7 @@
 // Boss attacks: patterns, ultimates and the props they leave behind. Shared step helpers come from ai.js.
 (function (DN) {
   'use strict';
-  const S = DN.state, G = DN.Game, C = DN.Combat, A = DN.AI, PI = Math.PI, sin = Math.sin, cos = Math.cos, sfx = id => DN.Audio.play(id), { step, cone, line, circ, bullet, mark, ring, inRoom, rnd } = A.kit, glow = A.glow;
+  const S = DN.state, G = DN.Game, C = DN.Combat, A = DN.AI, PI = Math.PI, sin = Math.sin, cos = Math.cos, sfx = id => DN.Audio.play(id), { strip, step, cone, line, circ, bullet, mark, ring, inRoom, rnd } = A.kit, glow = A.glow;
   const alive = b => S.activeBoss === b && !b.dying, me = () => ({ x: S.player.x, y: S.player.y - 8 }), polar = (x, y, a, d) => inRoom(x + cos(a) * d, y + sin(a) * d);
 
   // ---------- shared pieces ----------

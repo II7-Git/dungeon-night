@@ -40,9 +40,9 @@
 - 통과 조건을 확인한 뒤 Claude가 merge commit으로 병합하고, 병합된 `feature` 브랜치는 지운다.
 - `index.html`이 충돌하면 소스를 먼저 합치고 `npm run build`로 다시 만든다. 그 결과도 CI와 리뷰를 다시 거친다.
 - `Package/`는 갱신하지 않는다. 사용자가 요청할 때와 `main` 반영을 준비할 때(6번)만 갱신한다.
-- `Package/`를 갱신할 때는 항상 `package.json`과 `package-lock.json`의 버전을 먼저 올린다(`npm version --no-git-tag-version`). 같은 이름의 압축 파일에 다른 내용이 담기지 않게 하기 위해서다.
+- `Package/`를 갱신할 때는 항상 `package.json`과 `package-lock.json`의 버전을 먼저 올린다(끝자리는 `npm version patch --no-git-tag-version`, 가운데 자리는 `patch` 대신 `minor`). 같은 이름의 압축 파일에 다른 내용이 담기지 않게 하기 위해서다.
   - 사용자 요청으로 갱신: 끝자리를 올린다 (1.0.0 → 1.0.1). `feature` 브랜치와 PR로 `dev`에 합치고, 태그는 달지 않는다.
-  - `main` 반영: 기능이 늘었으면 가운데 자리(1.0.1 → 1.1.0), 버그 수정뿐이면 끝자리를 올린다.
+  - `main` 반영: 이전 출시 태그 이후 기능이 늘었으면 가운데 자리(1.0.1 → 1.1.0), 버그 수정뿐이면 끝자리를 올린다.
 
 ## 6. `main` 반영
 1. 사용자가 요청하거나 승인했을 때만 진행한다.

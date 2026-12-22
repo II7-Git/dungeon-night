@@ -27,9 +27,23 @@
   const T = (id, name, cost, description, stats) => ({ id, name, cost, description, stats: stats || null });
   const TRAITS = [T('unyielding', '불굴의 의지', 90, '런마다 한 번, 쓰러진 자리에서 체력 25%로 일어선다.'), T('spare_lantern', '여분의 등불', 80, '최대 목숨이 1 늘어난다.', { maxLives: 1 }), T('desperate_hunger', '사투의 갈망', 60, '체력이 35% 아래면 공격력이 25% 오른다.'), T('greedy_eye', '탐욕의 시선', 70, '전리품이 더 자주, 더 좋은 등급으로 떨어진다.'), T('keen_edge', '예리한 일격', 55, '치명타 확률이 8% 오른다.', { critChance: 0.08 }), T('fatal_verdict', '치명적 심판', 60, '치명타 배율이 0.35 오른다.', { critMult: 0.35 }), T('chosen_arms', '선별된 무구', 50, '시작 무기 하나가 희귀 등급으로 벼려진다.'), T('blood_drinker', '피의 흡수', 65, '적을 쓰러뜨리면 체력을 조금 되찾는다.'), T('still_mind', '명경지수', 70, '퍼펙트 패링과 회피의 판정이 너그러워진다.'), T('abyss_hunter', '심연 사냥꾼', 85, '보스와 정예에게 주는 피해가 15% 늘고 스킬이 15% 빨리 돌아온다.')];
   const UTILS = [T('restock', '상인 재입고', 40, '상점마다 한 번, 골드로 물건을 바꿀 수 있다.'), T('extra_chalice', '여분의 성배', 45, '시작 물약의 횟수가 1 늘어난다.'), T('travel_funds', '여비 지원', 35, '60골드를 지니고 출정한다.'), T('dismantle', '무구 분해', 45, '바닥의 장비를 F로 분해해 피의 조각을 얻는다.')];
-  const Q = (id, name, bonus, description, mod) => ({ id, name, bonus, description, mod });
-  const COVENANTS = [Q('blood_frenzy', '피의 광기', 0.25, '적의 공격력이 20% 오른다.', { enemyDamage: 1.2 }), Q('iron_trial', '강철의 시련', 0.25, '적과 보스의 체력과 체간이 20% 오른다.', { enemyHp: 1.2 }), Q('dry_chalice', '메마른 성배', 0.2, '물약 회복량이 25% 줄어든다.', { heal: 0.75 }), Q('swift_curse', '신속의 저주', 0.2, '적의 이동과 탄이 15% 빨라진다.', { enemySpeed: 1.15 })];
+  // Covenants are sworn in levels. `bonus` is the settlement bonus per level, `mod` the multiplier step per level, `text` the effect at a level
+  const Q = (id, name, max, bonus, o) => ({ id, name, max, bonus, mod: {}, stats: null, ...o }), LIMIT = [0, 10, 8, 6.5, 5, 4], CAP = ['', '전설', '고유 이상', '영웅 이상', '희귀 이상'];
+  const COVENANTS = [
+    Q('blood_frenzy', '피의 광기', 5, 0.08, { mod: { enemyDamage: 0.2 }, text: l => `적의 공격력이 ${l * 20}% 오른다.` }),
+    Q('iron_trial', '강철의 시련', 5, 0.08, { mod: { enemyHp: 0.2 }, text: l => `적과 보스의 체력과 체간이 ${l * 20}% 오른다.` }),
+    Q('swift_curse', '신속의 저주', 5, 0.06, { mod: { enemySpeed: 0.08 }, text: l => `적의 이동과 탄이 ${l * 8}% 빨라진다.` }),
+    Q('dry_chalice', '메마른 성배', 5, 0.05, { mod: { heal: -0.15 }, text: l => `물약 회복량이 ${l * 15}% 줄어든다.` }),
+    Q('last_sand', '꺼지는 모래', 5, 0.06, { limit: LIMIT, text: l => `한 층에 ${LIMIT[l]}분. 넘기면 체력이 계속 깎인다.` }),
+    Q('rusted_oath', '녹슨 맹세', 4, 0.06, { cap: 1, text: l => `${CAP[l]} 등급 무기가 나오지 않는다.` }),
+    Q('heavy_breath', '무거운 숨', 5, 0.05, { mod: { staminaRegen: -0.1 }, text: l => `스태미나 회복이 ${l * 10}% 느려진다.` }),
+    Q('dull_senses', '무뎌진 감각', 5, 0.05, { mod: { window: -0.12 }, text: l => `패링과 간파의 판정이 ${l * 12}% 짧아진다.` }),
+    Q('greed_toll', '탐욕의 통행세', 5, 0.03, { mod: { price: 0.3 }, text: l => `상점의 모든 값이 ${l * 30}% 오른다.` }),
+    Q('dim_lantern', '꺼져가는 등불', 2, 0.15, { stats: { maxLives: -1 }, text: l => `목숨이 ${l}개 줄어든다.` })
+  ];
+  // Share of the raw shard value that is actually earned on each floor: quitting early pays little, going deep pays more
+  const SHARD_RATE = { 1: 0.14, 2: 0.23, 3: 0.33 }, SALVAGE_RATE = { 1: 0.5, 2: 0.75, 3: 1 };
   const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '시간 안에 적을 모두 쓰러뜨려라', timer: 30 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 집행관을 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
   const ROOM_NAME = { hub: '시작 거점', start: '층의 입구', combat: '전투의 방', elite: '정예의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
-  DN.World = { ENEMIES, SQUADS, ELITE_MODS, FLOOR_SCALE, BOSSES, STATS, TRAITS, UTILS, COVENANTS, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
+  DN.World = { ENEMIES, SQUADS, ELITE_MODS, FLOOR_SCALE, BOSSES, STATS, TRAITS, UTILS, COVENANTS, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
 })(window.DungeonNight = window.DungeonNight || {});

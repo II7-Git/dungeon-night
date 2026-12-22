@@ -1,0 +1,35 @@
+name: test
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Install Korean font
+        timeout-minutes: 5
+        run: |
+          for i in 1 2 3; do
+            sudo timeout 90 apt-get install -y fonts-noto-cjk && exit 0
+            echo "font install attempt $i failed"
+            sudo dpkg --configure -a || true
+          done
+          exit 1
+      - run: npm test
+      - name: Bundle matches the sources
+        run: git diff --exit-code -- index.html

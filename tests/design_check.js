@@ -26,6 +26,11 @@ for (const f of [1, 2, 3]) { const b = W.BOSSES[f], r = row(b.name, new RegExp(`
 for (const [what, re, list] of [['weapons', /^\| 무기 \| 2칸/, I.WEAPONS], ['armor', /^\| 방어구 /, I.ARMORS], ['accessories', /^\| 장신구 \| 1칸/, I.ACCESSORIES], ['potions', /^\| 물약 \| 1칸/, I.POTIONS]]) { const r = row(what, re); if (r) { within(`${what} minimum`, list.length, [num(r[2]), Infinity]); same(`${what} count`, list.length, num(r[3])); } }
 { const hit = c => { const l = I.WEAPONS.filter(w => w.category === c); return l.reduce((a, w) => a + w.poiseDamage * w.comboSteps.reduce((q, s) => q + s.poiseMult, 0) / w.comboSteps.length, 0) / l.length; }, m = find('melee poise', /원거리의 ([\d.~]+)배인 체간 피해/); if (m) within('melee poise damage against ranged', hit('melee') / hit('ranged'), range(m[1])); }
 
+// ---------- rewards ----------
+{ const GRADE = { 희귀: 1, 영웅: 2, 고유: 3, 전설: 4 }, m = find('boss weapon', /(\d+)% 확률로 전용 무기, 나머지는 (..) 이상/), l = find('boss odds', /기본 확률보다 ([\d.]+)배씩/); if (m) { same('boss weapon chance', W.BOSS_LOOT.signature, m[1] / 100); same('boss lowest grade', W.BOSS_LOOT.min, GRADE[m[2]]); } if (l) same('boss lift', W.BOSS_LOOT.lift, num(l[1]));
+  for (const t of [...W.CHESTS, ...W.SHRINES]) { const r = row(t.name, new RegExp(`^\\| ${t.name} \\|`)); if (!r) continue; same(`${t.name} odds`, t.odds.map(q => Math.round(q * 100)).join('·') + '%', r[1]); same(`${t.name} lowest grade`, t.min, GRADE[r[2]]); same(`${t.name} lift`, t.lift, num(r[3])); if (t.cost) { same(`${t.name} cost`, t.cost, num(r[4]) / 100); same(`${t.name} gear chance`, t.item, num(r[5]) / 100); same(`${t.name} blessing`, t.blessing, (num(r[6]) || 0) / 100); } }
+  for (const list of [W.CHESTS, W.SHRINES]) for (const f of [0, 1, 2]) within('tier odds add up', list.reduce((a, t) => a + t.odds[f], 0), [1, 1]); }
+
 // ---------- altar and covenants ----------
 { const m = find('stat upgrades', /기본 강화 (\d+)종 \((\d+~\d+)단계/); if (m) { same('stat upgrades', W.STATS.length, num(m[1])); for (const s of W.STATS) within(`${s.name} levels`, s.max, range(m[2])); } }
 for (const [what, re, list] of [['traits', /영구 특성 (\d+)종/, W.TRAITS], ['utilities', /던전 편의 (\d+)종/, W.UTILS]]) { const m = find(what, re); if (m) same(what, list.length, num(m[1])); for (const t of list) { checks++; if (!doc.includes(t.name)) fails.push(`${t.name}: not in GAME_DESIGN.md`); } }

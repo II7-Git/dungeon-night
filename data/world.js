@@ -14,13 +14,13 @@
   const FLOOR_SCALE = { 1: { hp: 1, dmg: 1 }, 2: { hp: 1.65, dmg: 1.5 }, 3: { hp: 2.5, dmg: 2.1 } };
   const B = (id, kind, name, title, floor, maxHp, maxPoise, defense, damage, o) => ({ id, kind, name, title, floor, maxHp, maxPoise, defense, damage, hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
   const BOSSES = {
-    1: B('boss_gravebearer', 'gravekeeper', '무덤을 짊어진 자, 오르반', '마지막 장례를 치르는 종지기', 1, 1050, 120, 10, 20, { moveSpeed: 84, ultimatePattern: 'funeral_knell', ultimateCooldown: 26, phase2EnvEffect: { torchColor: 'violet', glow: '#9444ec', ambientTint: 'rgba(16,10,40,0.58)', particle: '#a9fff0' }, phase1Patterns: ['bell_sweep', 'tomb_slam', 'ghost_toll'], phase2Patterns: ['double_bell_slam', 'grave_spikes', 'ghost_toll', 'bell_sweep', 'pillar_breaker_charge'], guaranteedDropId: 'wpn_funeral_bell' }),
-    2: B('boss_crimson_prelate', 'archbishop', '핏빛 대주교 베르나딘', '네 손으로 기도하는 자', 2, 2000, 165, 20, 30, { moveSpeed: 110, ultimatePattern: 'crimson_mass', ultimateCooldown: 28, phase2EnvEffect: { torchColor: 'violet', glow: '#c0315a', ambientTint: 'rgba(40,4,24,0.56)', particle: '#ff5a5a' }, phase1Patterns: ['scythe_arc', 'blood_fan', 'blood_pools'], phase2Patterns: ['scythe_boomerang', 'crimson_rain', 'dash_reap', 'blood_fan', 'pillar_breaker_charge'], guaranteedDropId: 'wpn_crimson_reaper' }),
+    1: B('boss_gravebearer', 'gravekeeper', '무덤을 짊어진 자, 오르반', '마지막 장례를 치르는 종지기', 1, 1050, 120, 10, 20, { moveSpeed: 84, ultimatePattern: 'funeral_knell', ultimateCooldown: 26, phase2EnvEffect: { torchColor: 'violet', glow: '#9444ec', ambientTint: 'rgba(16,10,40,0.58)', particle: '#a9fff0' }, phase1Patterns: ['bell_sweep', 'tomb_slam', 'ghost_toll'], phase2Patterns: ['double_bell_slam', 'grave_spikes', 'ghost_toll', 'bell_sweep', 'pillar_breaker_charge'], signatureDropId: 'wpn_funeral_bell' }),
+    2: B('boss_crimson_prelate', 'archbishop', '핏빛 대주교 베르나딘', '네 손으로 기도하는 자', 2, 2000, 165, 20, 30, { moveSpeed: 110, ultimatePattern: 'crimson_mass', ultimateCooldown: 28, phase2EnvEffect: { torchColor: 'violet', glow: '#c0315a', ambientTint: 'rgba(40,4,24,0.56)', particle: '#ff5a5a' }, phase1Patterns: ['scythe_arc', 'blood_fan', 'blood_pools'], phase2Patterns: ['scythe_boomerang', 'crimson_rain', 'dash_reap', 'blood_fan', 'pillar_breaker_charge'], signatureDropId: 'wpn_crimson_reaper' }),
     3: B('boss_abyss_sovereign', 'sovereign', '심연의 찬탈자 말코르', '꺼지지 않는 왕관의 주인', 3, 3200, 220, 35, 42, {
       moveSpeed: 118, ultimatePattern: 'abyssal_cataclysm_judgment', ultimateCooldown: 30, phase2EnvEffect: { torchColor: 'violet', glow: '#a855f7', ambientTint: 'rgba(24,6,40,0.60)', particle: '#c07dff' },
       phase1Patterns: ['delayed_sweeping_cleave', 'two_hit_combo_thrust', 'abyss_orb_fan'], phase2Patterns: ['delayed_triple_cleave', 'pillar_breaker_charge', 'abyss_nova_ring', 'gravity_rune_rain'],
       hasHiddenPhase: true, hiddenPhaseTitle: '타락한 심연의 마왕', hiddenPhaseHpRefill: 1, hiddenPhaseVisual: { addDemonWings: true, wingColor: '#7f1d1d', auraColor: '#dc2626' }, hiddenPhaseEnvEffect: { torchColor: 'red', glow: '#ef4444', ambientTint: 'rgba(36,4,10,0.58)', particle: '#ff7a3c' },
-      hiddenPhasePatterns: ['demon_wing_shockwave', 'crimson_meteor_barrage', 'delayed_abyssal_cross', 'pillar_breaker_charge', 'delayed_triple_cleave'], guaranteedDropId: 'wpn_sovereign_greatsword' })
+      hiddenPhasePatterns: ['demon_wing_shockwave', 'crimson_meteor_barrage', 'delayed_abyssal_cross', 'pillar_breaker_charge', 'delayed_triple_cleave'], signatureDropId: 'wpn_sovereign_greatsword' })
   };
   const S = (id, name, key, step, max, cost, fmt) => ({ id, name, key, step, max, cost, fmt });
   const STATS = [S('maxHp', '최대 체력', 'maxHp', 12, 8, 18, '+12'), S('maxStamina', '최대 스태미나', 'maxStamina', 8, 6, 16, '+8'), S('attackPower', '기본 공격력', 'attackPower', 0.8, 8, 24, '+8%'), S('defense', '기본 방어력', 'defense', 5, 6, 18, '+5'), S('moveSpeed', '이동 속도', 'moveSpeed', 6, 5, 20, '+6')];
@@ -43,7 +43,21 @@
   ];
   // Share of the raw shard value that is actually earned on each floor: quitting early pays little, going deep pays more
   const SHARD_RATE = { 1: 0.14, 2: 0.23, 3: 0.33 }, SALVAGE_RATE = { 1: 0.5, 2: 0.75, 3: 1 };
+  // Rewards. min: lowest grade that can appear, lift: each grade above common is this much likelier than the one below it, on top of the floor's own odds
+  const BOSS_LOOT = { signature: 0.4, min: 2, lift: 3 };
+  // odds: share of each tier on floors 1, 2 and 3
+  const CHESTS = [
+    { name: '낡은 궤짝', odds: [0.6, 0.45, 0.3], min: 1, lift: 1, color: '#c9b28a', glow: '#b98a4a' },
+    { name: '철제 보물함', odds: [0.3, 0.38, 0.42], min: 1, lift: 1.6, color: '#a9c4dc', glow: '#8fb4d8' },
+    { name: '왕가의 성궤', odds: [0.1, 0.17, 0.28], min: 2, lift: 2, color: '#ffcf4a', glow: '#ffcf4a' }
+  ];
+  // cost: share of current health, item: chance of gear instead of the blessing, blessing: attack power for the floor
+  const SHRINES = [
+    { name: '메마른 성소', odds: [0.6, 0.45, 0.3], cost: 0.25, item: 0.55, blessing: 0.2, min: 2, lift: 1, color: '#e08a7a' },
+    { name: '굶주린 성소', odds: [0.3, 0.38, 0.42], cost: 0.45, item: 0.75, blessing: 0.3, min: 2, lift: 2, color: '#ff5a4a' },
+    { name: '울부짖는 성소', odds: [0.1, 0.17, 0.28], cost: 0.7, item: 1, blessing: 0, min: 3, lift: 2, color: '#ff2f3f' }
+  ];
   const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '시간 안에 적을 모두 쓰러뜨려라', timer: 30 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 집행관을 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
   const ROOM_NAME = { hub: '시작 거점', start: '층의 입구', combat: '전투의 방', elite: '정예의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
-  DN.World = { ENEMIES, SQUADS, ELITE_MODS, FLOOR_SCALE, BOSSES, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
+  DN.World = { BOSS_LOOT, CHESTS, SHRINES, ENEMIES, SQUADS, ELITE_MODS, FLOOR_SCALE, BOSSES, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
 })(window.DungeonNight = window.DungeonNight || {});

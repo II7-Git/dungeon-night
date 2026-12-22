@@ -41,7 +41,42 @@
     rubble(F, o) { const s = stoneOf(o.floor); F.box(I, [0, 0, 1.6], [9.5, 8, 1.6], s); F.lathe(I, [[3, 6.6], [8, 5.6], [11, 4.6], [13, 1]], s, { seg: 9 }); const r = rng(5); for (let i = 0; i < 9; i++) F.box(M.at(M.yaw(r() * 3), [r() * 22 - 11, r() * 12 - 5, 1]), [0, 0, 0], [1.4 + r() * 1.6, 1.4, 1.2 + r()], s); },
     urn(F) { F.lathe(I, [[0, 3.4], [2, 5], [6, 6.6], [10, 6], [12.4, 3.6], [14, 3.4], [15.4, 4.8]], 'clay', { capMat: 'void', capTone: 0 }); F.lathe(I, [[6.4, 6.8], [8, 6.7]], 'crimson', { cap: false }); F.lathe(I, [[9.4, 6.5], [10, 6.4]], 'gold', { cap: false }); for (const q of [1, -1]) { F.cap([5.6 * q, 0, 10], [7.6 * q, 0, 12.6], 0.8, 0.8, 'clay'); F.cap([7.6 * q, 0, 12.6], [4 * q, 0, 14], 0.8, 0.7, 'clay'); } },
     barrel(F) { F.lathe(I, [[0, 5.4], [4, 6.6], [9, 6.8], [13, 6.2], [15.4, 5.4]], 'wood', { seg: 24, folds: 12, ridge: 0.035 }); for (const u of [2.4, 11.6]) F.lathe(I, [[u, 6.7], [u + 1.6, 6.9]], 'iron', { cap: false }); F.box(I, [0, 0, 15.6], [3.6, 0.4, 0.2], 'wood', { shift: -1.5 }); },
-    chest(F, o) { F.box(I, [0, 0, 4.4], [10, 6, 4.4], 'wood'); const lid = o.open ? M.mul(M.at(I, [0, -6, 9]), M.pitch(-1.75)) : M.at(I, [0, -6, 9]); F.lathe(M.mul(M.at(lid, [-10, 6, 0]), M.roll(PI / 2)), [[0, 5.2, 6.2], [20, 5.2, 6.2]], 'wood', { seg: 20 }); for (const x of [-9, 0, 9]) { F.box(I, [x, 0, 4.4], [1.1, 6.4, 4.6], 'gold'); F.lathe(M.mul(M.at(lid, [x - 1.1, 6, 0]), M.roll(PI / 2)), [[0, 5.7, 6.6], [2.2, 5.7, 6.6]], 'gold', { seg: 20 }); } if (o.open) { F.box(I, [0, 0, 8.9], [8.6, 4.8, 0.3], 'glowGold', { tone: 3 }); const r = rng(9); for (let i = 0; i < 16; i++) F.ell(I, [r() * 15 - 7.5, r() * 8 - 4, 9.4], [1.2, 1.2, 0.7], 'gold'); } else { F.box(I, [0, 6.6, 8], [2, 0.7, 2.4], 'gold'); F.ell(I, [0, 7.6, 7.6], [0.7, 0.5, 1], 'void', { tone: 0, bias: 1 }); } },
+    // Three grades: a battered crate, an iron-bound coffer, a crowned reliquary
+    chest(F, o) {
+      const g = o.tier || 0, [body, trim, z0] = [['wood', 'iron', 0], ['iron', 'steel', 0], ['obsidian', 'gold', 3.4]][g], hw = [9, 10, 10][g], B = at(0, 0, z0);
+      const lid = o.open ? M.mul(M.at(B, [0, -6, 9]), M.pitch(-1.75)) : M.at(B, [0, -6, 9]), bow = (x, w, r, m) => F.lathe(M.mul(M.at(lid, [x, 6, 0]), M.roll(PI / 2)), [[0, r, r + 1], [w, r, r + 1]], m, { seg: 20 });
+      if (g === 2) { F.box(I, [0, 0, 0.9], [12.4, 8, 0.9], stoneOf(o.floor)); for (const x of [-9.4, 9.4]) for (const y of [-5, 5.4]) F.ell(I, [x, y, 2.8], [1.7, 1.7, 1.7], 'gold'); }
+      F.box(B, [0, 0, 4.4], [hw, 6, 4.4], body); bow(-hw, hw * 2, 5.2, body);
+      for (const x of g === 0 ? [-6.4, 6.4] : [-hw + 1, 0, hw - 1]) { const w = g === 0 ? 0.8 : 1.1; F.box(B, [x, 0, 4.4], [w, 6.4, 4.6], trim); bow(x - w, w * 2, 5.7, trim); }
+      if (g === 0) { for (const u of [3, 5.8]) F.box(B, [0, 6.1, u], [8.8, 0.2, 0.3], 'void', { tone: 1 }); F.box(M.mul(M.at(B, [2.4, 6.6, 4.4]), M.roll(0.5)), [0, 0, 0], [3.6, 0.4, 0.8], 'wood', { shift: 1 }); }
+      if (g > 0) for (const x of [-hw / 2, hw / 2]) for (const u of [2, 6.6]) F.ell(B, [x, 6.2, u], [0.8, 0.6, 0.8], trim, { bias: 0.4 });
+      if (g === 2) { F.box(B, [0, 0, 8.6], [10.6, 6.6, 0.7], 'gold'); F.box(B, [0, 0, 0.6], [10.6, 6.6, 0.7], 'gold'); for (const x of [-hw / 2, hw / 2]) F.ell(B, [x, 6.4, 4.4], [1.5, 0.7, 1.7], 'glowRed', { tone: 3, bias: 0.5 }); }
+      if (o.open) { F.box(B, [0, 0, 8.9], [hw - 1.4, 4.8, 0.3], g ? 'glowGold' : 'void', { tone: g ? 3 : 1 }); const r = rng(9); for (let i = 0; i < [5, 16, 22][g]; i++) F.ell(B, [r() * 15 - 7.5, r() * 8 - 4, 9.4 + (g === 2 ? r() * 1.6 : 0)], [1.2, 1.2, 0.7], 'gold'); return; }
+      F.box(B, [0, 6.6, 8], [2, 0.7, 2.4], trim); F.ell(B, [0, 7.6, 7.6], [0.7, 0.5, 1], 'void', { tone: 0, bias: 1 });
+      if (g === 2) for (let i = -2; i <= 2; i++) { const h = [4.6, 3, 2.2][Math.abs(i)]; F.cap([i * 2.3, 0, z0 + 14.6], [i * 2.7, 0, z0 + 15.4 + h], 0.9, 0.35, 'gold'); if (!i) F.ell(I, [0, 1, z0 + 16.6], [1, 0.8, 1.2], 'glowRed', { tone: 4, bias: 1 }); }
+    },
+    // The more blood it asks for, the worse it looks: a dry basin, an altar fed with bones, a thing that waits with open arms
+    shrine(F, o) {
+      const g = o.tier || 0, s = stoneOf(o.floor), wet = o.off ? 'crimson' : 'glowRed', skull = (x, y, u, k = 1, m = 'bone') => { F.ell(I, [x, y, u], [2.1 * k, 1.9 * k, 2.2 * k], m); F.box(I, [x, y + 0.8 * k, u - 2 * k], [1.2 * k, 0.9 * k, 0.8 * k], m); for (const q of [1, -1]) F.ell(I, [x + 0.85 * q * k, y + 1.7 * k, u - 0.1 * k], [0.6 * k, 0.5 * k, 0.75 * k], 'void', { tone: 0, bias: 1.2 }); };
+      const drip = (x, u0, u1, y = 7.4) => { F.cap([x, y, u0], [x, y + 0.2, u1], 0.7, 0.5, 'crimson', { bias: 0.6 }); F.ell(I, [x, y + 0.2, u1], [0.9, 0.6, 1], 'crimson', { bias: 0.7 }); };
+      if (g === 0) {
+        F.box(I, [0, 0, 1.4], [14, 8, 1.4], s); F.lathe(I, [[2.6, 6], [5, 4.4], [10, 4]], s, { folds: 6, ridge: 0.06 }); F.lathe(I, [[10, 4.6], [12, 8], [15, 9.6], [16, 9.6]], s, { seg: 18, capMat: wet, capTone: 1 }); drip(-3, 14, 8.6, 7.8); F.box(M.mul(M.at(I, [10.4, 5, 3.2]), M.yaw(0.5)), [0, 0, 0], [2, 1.4, 1.1], s); return;
+      }
+      F.ell(I, [0, 4, 0.3], [g === 1 ? 19 : 22, g === 1 ? 10 : 12, 0.5], 'crimson', { shift: -1 }); F.box(I, [0, 0, 1.4], [17, 9, 1.4], s); F.box(I, [0, 0, 7], [13, 6.6, 4.4], s); F.box(I, [0, 0, 12.4], [16, 8.6, 1.4], s); F.box(I, [0, 0, 13.9], [g === 1 ? 8 : 13, 8.4, 0.25], 'crimson'); for (const [x, u] of g === 1 ? [[-6, 6], [2, 3.6], [6.4, 8]] : [[-11, 5], [-6, 2.8], [6, 2.4], [11, 6]]) drip(x, 13.4, u, 8.4);
+      if (g === 1) {
+        for (const q of [1, -1]) { for (let i = 0; i < 4; i++) { const h = 17 + i * 3.6; F.path([[q * (13 - i), -5, 13], [q * (15.4 - i * 0.6), -4, h], [q * (10.4 - i * 1.2), -1, h + 6 + i]], 1.15 - i * 0.1, 0.4, 'bone'); } skull(9.6 * q, 5.6, 16, 1.05); skull(14 * q, 6.6, 3, 1); }
+        F.lathe(at(0, 1, 14), [[0, 2.4], [1.6, 1.4], [4, 4.8], [7, 6]], 'iron', { capMat: wet, capTone: 2, folds: 8, ridge: 0.05 }); skull(0, 7.6, 7.4, 1.3); return;
+      }
+      // hooded mourner rising out of the altar, split open, arms spread over it
+      F.lathe(at(0, -3, 13), [[0, 9.4, 5.4], [7, 6.6, 4.6], [16, 7.6, 4.8], [21, 4, 3.6]], 'black', { folds: 9, ridge: 0.09 });
+      F.ell(I, [0, 0.4, 23], [2.9, 3.4, 7], 'void', { tone: 0 }); for (let i = 0; i < 5; i++) for (const q of [1, -1]) F.path([[4.2 * q, 0.6, 18.4 + i * 2.6], [3 * q, 3.6, 18 + i * 2.6], [0.8 * q, 4.2, 17.2 + i * 2.6]], 0.75, 0.35, 'bone', { bias: 0.4 }); F.ell(I, [0, 3, 22.4], [1.5, 1, 1.9], wet, { tone: o.off ? 2 : 4, bias: 1 });
+      F.ell(I, [0, -2, 37], [5.4, 5, 6], 'black'); F.ell(I, [0, 0.8, 36], [3.7, 3.2, 4.6], 'void', { tone: 0 }); for (const q of [1, -1]) F.ell(I, [1.75 * q, 4.1, 37.2], [0.75, 0.5, 0.9], wet, { tone: o.off ? 1 : 4, bias: 1.4 }); F.ell(I, [0, 3.7, 33.6], [1.6, 0.8, 2.4], 'void', { tone: 0, bias: 1.2 }); for (const q of [1, -1]) F.box(I, [1.7 * q, 3, 33.8], [0.4, 0.5, 2.2], 'bone', { bias: 0.6 });
+      for (const q of [1, -1]) {
+        F.path([[6 * q, -2, 31], [13.4 * q, -1, 34.6]], 2.5, 1.9, 'black'); F.path([[13.4 * q, -1, 34.6], [18.4 * q, 3, 27.4]], 1.05, 0.9, 'bone'); for (let i = -1; i <= 1; i++) F.path([[18.4 * q, 3, 27.4], [(19.6 + i * 1.7) * q, 4.8, 25], [(19 + i * 2) * q, 5.6, 21.6]], 0.65, 0.3, 'bone');
+        F.path([[13.4 * q, -1, 33.4], [13 * q, -1, 27], [14.4 * q, -1, 22]], 1.5, 0.3, 'black'); skull(10.4 * q, 6, 16, 1.05); skull(15.2 * q, 7.6, 3, 1.05); skull(8.4 * q, 9.4, 2.4, 0.9); F.cap([13.6 * q, 1, 13.6], [13.6 * q, 1, 18], 1.3, 1.1, 'ivory');
+      }
+      skull(0, 7.8, 7.4, 1.5);
+    },
     brazier(F) { for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * PI + 0.52; F.cap([sin(a) * 6.6, cos(a) * 6, 0], [sin(a) * 2.6, cos(a) * 2.4, 10], 0.8, 0.9, 'iron'); F.ell(I, [sin(a) * 6.8, cos(a) * 6.2, 0.7], [1.3, 1.3, 0.9], 'bronze'); } F.lathe(I, [[4, 2.4], [5, 2.6]], 'bronze'); F.lathe(I, [[9, 3], [11, 6], [14, 7.8], [15.4, 8]], 'iron', { capMat: 'void', capTone: 1, folds: 8, ridge: 0.03 }); F.lathe(I, [[14.6, 8.4], [16, 8.6]], 'bronze', { cap: false }); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI; F.cap([sin(a) * 8.3, cos(a) * 8.3, 15.6], [sin(a) * 9.4, cos(a) * 9.4, 18.6], 0.8, 0.15, 'iron'); } },
     sconce(F) { F.box(I, [0, -1, 5], [2.2, 0.8, 4.4], 'iron'); F.cap([0, 0, 4], [0, 3.4, 5.4], 0.8, 0.9, 'iron'); F.lathe(at(0, 3.6, 5.4), [[0, 1.4], [2.6, 3], [3.6, 3.1]], 'bronze', { capMat: 'void', capTone: 0 }); },
     candles(F) { const r = [[0, 0, 9], [-4, 1.4, 6], [3.6, 1.8, 4.6], [-1.4, 4, 3.4], [5.6, -1.4, 7]]; F.ell(I, [0.4, 1, 0.4], [8, 5.6, 0.9], 'ivory'); for (const [x, y, h] of r) { F.cap([x, y, 0.4], [x, y, h], 1.5, 1.3, 'ivory'); F.ell(I, [x, y, h + 1.6], [0.35, 0.35, 0.4], 'void', { tone: 1 }); } },
@@ -53,9 +88,10 @@
     grave(F, o) { F.box(I, [0, 0, 6], [6, 2, 6], stoneOf(o.floor)); F.lathe(M.mul(at(0, 2, 12), M.pitch(-PI / 2)), [[0, 6, 5], [4, 6, 5]], stoneOf(o.floor), { seg: 18 }); F.box(I, [0, 2.2, 10], [0.8, 0.4, 4], 'void', { tone: 1 }); F.box(I, [0, 2.2, 11.4], [2.6, 0.4, 0.8], 'void', { tone: 1 }); },
     statue(F, o) { const s = stoneOf(o.floor); F.box(I, [0, 0, 3], [8, 7, 3], s); F.box(I, [0, 0, 7], [6.6, 5.8, 1.2], s); F.lathe(at(0, 0, 8), [[0, 6, 5], [8, 4.4, 4], [15, 5.2, 4], [18, 3, 3]], s, { folds: 7, ridge: 0.07 }); F.ell(I, [0, 0.6, 28.6], [4, 4.4, 4.6], s); F.ell(I, [0, 2, 28], [2.6, 3.2, 3], 'void', { tone: 1 }); for (const q of [1, -1]) F.cap([5 * q, 0, 23], [1 * q, 5.4, 19], 1.7, 1.5, s); F.blade(M.aim([0, 6.4, 20], [0, 0, -1], [1, 0, 0]), [[-1, -1.4, 1.4], [10, -1.1, 1.1], [12.4, 0, 0]], s); F.cap([-3.4, 6.4, 21], [3.4, 6.4, 21], 0.9, 0.9, s); }
   };
-  const PSIZE = { pillar: [70, 80, 60], brazier: [60, 60, 46], altar: [70, 70, 50], covenant: [60, 70, 52], statue: [60, 80, 62] };
+  const PSIZE = { pillar: [70, 80, 60], brazier: [60, 60, 46], altar: [70, 70, 50], covenant: [60, 70, 52], shrine: [80, 88, 66], statue: [60, 80, 62] };
   const FIRE = { brazier: [[0, 0, -14, 11]], bonfire: [[0, 0, -3, 12]], sconce: [[0, 0, -7, 7]], candles: [[0, 0, -9, 3], [-4, 1, -7, 3], [4, 1, -5, 3], [-1, 2, -4, 3], [6, -1, -7, 3]], altar: [[-13, 1, -17, 3], [13, 1, -18, 3], [-10, -1, -19, 3], [10, -1, -17, 3]] };
-  function bakeProp(s) { return cache.get(`pr${s.kind}${s.floor || 1}${s.open ? 1 : 0}`, () => { const z = PSIZE[s.kind] || [64, 64, 48], F = new Forge(z[0], z[1], z[0] >> 1, z[2], PI / 2); /* face the viewer: mirror r so +r is screen right */ F.A = F.A.map(r => [-r[0], r[1], r[2]]); PROP[s.kind](F, s); const b = F.finish(); F.free(); return b; }); }
+  const SHRINE_FIRE = [[[0, 0, -11, 6]], [[0, 1, -16, 8]], [[-14, 1, -15, 4], [14, 1, -15, 4]]]; // flames grow with the grade
+  function bakeProp(s) { return cache.get(`pr${s.kind}${s.floor || 1}${s.open ? 1 : 0}${s.tier || 0}${s.kind === 'shrine' && s.off ? 'x' : ''}`, () => { const z = PSIZE[s.kind] || [64, 64, 48], F = new Forge(z[0], z[1], z[0] >> 1, z[2], PI / 2); /* face the viewer: mirror r so +r is screen right */ F.A = F.A.map(r => [-r[0], r[1], r[2]]); PROP[s.kind](F, s); const b = F.finish(); F.free(); return b; }); }
 
   function portal(ctx, s) {
     const px = s.px || DN.PX, f = Math.floor((s.time || 0) * 12) % 24, ramp = DN.MAT[{ 1: 'glowRed', 2: 'glowViolet', 3: 'glowGold' }[s.floor || 1]].ramp;
@@ -64,7 +100,7 @@
   }
   function drawProp(ctx, s) {
     const px = s.px || DN.PX, L = s.layer; if (s.kind === 'portal') { if (L !== 'body') portal(ctx, s); return; }
-    const b = bakeProp(s); if (L !== 'fx') blit(ctx, b.c, b.ox, b.oy, s.x, s.y, px); if (L !== 'body') { if (b.glow) blit(ctx, b.glow.c, b.glow.ox, b.glow.oy, s.x, s.y, px); const col = s.flame || DN.THEME[s.floor || 1].flame; (FIRE[s.kind] || []).forEach(([x, y, u, z], i) => { if (!s.off) drawFlame(ctx, { x: s.x + x * px, y: s.y + (y + u) * px, time: s.time || 0, phase: i * 5 + (s.x % 7), size: z, color: s.kind === 'candles' || s.kind === 'altar' ? 'gold' : col, px }); }); }
+    const b = bakeProp(s); if (L !== 'fx') blit(ctx, b.c, b.ox, b.oy, s.x, s.y, px); if (L !== 'body') { if (b.glow) blit(ctx, b.glow.c, b.glow.ox, b.glow.oy, s.x, s.y, px); const col = s.flame || DN.THEME[s.floor || 1].flame; (s.kind === 'shrine' ? SHRINE_FIRE[s.tier || 0] : FIRE[s.kind] || []).forEach(([x, y, u, z], i) => { if (!s.off) drawFlame(ctx, { x: s.x + x * px, y: s.y + (y + u) * px, time: s.time || 0, phase: i * 5 + (s.x % 7), size: z, color: s.kind === 'candles' || s.kind === 'altar' ? 'gold' : s.kind === 'shrine' ? 'red' : col, px }); }); }
   }
 
   // ---------- 2.5D room baking ----------

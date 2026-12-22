@@ -23,9 +23,10 @@ const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21'
 ];
 
 // data/world.js holds every rule value of the game, so it is picked by the table that changed, not by the file.
-// A name that is not here (LAST_FLOOR, N, a new table) runs everything
-const FOES = ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', 'D'], UPGRADES = ['05', '06', '11', '12', '14', '15', '16', '18', '24', 'D', 'E', 'ui'], OATHS = ['05', '06', '12', '15', '16', '18', '20', '24', 'E', 'ui'], ROOMS = ['03', '04', '15', '18', '24', 'D', 'ui'], VALUES = {
-  ENEMIES: [FOES, []], SQUADS: [FOES, []], ELITE_MODS: [FOES, []], FLOOR_SCALE: [FOES, ['dodge_check']], BOSS_FLOOR: [FOES, ['dodge_check']], B: [FOES, ['dodge_check']], BOSSES: [FOES, ['dodge_check']], bossesOn: [FOES, ['dodge_check']],
+// A name that is not here (LAST_FLOOR, N, a new table) runs everything.
+// A line that declares several goes by its first name: SALVAGE_RATE with SHARD_RATE; LIMIT, LIMIT_RULE and CAP with Q
+const FOES = ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', 'D'], LORDS = [...FOES, '18', 'ui'], UPGRADES = ['05', '06', '11', '12', '14', '15', '16', '18', '24', 'D', 'E', 'ui'], OATHS = ['05', '06', '12', '15', '16', '18', '20', '24', 'E', 'ui'], ROOMS = ['03', '04', '15', '18', '24', 'D', 'ui'], VALUES = {
+  ENEMIES: [FOES, []], SQUADS: [FOES, []], ELITE_MODS: [FOES, []], FLOOR_SCALE: [FOES, ['dodge_check']], BOSS_FLOOR: [FOES, ['dodge_check']], B: [LORDS, ['dodge_check']], BOSSES: [LORDS, ['dodge_check']], bossesOn: [LORDS, ['dodge_check']],
   S: [UPGRADES, ['weapon_power']], STATS: [UPGRADES, ['weapon_power']], T: [UPGRADES, ['weapon_power']], TRAITS: [UPGRADES, ['weapon_power']], UTILS: [UPGRADES, []], Q: [OATHS, []], COVENANTS: [OATHS, []], SHARD_RATE: [['07', '11', '12', '16', 'E'], []],
   BOSS_LOOT: [['15', '18', '24'], []], CHESTS: [ROOMS, []], SHRINES: [ROOMS, []], EVENTS: [['04', '13', '15', '18', 'D', 'ui'], []], ROOM_NAME: [['04', '13', '15', '18', 'D', 'ui'], []]
 };

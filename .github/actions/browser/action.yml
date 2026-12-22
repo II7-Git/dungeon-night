@@ -13,10 +13,14 @@ runs:
         cache: npm
     - run: npm ci
       shell: bash
+    # Not a hash of the lock file: that also changes with the version of the game
+    - id: playwright
+      run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      shell: bash
     - uses: actions/cache@v6
       with:
         path: ~/.cache/ms-playwright
-        key: chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+        key: chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
     # The runner image already has the libraries Chromium needs. Does nothing when the cache was filled
     - run: npx playwright install chromium
       shell: bash
@@ -25,18 +29,20 @@ runs:
       if: inputs.font == 'true'
       with:
         path: ~/.local/share/fonts
-        key: noto-cjk-1
+        key: noto-cjk-2
+    # Unpacked, not installed: the package also changes font settings, which a cached copy would not bring back
     - name: Download the Korean font
       if: inputs.font == 'true' && steps.font.outputs.cache-hit != 'true'
       shell: bash
       run: |
-        mkdir -p ~/.local/share/fonts
+        mkdir -p ~/.local/share/fonts "$RUNNER_TEMP/font" && cd "$RUNNER_TEMP/font"
         for i in 1 2 3; do
-          sudo timeout 90 apt-get install -y fonts-noto-cjk && break
-          echo "font install attempt $i failed"
-          sudo dpkg --configure -a || true
+          timeout 90 apt-get download fonts-noto-cjk && break
+          echo "font download attempt $i failed"
+          sudo timeout 60 apt-get update || true
         done
-        cp /usr/share/fonts/opentype/noto/NotoSansCJK-{Regular,Bold}.ttc ~/.local/share/fonts/
+        dpkg -x fonts-noto-cjk_*.deb .
+        cp usr/share/fonts/opentype/noto/NotoSansCJK-{Regular,Bold}.ttc ~/.local/share/fonts/
     # Without the font the page still draws, only with wrong widths, so a missing one must not go unnoticed
     - name: Korean font is available
       if: inputs.font == 'true'

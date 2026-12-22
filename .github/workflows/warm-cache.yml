@@ -1,0 +1,19 @@
+name: warm-cache
+# A pull request can read the caches of its base branch, not those of other pull requests.
+# Nothing else runs on dev after a merge, so this keeps its browser and font ready.
+on:
+  push:
+    branches: [dev]
+permissions:
+  contents: read
+concurrency:
+  group: warm-cache
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/browser
+        with:
+          font: 'true'

@@ -43,27 +43,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
+      # One slow machine must not throw away the results of the others
+      fail-fast: false
       matrix:
         part: ${{ fromJSON(needs.scope.outputs.parts) }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Install Korean font
-        timeout-minutes: 5
+      # Only the page layout check measures text. It is part of the last share (see verify_bundle.js)
+      - name: Is the Korean font needed
+        id: needs
+        env:
+          PART: ${{ matrix.part }}
         run: |
-          for i in 1 2 3; do
-            sudo timeout 90 apt-get install -y fonts-noto-cjk && exit 0
-            echo "font install attempt $i failed"
-            sudo dpkg --configure -a || true
-          done
-          exit 1
+          font=false
+          if [ "$PART" = 3/3 ]; then font=true; fi
+          if [ "$PART" = feature ] && node tests/feature.js HEAD^1 --list | grep '^  bundle:' | grep -qw ui; then font=true; fi
+          echo "font=$font" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/browser
+        with:
+          font: ${{ steps.needs.outputs.font }}
       - run: node build.js
       - name: Bundle matches the sources
         run: git diff --exit-code -- index.html

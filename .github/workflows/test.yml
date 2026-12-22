@@ -1,6 +1,6 @@
 name: test
 # A pull request to dev runs the checks that cover what it changed (tests/feature.js).
-# A pull request to main runs everything, shared out over several machines.
+# A pull request to main, or one that changes shared code, runs everything, shared out over several machines.
 on:
   pull_request:
     branches: [dev, main]
@@ -33,7 +33,7 @@ jobs:
         run: |
           needed=$(bash tests/needs_tests.sh "$BASE")
           if [ "$needed" = false ]; then parts='[]'
-          elif [ "$TARGET" = dev ]; then parts='["feature"]'
+          elif [ "$TARGET" = dev ] && node tests/feature.js "$BASE" --list | tee -a "$GITHUB_STEP_SUMMARY" | grep -q '^FEATURE'; then parts='["feature"]'
           else parts='["1/3","2/3","3/3","rest"]'; fi
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
           echo "Into $TARGET, tests needed: $needed, parts: $parts" >> "$GITHUB_STEP_SUMMARY"

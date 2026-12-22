@@ -16,13 +16,13 @@
 
 | `code-reviewer` | 변경 |
 | :-- | :-- |
-| 실행 | 전투와 적·보스의 행동, 저장과 정산, 방·층·사망·부활 같은 진행, 새 시스템이나 콘텐츠의 동작, 공용 코드(`engine/core.js`, `build.js`), 테스트 삭제나 기준 완화, CI 설정 |
+| 실행 | 전투와 적·보스의 행동, 저장과 정산, 방·층·사망·부활 같은 진행, 새 시스템이나 콘텐츠의 동작, 공용 코드(`engine/core.js`, `game/main.js`, `build.js`), 테스트 삭제나 기준 완화, CI 설정 |
 | 생략 | 수치, 문구, 색, 모델, 이펙트, 소리, UI 배치만 바뀌고 규칙과 상태가 그대로인 변경. 검증 추가 |
 
 - 생략할 때는 Claude가 diff를 직접 확인하고, 생략한 이유와 확인한 내용을 PR에 적는다.
 
 **기능별 검사와 전체 테스트**
-- `npm run test:feature`([feature.js](../tests/feature.js))는 바뀐 파일을 보고 관련 검사만 고른다. 표에 없는 파일이나 공용 코드가 바뀌면 전부 돌린다.
+- `npm run test:feature`([feature.js](../tests/feature.js))는 바뀐 파일을 보고 관련 검사만 고른다. 표에 없는 파일이나 공용 코드(`engine/core.js`, `game/main.js`, `game/state.js`, `data/world.js`)가 바뀌면 전부 돌린다. CI는 이때 4대로 나눠 돌린다.
 - 전체 테스트(`npm test`)와 완주 테스트는 `main`에 반영하기 전에 돌린다. 그때 실패하면 `dev`에서 고친 뒤 다시 진행한다.
 - 새 기능에는 그 기능의 검증을 추가하고, 새 소스 파일을 만들면 `feature.js`의 표에도 넣는다.
 

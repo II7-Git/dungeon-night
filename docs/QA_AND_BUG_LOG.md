@@ -46,7 +46,7 @@
 | `Art.drawFlame(ctx, s)` | `{x,y,time,size,color}` |
 | `Art.drawGlow(ctx, s)` | `{x,y,radius,color,alpha}` |
 | `Art.getRoomArt(room)` | `{id,floor,w,h,doors,seed}` → `{canvas,key}` (키 `` `${floor}_${room.id}` ``) |
-| `Art.jointsOf(kind, anim, t, hold?, facing?)` | 그리지 않고 관절 위치만 계산. 자세 검사용 |
+| `Art.jointsOf(kind, anim, t, style?)` | 그리지 않고 관절 위치만 계산. 자세 검사용 |
 | `Art.stampDecal(room, s)` | `{kind,x,y,seed,angle}` |
 | `Art.clearRoomArtCache()` | — |
 | `Art.icon(kind, opts)` | 도트 아이콘 캔버스 |

@@ -2,8 +2,8 @@
 (function (DN) {
   'use strict';
   const { V, M, Forge, Rig, WeaponArt: WA, hash2: h2 } = DN, PI = Math.PI, sin = Math.sin, cos = Math.cos;
-  const FRAMES = { idle: 10, walk: 12, roll: 14, slash_right: 16, slash_left: 16, overhead_slam: 18, thrust: 14, shoot: 8, draw: 10, cast: 14, guard: 8, drink: 10, hurt: 6, kneel: 6, death: 16 };
-  const LOOPS = { idle: 1, walk: 1, kneel: 1 }, SWING = { slash_right: [0.38, 0.72], slash_left: [0.36, 0.72], overhead_slam: [0.47, 0.72], thrust: [0.44, 0.64] };
+  const FRAMES = { idle: 10, aim: 10, walk: 12, roll: 14, slash_right: 16, slash_left: 16, overhead_slam: 18, thrust: 14, shoot: 8, draw: 12, cast: 14, guard: 8, drink: 10, hurt: 8, kneel: 6, death: 16 };
+  const LOOPS = { idle: 1, aim: 1, walk: 1, kneel: 1 }, SWING = { slash_right: [0.38, 0.72], slash_left: [0.36, 0.72], overhead_slam: [0.47, 0.72], thrust: [0.44, 0.64] };
 
   // ---------- modelling helpers ----------
   const line = (F, m, pts, r, mat, o) => F.path(pts.map(p => M.ap(m, p)), r, r, mat, { keep: 1, bias: 0.6, ...o });
@@ -198,10 +198,10 @@
   const KIND = {
     knight: { size: [150, 130, 75, 88], s: 1, hold: 'one', hb: [28, 24], shadow: 9 },
     shieldbearer: { size: [150, 130, 75, 88], s: 1.02, hold: 'shield', hb: [34, 28], shadow: 11, dim: { shW: 6 }, look: G1, tw: { we: 0.8, wa: 0.4 } },
-    marksman: { size: [130, 120, 65, 80], s: 0.94, hold: 'rifle', hb: [28, 24], shadow: 8, dim: { shW: 4.8 }, look: { ...G1 } },
+    marksman: { size: [130, 120, 65, 80], s: 0.94, hold: 'rifle', carry: 'crossbow', hb: [28, 24], shadow: 8, dim: { shW: 4.8 }, look: { ...G1 } },
     acolyte: { size: [130, 130, 65, 90], s: 0.94, hold: 'staff', hb: [28, 24], shadow: 9, dim: { shW: 4.8 }, look: { ...G3 }, tw: { ra: 1.25, rr: 8.4, wa: 1.5, we: 1.4 } },
-    raider: { size: [140, 120, 70, 80], s: 1.04, hold: 'dual', hb: [32, 26], shadow: 10, dim: { shW: 6 }, look: G2, tw: { lean: 0.4, hip: 7.6 } },
-    elite: { size: [200, 180, 100, 122], s: 1.32, hold: 'two', hb: [44, 36], shadow: 15, dim: { shW: 6.4, arm: 5.9, fore: 5.7 }, look: G3 },
+    raider: { size: [140, 120, 70, 80], s: 1.04, hold: 'dual', carry: 'cleavers', hb: [32, 26], shadow: 10, dim: { shW: 6 }, look: G2, tw: { lean: 0.4, hip: 7.6 } },
+    elite: { size: [200, 180, 100, 122], s: 1.32, hold: 'two', carry: 'greataxe', hb: [44, 36], shadow: 15, dim: { shW: 6.4, arm: 5.9, fore: 5.7 }, look: G3 },
     merchant: { size: [140, 130, 70, 92], s: 1.04, hold: 'one', hb: [44, 30], shadow: 13, tw: { lean: 0.5, hip: 7.4, ra: 0.5, rr: 6, rh: 3, la: -0.5, lr: 6, lh: 0 } },
     gravekeeper: { size: [260, 230, 130, 160], s: 2.02, hold: 'two', hb: [64, 64], shadow: 27, dim: { shW: 6.8, arm: 6, fore: 6 }, look: G1, tw: { lean: 0.5, hip: 8, we: 0.42, wa: 0.95, grip: 0, ra: 1.05, rr: 7.4 }, slow: 1 },
     archbishop: { size: [270, 260, 135, 188], s: 1.94, hold: 'pole', hb: [64, 64], shadow: 24, dim: { shW: 5.8, arm: 6, fore: 6 }, look: G2, tw: { hip: 13, lean: 0.06, grip: 0, ra: 1.35, rr: 9, we: 1.3, wa: 1.5, la: -1.1, lr: 8.4, lh: 3 }, hover: 1 },
@@ -210,12 +210,12 @@
   const cache = new DN.LRU(2600), smearSpan = 0.13, DIRS = 16;
   const dirOf = f => ((Math.round(f / (2 * PI) * DIRS) % DIRS) + DIRS) % DIRS;
 
-  function poseOf(k, anim, t, hold, a = 0) { const p = Rig.pose(anim, t, hold); if (k.tw && (anim === 'idle' || anim === 'walk' || k.hover)) { const b = { ...Rig.pose('idle', 0, hold) }, atk = !(anim === 'idle' || anim === 'walk'); for (const q in k.tw) { if (atk && q !== 'hip' && q !== 'grip') continue; const d = k.tw[q] - (q === 'grip' ? 0 : (q in b ? b[q] : 0)); if (q === 'grip') p.grip = k.tw.grip; else p[q] += d; } } if (k.size[0] === 150 && !k.dim && (anim === 'idle' || anim === 'walk') && ['one', 'two', 'pole'].includes(hold)) p.wa += 0.95 * sin(a) * sin(a) - 0.2; /* swing the blade clear of the body in front/back views */ if (k.hover) { p.lift += sin(t * 2 * PI) * 0.7; } return p; }
+  function poseOf(k, anim, t, hold, style = k.carry) { const p = Rig.pose(anim, t, hold, style); if (k.tw && (anim === 'idle' || anim === 'walk' || k.hover)) { const b = { ...Rig.pose('idle', 0, hold) }, atk = !(anim === 'idle' || anim === 'walk'); for (const q in k.tw) { if (atk && q !== 'hip' && q !== 'grip') continue; const d = k.tw[q] - (q === 'grip' ? 0 : (q in b ? b[q] : 0)); if (q === 'grip') p.grip = k.tw.grip; else p[q] += d; } } if (k.hover) { p.lift += sin(t * 2 * PI) * 0.7; } return p; }
 
   // smear follows the true path of the weapon, so any motion gets a matching arc
   function smear(k, s, body, hold, t) {
     const win = SWING[s.anim]; if (!win || t < win[0] || t > win[1] || !s.wl) return null; const n = 16, st = s.weapon || {}, col = s.glow || st.accentColor || '#cfe6ff', mat = DN.matFrom(col, 'glow'), F = new Forge(...k.size, s.a, k.s, body); const pts = [];
-    for (let i = 0; i <= n; i++) { const tt = Math.max(win[0] - 0.02, t - i / n * smearSpan), J = Rig.solve(poseOf(k, s.anim, tt, hold), k.dim); pts.push([J.haR, J.wdir]); }
+    for (let i = 0; i <= n; i++) { const tt = Math.max(win[0] - 0.02, t - i / n * smearSpan), J = Rig.solve(poseOf(k, s.anim, tt, hold, st.style), k.dim); pts.push([J.haR, J.wdir]); }
     if (V.len(V.sub(V.add(pts[0][0], V.mul(pts[0][1], s.wl)), V.add(pts[n][0], V.mul(pts[n][1], s.wl)))) < 5) { F.free(); return null; }
     if (s.anim === 'thrust') { const [h, d] = pts[0], tip = V.add(h, V.mul(d, s.wl + 2)); F.cap(V.add(h, V.mul(d, 1)), tip, 0.3, 1.5, mat, { tone: 2 }); F.cap(V.add(h, V.mul(d, 7)), V.add(tip, V.mul(d, 2)), 0.2, 0.9, mat, { tone: 4 }); F.cap(tip, V.add(tip, V.mul(d, 6)), 0.9, 0.1, mat, { tone: 5 }); }
     else { const sweep = Math.acos(Math.max(-1, Math.min(1, V.dot(pts[0][1], pts[n][1])))), thin = 0.92 - 0.5 * Math.min(1, sweep / 2.3); const g = pts.map(([h, d], i) => { const a = i / n, r0 = s.wl * (thin + (0.92 - thin) * a), r1 = s.wl * (1.1 - 0.06 * a); return [0, 0.3, 0.62, 0.86, 1].map(q => V.add(h, V.mul(d, r0 + (r1 - r0) * q))); }); F.sheet(g, mat, { cell: (i, j) => { const a = i / n, v = 5.4 - a * 5.2 - (3 - j) * 0.75; return { tone: v < 0 ? 0 : Math.min(5, Math.round(v)), skip: v < -0.9 }; } }); }
@@ -226,7 +226,7 @@
     const k = KIND[s.kind], d = dirOf(s.facing), anim = s.anim || 'idle', N = FRAMES[anim] || 8, loop = LOOPS[anim], fi = loop ? Math.floor((s.t % 1 + 1) % 1 * N) : Math.min(N - 1, Math.floor(s.t * N)), t = loop ? fi / N : fi / (N - 1);
     const g = s.gear || {}, wp = s.kind === 'knight' ? s.weapon : null, w = s.wings ? Math.round(s.wings * 6) / 6 : 0, key = [s.kind, d, anim, fi, g.helm, g.armor, g.boots, g.helmSet, wp && wp.style + wp.bladeColor + wp.accentColor + wp.trim, w, s.variant].join('|');
     return cache.get(key, () => {
-      const a = d / DIRS * 2 * PI, hold = wp ? WA.HOLD[wp.style] || 'one' : k.hold, p = poseOf(k, anim, t, hold, a), J = Rig.solve(p, k.dim, a), F = new Forge(...k.size, a, k.s), look = { ...(k.look || {}), ...(VARIANT[s.variant] || {}), helm: g.helm, armor: g.armor, boots: g.boots, helmSet: g.helmSet, weapon: wp, wings: w, flap: sin(t * 2 * PI), flask: anim === 'drink', raise: anim === 'cast' ? sin(t * PI) : 0 };
+      const a = d / DIRS * 2 * PI, hold = wp ? WA.HOLD[wp.style] || 'one' : k.hold, p = poseOf(k, anim, t, hold, wp ? wp.style : undefined), J = Rig.solve(p, k.dim, a), F = new Forge(...k.size, a, k.s), look = { ...(k.look || {}), ...(VARIANT[s.variant] || {}), helm: g.helm, armor: g.armor, boots: g.boots, helmSet: g.helmSet, weapon: wp, wings: w, flap: sin(t * 2 * PI), flask: anim === 'drink', raise: anim === 'cast' ? sin(t * PI) : 0 };
       if (s.kind !== 'knight' || !wp) look.weapon = wp; OUTFIT[s.kind](F, J, look); const b = F.finish();
       const wl = s.kind === 'knight' ? (wp ? WA.LEN[wp.style] : 0) : { shieldbearer: 24, raider: 13, elite: 24, gravekeeper: 22, archbishop: 23, sovereign: 30.5 }[s.kind] || 0; b.smear = smear(k, { anim, a, wl, weapon: wp, glow: s.kind === 'knight' ? null : w ? '#ff5a36' : look.glow }, F, hold, t); F.free(); return b;
     });
@@ -244,6 +244,6 @@
     return b;
   }
   // Solved joints of any frame, for the pose check
-  const jointsOf = (kind, anim, t, hold = KIND[kind].hold, a = 0) => Rig.solve(poseOf(KIND[kind], anim, t, hold, a), KIND[kind].dim);
+  const jointsOf = (kind, anim, t, style) => Rig.solve(poseOf(KIND[kind], anim, t, style ? WA.HOLD[style] : KIND[kind].hold, style), KIND[kind].dim);
   DN.Art = Object.assign(DN.Art || {}, { jointsOf, drawActor, bakeActor: bake, KIND, FRAMES, HELMS: Object.keys(HELM), SETS });
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));

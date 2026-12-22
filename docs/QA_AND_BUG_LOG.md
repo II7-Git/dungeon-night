@@ -12,7 +12,7 @@
 | player | 28×24 | shieldbearer | 34×28 |
 | marksman | 28×24 | acolyte (사제) | 28×24 |
 | raider (돌격병) | 32×26 | elite | 44×36 |
-| boss (1~3층) | 64×64 | merchant | 44×30 |
+| boss (모든 층) | 64×64 | merchant | 44×30 |
 | pillar | 44×32 | urn / barrel | 26×22 |
 | brazier | 28×22 | chest | 44×28 |
 

@@ -194,18 +194,18 @@
   }
 
   // ---------- registry ----------
-  const G1 = { eye: 'glowCyan', glow: '#22b8b8' }, G2 = { eye: 'glowRed', glow: '#dc2626' }, G3 = { eye: 'glowViolet', glow: '#9444ec' };
+  const G1 = { eye: 'glowCyan', glow: '#22b8b8' }, G2 = { eye: 'glowRed', glow: '#dc2626' }, G3 = { eye: 'glowGold', glow: '#eb9b1f' }, G4 = { eye: 'glowViolet', glow: '#9444ec' };
   const KIND = {
     knight: { size: [150, 130, 75, 88], s: 1, hold: 'one', hb: [28, 24], shadow: 9 },
     shieldbearer: { size: [150, 130, 75, 88], s: 1.02, hold: 'shield', hb: [34, 28], shadow: 11, dim: { shW: 6 }, look: G1, tw: { we: 0.8, wa: 0.4 } },
     marksman: { size: [130, 120, 65, 80], s: 0.94, hold: 'rifle', carry: 'crossbow', hb: [28, 24], shadow: 8, dim: { shW: 4.8 }, look: { ...G1 } },
-    acolyte: { size: [130, 130, 65, 90], s: 0.94, hold: 'staff', hb: [28, 24], shadow: 9, dim: { shW: 4.8 }, look: { ...G3 }, tw: { ra: 1.25, rr: 8.4, wa: 1.5, we: 1.4 } },
+    acolyte: { size: [130, 130, 65, 90], s: 0.94, hold: 'staff', hb: [28, 24], shadow: 9, dim: { shW: 4.8 }, look: { ...G4 }, tw: { ra: 1.25, rr: 8.4, wa: 1.5, we: 1.4 } },
     raider: { size: [140, 120, 70, 80], s: 1.04, hold: 'dual', carry: 'cleavers', hb: [32, 26], shadow: 10, dim: { shW: 6 }, look: G2, tw: { lean: 0.4, hip: 7.6 } },
-    elite: { size: [200, 180, 100, 122], s: 1.32, hold: 'two', carry: 'greataxe', hb: [44, 36], shadow: 15, dim: { shW: 6.4, arm: 5.9, fore: 5.7 }, look: G3 },
+    elite: { size: [200, 180, 100, 122], s: 1.32, hold: 'two', carry: 'greataxe', hb: [44, 36], shadow: 15, dim: { shW: 6.4, arm: 5.9, fore: 5.7 }, look: G4 },
     merchant: { size: [140, 130, 70, 92], s: 1.04, hold: 'one', hb: [44, 30], shadow: 13, tw: { lean: 0.5, hip: 7.4, ra: 0.5, rr: 6, rh: 3, la: -0.5, lr: 6, lh: 0 } },
     gravekeeper: { size: [260, 230, 130, 160], s: 2.02, hold: 'two', hb: [64, 64], shadow: 27, dim: { shW: 6.8, arm: 6, fore: 6 }, look: G1, tw: { lean: 0.5, hip: 8, we: 0.42, wa: 0.95, grip: 0, ra: 1.05, rr: 7.4 }, slow: 1 },
     archbishop: { size: [270, 260, 135, 188], s: 1.94, hold: 'pole', hb: [64, 64], shadow: 24, dim: { shW: 5.8, arm: 6, fore: 6 }, look: G2, tw: { hip: 13, lean: 0.06, grip: 0, ra: 1.35, rr: 9, we: 1.3, wa: 1.5, la: -1.1, lr: 8.4, lh: 3 }, hover: 1 },
-    sovereign: { size: [330, 280, 165, 190], s: 1.66, hold: 'pole', hb: [64, 64], shadow: 28, dim: { torso: 10.4, shW: 7.4, arm: 7, fore: 6.8, thigh: 7.4, shin: 7.8, neck: 12.9, leg: 1.55, hipW: 2.9, stance: 1.2 }, look: G3, tw: { grip: 0, ra: 1.3, rr: 8, we: 1.3, wa: 1.5, la: -1.3, lr: 7.4, lh: -2.2, lean: 0.12 } }
+    sovereign: { size: [330, 280, 165, 190], s: 1.66, hold: 'pole', hb: [64, 64], shadow: 28, dim: { torso: 10.4, shW: 7.4, arm: 7, fore: 6.8, thigh: 7.4, shin: 7.8, neck: 12.9, leg: 1.55, hipW: 2.9, stance: 1.2 }, look: G4, tw: { grip: 0, ra: 1.3, rr: 8, we: 1.3, wa: 1.5, la: -1.3, lr: 7.4, lh: -2.2, lean: 0.12 } }
   };
   const cache = new DN.LRU(2600), smearSpan = 0.13, DIRS = 16;
   const dirOf = f => ((Math.round(f / (2 * PI) * DIRS) % DIRS) + DIRS) % DIRS;
@@ -231,7 +231,7 @@
       const wl = s.kind === 'knight' ? (wp ? WA.LEN[wp.style] : 0) : { shieldbearer: 24, raider: 13, elite: 24, gravekeeper: 22, archbishop: 23, sovereign: 30.5 }[s.kind] || 0; b.smear = smear(k, { anim, a, wl, weapon: wp, glow: s.kind === 'knight' ? null : w ? '#ff5a36' : look.glow }, F, hold, t); F.free(); return b;
     });
   }
-  const VARIANT = { f1: G1, f2: { ...G2, cloth: 'crimson' }, f3: { ...G3, cloth: 'violet' } };
+  const VARIANT = { f1: G1, f2: { ...G2, cloth: 'crimson' }, f3: { ...G3, cloth: 'ivory' }, f4: { ...G4, cloth: 'violet' } };
 
   const shadows = {};
   function shadow(r) { return shadows[r] || (shadows[r] = (() => { const h = Math.max(3, Math.round(r * 0.42)), P = new DN.Pix(r * 2 + 2, h * 2 + 2); for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const q = Math.hypot((x + 0.5 - r - 1) / r, (y + 0.5 - h - 1) / h); if (q <= 1) P.px(x, y, '#030208', q < 0.72 ? 150 : 90); } return P.toCanvas(); })()); }

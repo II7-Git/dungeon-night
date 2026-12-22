@@ -17,6 +17,7 @@
       const n = Math.min(10 - rooms.length, 2 + (r() < 0.6 ? 1 : 0)); let spare = 10 - rooms.length - n, made = 0;
       for (const host of shuffle(r, [...mids, ...mids])) { if (made >= n) break; let h = host; if (spare > 0 && r() < 0.5) { const c = extend(h, 'combat', {}, ['north', 'south', 'west', 'east']); if (!c) continue; h = c; spare--; } const e = extend(h, 'event', { eventType: want[made] }, ['north', 'south', 'west', 'east']); if (e) { e.eventTimer = W.EVENTS[e.eventType].timer || 0; made++; } else if (h !== host) { ok = false; break; } }
       if (!ok || made < 2 || rooms.length < 8 || rooms.length > 10) continue;
+      const boss = rooms.find(m => m.type === 'boss'), foes = DN.World.bossesOn(floor); boss.bossId = foes[Math.floor(DN.rng((seed ^ 0x2b71) >>> 0)() * foes.length)].id; // its own stream, so it does not change the layout
       return { floor, seed, rooms, byId: Object.fromEntries(rooms.map(m => [m.id, m])), startRoom: start };
     }
   }
@@ -30,6 +31,7 @@
     const breakables = (n, spots) => { for (let i = 0; i < n; i++) { const [x, y] = spots ? spots[i % spots.length] : pick(r, [[90, 90], [room.w - 90, 90], [90, room.h - 60], [room.w - 90, room.h - 60], [90, cy - 130], [room.w - 90, cy + 130]]), p = findSafePlacement(room, x + (r() - 0.5) * 120, y + (r() - 0.5) * 60, 48, { half: 13, tag: 'breakable' }), k = pick(r, ['urn', 'urn', 'barrel', 'candles']), id = 'b' + i; if (!room.broken[id]) solid(k, p.x, p.y, 26, 22, { id, breakable: true }); } };
     const luck = DN.rng(room.seed ^ 0x5f3a), grade = list => { let q = luck(), i = 0; while (i < list.length - 1 && (q -= list[i].odds[room.floor - 1]) > 0) i++; return i; }; // its own stream, so room layouts do not depend on it
     const LAY = [[[0.27, 0.36], [0.73, 0.36], [0.27, 0.82], [0.73, 0.82]], [[0.3, 0.58], [0.7, 0.58], [0.5, 0.36]], [[0.22, 0.4], [0.4, 0.8], [0.6, 0.36], [0.78, 0.76]], [[0.35, 0.4], [0.65, 0.78]]].map(l => l.map(([x, y]) => [x * room.w, y * room.h]));
+    const NAVE = [0.24, 0.5, 0.76].flatMap(x => [[x * room.w, 0.34 * room.h], [x * room.w, 0.8 * room.h]]); // two rows of columns, for the cathedral
     const fight = room.type === 'combat' || room.type === 'elite' || ['time_attack', 'double_elite'].includes(room.eventType);
     if (room.type === 'hub') { fixture('altar', cx - 330, cy - 40, 72, 34, 110); fixture('covenant', cx + 330, cy - 40, 54, 34, 110); ['wpn_dawn_sword', 'wpn_ember_pistol', 'wpn_worn_greatsword'].forEach((id, i) => fixture('rack', cx + (i - 1) * 124, cy - 10, 40, 24, 110, { weaponId: id })); fixture('brazier', cx - 470, 120, 28, 22, 110); fixture('brazier', cx + 470, 120, 28, 22, 110); breakables(5, [[80, room.h - 60], [room.w - 80, room.h - 60]]); }
     else if (room.type === 'start') { fixture('brazier', cx - 240, 130, 28, 22, 64); fixture('brazier', cx + 240, 130, 28, 22, 64); breakables(5); }
@@ -39,8 +41,8 @@
     else if (room.eventType === 'sacrifice_shrine') { fixture('shrine', cx, cy, 72, 34, 110, { tier: grade(W.SHRINES) }); fixture('brazier', cx - 220, 150, 28, 22, 96); fixture('brazier', cx + 220, 150, 28, 22, 96); breakables(4); }
     else if (room.type === 'boss') { pillars([[0.22, 0.32], [0.78, 0.32], [0.22, 0.8], [0.78, 0.8]].map(([x, y]) => [x * room.w, y * room.h])); fixture('brazier', 90, 90, 28, 22, 64); fixture('brazier', room.w - 90, 90, 28, 22, 64); }
     if (fight) {
-      pillars(pick(r, LAY)); breakables(4 + Math.floor(r() * 3));
-      const kinds = th === 1 ? ['spikes', 'mire'] : th === 2 ? ['spikes', 'mire', 'powder'] : ['spikes', 'ash', 'powder']; const nt = 2 + Math.floor(r() * 2);
+      pillars(pick(r, th === 3 ? [...LAY, NAVE] : LAY)); breakables(4 + Math.floor(r() * 3));
+      const kinds = th === 1 ? ['spikes', 'mire'] : th === 2 ? ['spikes', 'mire', 'powder'] : th === 3 ? ['spikes', 'holy', 'powder'] : ['spikes', 'ash', 'powder']; const nt = 2 + Math.floor(r() * 2);
       for (let i = 0; i < nt; i++) { const k = kinds[i % kinds.length], p = findSafePlacement(room, room.w * (0.2 + r() * 0.6), room.h * (0.35 + r() * 0.5), 72, { half: 34, tag: k }); if (k === 'powder') { if (!room.broken['x' + i]) solid('powder', p.x, p.y, 28, 22, { id: 'x' + i, explosive: true, breakable: true }); } else room.traps.push({ kind: k, x: p.x, y: p.y, r: k === 'spikes' ? 40 : 54, phase: r() * 3 }); }
       const mk = (kind, i, x, y, ex = {}) => { const p = findSafePlacement(room, x, y, 60, { half: 22, tag: 'spawn', reserve: true }); room.spawns.push({ id: `${room.id}_e${i}`, kind, x: p.x, y: p.y, ...ex }); };
       const mods = shuffle(r, Object.keys(W.ELITE_MODS)), squad = pick(r, W.SQUADS);

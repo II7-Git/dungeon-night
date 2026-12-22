@@ -13,7 +13,7 @@
     Input.canvas = canvas; canvas.tabIndex = 0; const M = Input.mouse;
     const at = e => { const r = canvas.getBoundingClientRect(); M.x = (e.clientX - r.left) / (r.width || 1) * 1280; M.y = (e.clientY - r.top) / (r.height || 1) * 720; };
     window.addEventListener('contextmenu', e => e.preventDefault());
-    window.addEventListener('keydown', e => { if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) { if (!(e.target && e.target.tagName === 'BUTTON' && e.code !== 'Tab' && DN.state && DN.state.state !== 'PLAYING')) e.preventDefault(); if (DN.state && ['PLAYING', 'HUB'].includes(DN.state.state)) canvas.focus(); } if (!e.repeat) { Input.keys[e.code] = true; Input.pressed[e.code] = true; } if (DN.Audio) DN.Audio.unlock(); });
+    window.addEventListener('keydown', e => { if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) { if (!(e.target && ['BUTTON', 'INPUT'].includes(e.target.tagName) && DN.state && DN.state.state !== 'PLAYING')) e.preventDefault(); if (DN.state && ['PLAYING', 'HUB'].includes(DN.state.state)) canvas.focus(); } if (!e.repeat) { Input.keys[e.code] = true; Input.pressed[e.code] = true; } if (DN.Audio) DN.Audio.unlock(); });
     window.addEventListener('keyup', e => { Input.keys[e.code] = false; });
     root.addEventListener('mousemove', at);
     root.addEventListener('mousedown', e => { at(e); if (DN.Audio) DN.Audio.unlock(); if (e.target.closest && e.target.closest('button,input')) return; e.preventDefault(); canvas.focus(); if (e.button === 0) { M.l = true; M.lp = true; } if (e.button === 2) { M.r = true; M.rp = true; } });

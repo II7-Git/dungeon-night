@@ -26,7 +26,7 @@
 ## 명령
 - `npm run build`: 소스를 `index.html`로 묶는다.
 - `npm test`: 빌드 후 번들 검증 (로컬 약 15초, GitHub에서는 준비 포함 약 3~4분)
-- `npm run check`: 규칙 차단과 기획 수치 검사 (수 초, 브라우저 불필요. `npm test`에도 포함)
+- `npm run check`: 규칙 차단, 기획 수치, 자세 검사 (수 초, 브라우저 불필요. `npm test`에도 포함)
 - `npm run test:run`: 실제 입력 완주 테스트 (약 2~3분, `main` 반영 전)
 - `npm run package`: `Package/` 공유용 압축 파일 생성 (사용자가 요청할 때와 `main` 반영 때만)
 
@@ -37,5 +37,6 @@
 - 게임과 코드에 다른 게임의 이름이나 고유 명칭을 쓰지 않는다.
 - 능력치는 `recalculateStats()`에서만 계산하고, 저장은 `SafeStorage`만 사용한다.
 - 캡처 이미지(`tests/captures/`)는 커밋하지 않는다. 필요할 때 스크립트로 다시 만든다.
+- 캐릭터 모델이나 동작을 고치면 ART.md 9번의 자세 검사(자동 + 눈)를 거친다.
 - 미완성 표시나 빈 함수를 남기지 않는다.
 - 파일은 경로를 지정해 스테이징한다. `git add -A`와 `git add .`는 쓰지 않는다.

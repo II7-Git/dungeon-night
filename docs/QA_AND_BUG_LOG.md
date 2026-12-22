@@ -45,6 +45,7 @@
 | `Art.drawFlame(ctx, s)` | `{x,y,time,size,color}` |
 | `Art.drawGlow(ctx, s)` | `{x,y,radius,color,alpha}` |
 | `Art.getRoomArt(room)` | `{id,floor,w,h,doors,seed}` → `{canvas,key}` (키 `` `${floor}_${room.id}` ``) |
+| `Art.jointsOf(kind, anim, t, hold?)` | 그리지 않고 관절 위치만 계산. 자세 검사용 |
 | `Art.stampDecal(room, s)` | `{kind,x,y,seed,angle}` |
 | `Art.clearRoomArtCache()` | — |
 | `Art.icon(kind, opts)` | 도트 아이콘 캔버스 |
@@ -76,6 +77,7 @@
 | B-04 | 1-B | 밝은 벽 위에서 보스 이름·궁극기 안내가 묻힘 → 어두운 띠 추가 | [FIXED] |
 | C-01 | 3 | 폭발·회전 참격·경고 장판이 단색 벡터 도형이라 도트 화면과 어긋남 → 6톤 램프 픽셀 스프라이트와 디더 채움으로 교체 | [FIXED] |
 | C-02 | 3 | 내려찍기의 피격 시점이 검 궤적보다 빠름 → 타격 시점을 0.50에서 0.54로 이동, 강타 스킬은 0.55 | [FIXED] |
+| D-01 | 아트 교체 | 양손 무기 뒷손 이탈, 머리를 지나는 손, 꺾인 손목, 순간 이동하는 물약 동작 → 뼈대에서 관절 한계와 자루 잡기를 보정, `tests/pose_check.js` 추가 | [FIXED] |
 | C-03 | 3 | 보스 궁극기의 안전 문양이 보스 몸 아래에 생길 수 있음 → 보스에게서 130px 이상 떨어뜨림 | [FIXED] |
 
 ### Gate 1-A 자체 검수 (`node tests/capture_preview.js`)
@@ -94,7 +96,7 @@
 비교 캡처(`v1.0` 커밋에 보관): [동작 전](https://github.com/II7-Git/dungeon-night/blob/3d68240/tests/captures/g_motion_before.png) ↔ [후](https://github.com/II7-Git/dungeon-night/blob/3d68240/tests/captures/g_motion.png), [보스 전](https://github.com/II7-Git/dungeon-night/blob/3d68240/tests/captures/g_boss3_before.png) ↔ [후](https://github.com/II7-Git/dungeon-night/blob/3d68240/tests/captures/g_boss3.png)
 
 ### Gate 3 성능 (`node tests/perf.js`)
-헤드리스 브라우저에서 잰 프레임당 스크립트 시간은 평균 0.7ms, 최대 7.1ms, 방 진입 시 최대 51ms입니다. 실제 화면 출력 시간은 포함하지 않습니다.
+헤드리스 브라우저에서 잰 프레임당 스크립트 시간은 평균 0.7ms, 최대 7.1ms, 방 진입 시 최대 51ms입니다. 실제 화면 출력 시간은 포함하지 않습니다. 화풍 교체 뒤에는 평균 1.6ms, 최대 12ms, 방 진입 시 최대 49ms입니다.
 
 ### Gate 3 최종 완주 주행 (`node tests/final_run.js`)
 실제 키보드·마우스 입력으로 진행했고, 보조는 적 체력을 낮추는 것뿐입니다.

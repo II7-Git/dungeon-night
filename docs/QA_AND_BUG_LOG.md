@@ -58,7 +58,7 @@
 - [x] Gate 1-A 아트 초안 → **사용자 승인 완료** (2026-12-22, 수정 요청 없음)
 - [x] Gate 1-B 수직 슬라이스 (허브→무기→전투→보스 1층, `tests/fuzz.js` 자동 전투 불변식 위반 0건)
 - [x] Gate 2 전체 볼륨 (무기 30 · 방어구 13 · 장신구 10 · 물약 9 · 보스 3 · 이벤트 5, 모든 공격·패턴·궁극기·스킬 실행 확인)
-- [ ] Gate 3 번들 검증 13종 · UI 겹침 · 최종 완주 주행
+- [x] Gate 3 번들 검증 13종 · 불변식 프로브 5종 · UI 겹침 · 최종 완주 주행
 
 ### 버그 로그
 | ID | 게이트 | 내용 | 상태 |
@@ -74,7 +74,46 @@
 | B-02 | 1-B | 보스 확정 전리품 ID를 잘못 참조해 처치 직후 예외 → `b.def.guaranteedDropId` | [FIXED] |
 | B-03 | 1-B | 타이틀 문구가 보스 날개와 겹침 → 두 줄 배치 | [FIXED] |
 | B-04 | 1-B | 밝은 벽 위에서 보스 이름·궁극기 안내가 묻힘 → 어두운 띠 추가 | [FIXED] |
+| C-01 | 3 | 폭발·회전 참격·경고 장판이 단색 벡터 도형이라 도트 화면과 어긋남 → 6톤 램프 픽셀 스프라이트와 디더 채움으로 교체 | [FIXED] |
+| C-02 | 3 | 내려찍기의 피격 시점이 검 궤적보다 빠름 → 타격 시점을 0.50에서 0.54로 이동, 강타 스킬은 0.55 | [FIXED] |
+| C-03 | 3 | 보스 궁극기의 안전 문양이 보스 몸 아래에 생길 수 있음 → 보스에게서 130px 이상 떨어뜨림 | [FIXED] |
 
 ### Gate 1-A 자체 검수 (`node tests/capture_preview.js`)
 - 콘솔 에러 0건, 메인 캔버스 버퍼 1280×720, 캡처 7장은 `tests/captures/`.
 - 사용자 피드백: 2026-12-22 "좋아, 진행해" — 수정 요청 없이 승인
+
+### Gate 3 시각 검수 (`node tests/scenes.js`, `node tests/motion_sheet.js`)
+자체 채점이며 10점 만점입니다.
+
+| 항목 | 개선 전 | 개선 후 | 근거 |
+| :-- | :-- | :-- | :-- |
+| A 픽셀 일관성 | 7 | 9 | 이펙트도 배경·캐릭터와 같은 도트 격자와 색 램프를 사용 |
+| B 동작 | 8 | 9 | 타격 시점과 무기 궤적이 일치 |
+| C 가독성 | 7 | 9 | 경고 장판이 디더 방식이라 겹친 캐릭터가 비쳐 보임, 보스 이름 뒤 어두운 띠 |
+
+비교 캡처: `tests/captures/g_motion_before.png` ↔ `g_motion.png`, `g_boss3_before.png` ↔ `g_boss3.png`
+
+### Gate 3 성능 (`node tests/perf.js`)
+헤드리스 브라우저에서 잰 프레임당 스크립트 시간은 평균 0.7ms, 최대 7.1ms, 방 진입 시 최대 51ms입니다. 실제 화면 출력 시간은 포함하지 않습니다.
+
+### Gate 3 최종 완주 주행 (`node tests/final_run.js`)
+실제 키보드·마우스 입력으로 진행했고, 보조는 적 체력을 낮추는 것뿐입니다.
+```
+[run 6s] title, sealed door, weapon ok
+[death 8s] title, sealed door, weapon ok
+[run 30s] floor 1: reached the boss room through 6 doors
+[run 35s] floor 1: 무덤을 짊어진 자, 오르반 defeated, phases 1>2, body and HUD gone
+[run 38s] floor 2: HUD "2층 · 핏빛 제단", key 2_f2_r0, mean pixel change 21.2, run data kept
+[death 57s] boss-fight death, retry, reset and run end all clean
+[run 67s] floor 2: reached the boss room through 5 doors
+[run 73s] floor 2: 핏빛 대주교 베르나딘 defeated, phases 1>2, body and HUD gone
+[run 77s] floor 3: HUD "3층 · 심연의 왕좌", key 3_f3_r0, mean pixel change 16.7, run data kept
+[run 98s] floor 3: reached the boss room through 5 doors
+[run 111s] floor 3: 타락한 심연의 마왕 defeated, phases 1>2>3, body and HUD gone
+[run 116s] cleared, settled 508 shards, back in the hub
+[run 116s] no console errors
+FULL RUN PASS in 117s
+5ba8b3960c7327ffc3d6c4c7303752d0da07ed67826fe5cf44a2cbdc72ee0e1b *index.html
+
+[exited with code 0]
+```

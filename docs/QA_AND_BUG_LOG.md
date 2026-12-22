@@ -26,8 +26,8 @@
 - **Enemy** `id,name,role(vanguard|marksman|support|raider),floor,maxHp,maxPoise,defense,damage,moveSpeed,hitbox,attacks[],visual`
 - **Boss** 마스터 프롬프트 3장 [4]의 키 전체 + 런타임 `phase(1|2|3),hp,poise,state`
 - **Room** `id("f{floor}_r{n}"),floor,gridX,gridY,type,eventType,eventState,eventTimer,doors{north,south,east,west},cleared,visited,killedEnemyIds[]`
-- **MetaProgression** `version,bloodShards,stats{maxHp,maxStamina,attackPower,defense,moveSpeed},traits{},utils{},covenants[]`
-- **RunState** `state,currentFloor,currentRoom,dungeon,activeBoss,player,equipment,remainingLives,selfReviveUsed,pendingBloodShards,gold,covenants,checkpoint,settled`
+- **MetaProgression** `version,bloodShards,stats{maxHp,maxStamina,attackPower,defense,moveSpeed},traits{},utils{},covenants{id:단계}` (version 2. 이전 저장의 `covenants[]`는 불러올 때 각 1단계로 변환)
+- **RunState** `state,currentFloor,currentRoom,dungeon,activeBoss,player,equipment,remainingLives,selfReviveUsed,pendingBloodShards,shardCarry,floorT,drainT,gold,covenants{id:단계},checkpoint,settled`
 
 ### 1.3 상태 전환 API
 - `transitionToFloor(n)`은 전환 가드 아래 원자적으로 실행: ① `clearRoomArtCache()` + 층 단위 객체·`activeBoss`·입력 잠금 정리 → ② `currentFloor` 갱신·던전 생성·체크포인트 → ③ `enterRoom(startRoom)`(시작 방 1개만 베이킹, 카메라 스냅) → ④ 배너·미니맵. 장비·목숨·`pendingBloodShards`·골드·서약은 건드리지 않는다.

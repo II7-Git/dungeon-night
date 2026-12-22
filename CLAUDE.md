@@ -16,7 +16,7 @@
 - `npm run build`: 소스를 `index.html`로 묶는다.
 - `npm test`: 빌드 후 번들 검증 (로컬 약 15초, GitHub에서는 준비 포함 약 3~4분)
 - `npm run test:run`: 실제 입력 완주 테스트 (약 2~3분, `main` 반영 전)
-- `npm run package`: `Package/` 공유용 압축 파일 생성
+- `npm run package`: `Package/` 공유용 압축 파일 생성 (사용자가 요청할 때와 `main` 반영 때만)
 
 ## 코드 규칙
 - `index.html`과 `Package/`는 생성물이다. 직접 고치지 않는다.

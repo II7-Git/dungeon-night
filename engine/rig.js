@@ -20,12 +20,14 @@
   // How each weapon is carried while standing and walking. HOLD above is the fighting grip that every action passes through.
   const TRAIL = { ra: 1.5, rr: 5.8, rh: -1.5, wa: 2.7, we: -0.31, grip: 1, twist: 0.55, hy: -0.42, lean: 0.2, frx: 3.8, flx: -3.6 }; // dragged low behind the right hip
   const SHOULDER = { ra: 1.0, rr: 5.4, rh: 4.2, wa: 2.85, we: 0.62, twist: 0.12, lean: 0.12, la: -1.0, lr: 6, lh: -1.6 }; // haft over the right shoulder
+  const UPRIGHT = { ra: 1.35, rr: 6.6, rh: 2.8, wa: 1.3, we: 1.46, grip: 0, twist: 0.1, lean: 0.08, la: -0.95, lr: 6, lh: -1.6 };
   const CARRY = {
     sword: { ra: 1.1, rr: 5.8, rh: -0.8, wa: 2.5, we: 1.22, twist: 0.08, lean: 0.06, hy: 0, la: -1.25, lr: 5, lh: -2.4 }, // knight's carry: upright against the shoulder, left hand at the belt
     dagger: { ra: 0.95, rr: 6.4, rh: -0.8, wa: 0.9, we: -0.35, lean: 0.28, hip: 8, la: -0.6, lr: 6.2, lh: 1.4 },
     katana: { ra: 1.55, rr: 6.4, rh: -2.4, wa: 2.1, we: -0.32, grip: 0, twist: 0.3, hy: -0.2, la: -1.15, lr: 4.8, lh: -2.6 },
-    greatsword: TRAIL, kingblade: TRAIL, axe: SHOULDER, greataxe: { ...SHOULDER, grip: 0 }, hammer: { ...SHOULDER, grip: 0 }, scythe: { ...SHOULDER, grip: 0 },
-    spear: { ra: 1.35, rr: 6.6, rh: 2.8, wa: 1.3, we: 1.46, grip: 0, twist: 0.1, lean: 0.08, la: -0.95, lr: 6, lh: -1.6 },
+    greatsword: TRAIL, kingblade: TRAIL, verdict: TRAIL, axe: SHOULDER, greataxe: { ...SHOULDER, grip: 0 }, hammer: { ...SHOULDER, grip: 0 }, scythe: { ...SHOULDER, grip: 0 },
+    spear: UPRIGHT, needle: UPRIGHT, sunstaff: UPRIGHT,
+    rapier: { ra: 0.9, rr: 6.8, rh: -1, wa: 0.75, we: -0.42, twist: 0.3, lean: 0.04, hip: 8.9, la: -1.5, lr: 5.2, lh: -1.6 }, // a fencer at rest, point low
     twinblade: { ra: 1.4, rr: 6.4, rh: -1.8, wa: 0.35, we: 0.2, grip: 0, twist: 0.15, la: -0.95, lr: 6, lh: -1.4 },
     cleavers: { ra: 1.2, rr: 6.4, rh: -2, wa: 0.55, we: -0.4, la: -1.2, lr: 6.4, lh: -2 },
     bow: { ra: 1.05, rr: 6.4, rh: -1.8, wa: 0.5, we: 0.75, twist: 0.05, la: -0.95, lr: 6, lh: -1.4 },

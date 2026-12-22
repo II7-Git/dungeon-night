@@ -2,7 +2,7 @@
 //   node tests/pose_check.js            fails when a limit below is broken
 //   node tests/pose_check.js --list     also prints every offending frame
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '..'), window = { DungeonNight: {} }, ctx = vm.createContext({ window, console });
-for (const f of ['data/art_palettes.js', 'engine/pixel.js', 'engine/rig.js', 'engine/weapon_art.js', 'engine/actor_art.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+for (const f of ['data/art_palettes.js', 'engine/pixel.js', 'engine/rig.js', 'engine/weapon_art.js', 'engine/actor_art.js', 'engine/boss_art.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const { V, Art, WeaponArt, M } = window.DungeonNight, deg = r => r * 180 / Math.PI, ang = (a, b) => deg(Math.acos(Math.max(-1, Math.min(1, V.dot(V.norm(a), V.norm(b)))))), dist = (a, b) => V.len(V.sub(a, b));
 const toSeg = (p, a, b) => { const d = V.sub(b, a), k = Math.max(0, Math.min(1, V.dot(V.sub(p, a), d) / V.dot(d, d))); return dist(p, V.add(a, V.mul(d, k))); };
 const LIMIT = {
@@ -30,7 +30,7 @@ const COMMON = ['idle', 'walk', 'hurt', 'kneel', 'death'], ALL = ['slash_right',
 const uses = (kind, hold) => [...COMMON, ...(kind !== 'knight' ? USED[kind] || ALL : ['rifle', 'gun'].includes(hold) ? [...HERO, 'aim', 'shoot'] : hold === 'bow' ? [...HERO, 'aim', 'draw'] : [...HERO, 'slash_right', 'slash_left', 'overhead_slam'])];
 const cast = Object.keys(Art.KIND).filter(k => k !== 'knight').map(k => [k, Art.KIND[k].hold, k]); for (const w of Object.keys(WeaponArt.HOLD)) if (w !== 'bell') cast.push(['knight', WeaponArt.HOLD[w], 'knight/' + w, w]);
 for (const [kind, hold, name, style] of cast) for (const anim of uses(kind, hold)) {
-  const n = Art.FRAMES[anim], reach = style ? WeaponArt.LEN[style] : { elite: 24, gravekeeper: 22, raider: 13, shieldbearer: 24, archbishop: 23, sovereign: 30.5 }[kind] || 0, loop = LOOP.includes(anim), hover = Art.KIND[kind].hover, who = `${name} ${anim}`; let prev = null, first = null;
+  const n = Art.FRAMES[anim], reach = style ? WeaponArt.LEN[style] : Art.KIND[kind].reach || 0, loop = LOOP.includes(anim), hover = Art.KIND[kind].hover, who = `${name} ${anim}`; let prev = null, first = null;
   for (let i = 0; i < n; i++) {
     const t = loop ? i / n : i / (n - 1), J = Art.jointsOf(kind, anim, t, style), D = J.D, at = `frame ${i}`; frames++; const calm = !['roll', 'death'].includes(anim), size = (D.arm + D.fore) / 10.2;
     if (calm && !hover) { const low = Math.min(J.ftR[2], J.ftL[2]); if (low < 1.1 - LIMIT.foot) fail(who, 'foot below the floor', at, 1.1 - low); if (!AIR.includes(anim) && low > 1.1 + LIMIT.float) fail(who, 'both feet in the air', at, low - 1.1); }

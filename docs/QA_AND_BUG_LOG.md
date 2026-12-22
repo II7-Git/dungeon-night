@@ -24,7 +24,7 @@
 - **Accessory** `id,name,rarity,stats{},effects{},description`
 - **Potion** `id,name,rarity,maxCharges,heal,effect,description` · 런타임 `charges`
 - **Enemy** `id,name,role(vanguard|marksman|support|raider),floor,maxHp,maxPoise,defense,damage,moveSpeed,hitbox,attacks[],visual`
-- **Boss** 마스터 프롬프트 3장 [4]의 키 전체 + 런타임 `phase(1|2|3),hp,poise,state`
+- **Boss** [최초 프롬프트](design/ORIGINAL_PROMPT.md) 3장 [4]의 키 전체 + 런타임 `phase(1|2|3),hp,poise,state`
 - **Room** `id("f{floor}_r{n}"),floor,gridX,gridY,type,eventType,eventState,eventTimer,doors{north,south,east,west},cleared,visited,killedEnemyIds[]`
 - **MetaProgression** `version,bloodShards,stats{maxHp,maxStamina,attackPower,defense,moveSpeed},traits{},utils{},covenants{id:단계}` (version 2. 이전 저장의 `covenants[]`는 불러올 때 각 1단계로 변환)
 - **RunState** `state,currentFloor,currentRoom,dungeon,activeBoss,player,equipment,remainingLives,selfReviveUsed,pendingBloodShards,shardCarry,floorT,drainT,gold,covenants{id:단계},checkpoint,settled`

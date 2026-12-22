@@ -9,6 +9,7 @@
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "check": "node tests/guard_check.js && node tests/design_check.js && node tests/pose_check.js",
     "test": "node build.js && npm run check && node tests/verify_bundle.js && node tests/dodge_check.js && node tests/weapon_power.js",
+    "test:feature": "node tests/feature.js",
     "test:run": "node tests/final_run.js",
     "shots": "node tests/scenes.js"
   },

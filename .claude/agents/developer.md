@@ -14,7 +14,7 @@ You implement gameplay and systems for Dungeon Night in vanilla JavaScript.
 - `game/`, `engine/core.js`, `engine/settings.js`, `src/template.html`, `build.js`, `package.js`, `tests/*.js`
 - `data/` only where the feature needs a new key
 
-Add or update a check in `tests/verify_bundle.js` when behaviour changes, then run `npm test`. Never weaken a test to make it pass.
+Add or update a check in `tests/verify_bundle.js` when behaviour changes, then run `npm run test:feature`. Never weaken a test to make it pass.
 
 ## Rules
 - `CLAUDE.md` applies in full.

@@ -23,7 +23,7 @@
 - `description`은 문학적 설명만 담는다. 효과 문장은 `ui.js`(`skillText`, `EFF`, `potionText`)가 데이터에서 만든다. 특성·편의·서약은 `lore`(설명)와 `text`(효과)를 따로 둔다.
 - **Reward tier** `name,odds[floor],min,lift,color` + chest `glow` / shrine `cost,item,blessing` (`World.CHESTS`, `World.SHRINES`); fixtures keep the index in `tier`. Boss: `signatureDropId`, `World.BOSS_LOOT{signature,min,lift}`
 - **Armor** `id,name,slot(helm|chest|boots),rarity,stats{},visual{style,ramp},description`
-- **Accessory** `id,name,rarity,stats{},effects{},description`
+- **Accessory** `id,name,rarity,stats{},effects{},description` (무기와 방어구도 `effects{}`를 가질 수 있고 `G.effect(k)`가 장착한 것을 모두 더함)
 - **Potion** `id,name,rarity,maxCharges,heal,effect,description` · 런타임 `charges`
 - **Enemy** `id,name,role(vanguard|marksman|support|raider),floor,maxHp,maxPoise,defense,damage,moveSpeed,hitbox,attacks[],visual`
 - **Boss** [최초 프롬프트](design/ORIGINAL_PROMPT.md) 3장 [4]의 키 전체 + 런타임 `phase(1|2|3),hp,poise,state`

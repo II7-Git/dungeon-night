@@ -86,6 +86,25 @@
     }
   };
 
+  Object.assign(HELM, {
+    // mail hood under an iron cap
+    coif(F, h, k) {
+      F.lathe(h, [[-2.8, 5, 4.6], [-0.6, 4.1, 4.3], [3, 4.3, 4.5], [5.4, 4, 4.3]], k.metal, { seg: 24, cap: false, folds: 12, ridge: 0.05, shift: -0.5 }); F.ell(h, [0, 1.7, 3.1], [2.8, 3.2, 3.1], 'void', { tone: 0 }); F.lathe(h, [[4.6, 4.6, 4.9], [6.4, 3.9, 4.2], [8, 2.2, 2.5], [8.8, 0.2, 0.2]], k.trim, { seg: 22 }); F.lathe(h, [[4.2, 5.4, 5.6], [5, 4.6, 4.9]], k.trim, { cap: false, shift: 0.6 }); eyes(F, h, 4.8, 3.4, k.eye, 1.4);
+    },
+    // plague doctor: wide hat, long beak, round glass eyes
+    beak(F, h, k) {
+      F.ell(h, [0, 0, 3.4], [4, 4.3, 4.6], k.hood); F.ell(h, [0, 1.2, 3.2], [3.2, 3.5, 3.6], k.metal); F.path([[0, 4, 3], [0, 7, 2], [0, 9.6, -0.4]].map(q => M.ap(h, q)), 2, 0.3, k.metal, { shift: 0.6 }); for (const q of [1, -1]) { F.ell(h, [1.9 * q, 4.2, 4], [1.25, 0.6, 1.2], k.trim, { bias: 0.6 }); F.ell(h, [1.9 * q, 4.8, 4], [0.75, 0.5, 0.75], k.eye, { bias: 1.6, tone: 3, keep: 1 }); } F.lathe(h, [[5.8, 7.6, 7.4], [6.6, 7.2, 7]], k.hood, { seg: 24, capMat: k.hood }); F.lathe(h, [[6.4, 4, 4.1], [10, 3.5, 3.6], [10.6, 2.8, 2.9]], k.hood, { seg: 20 }); F.lathe(h, [[6.8, 4.2, 4.3], [7.7, 4.1, 4.2]], k.trim, { seg: 20, cap: false }); F.lathe(h, [[-2.4, 4.8, 4.4], [0, 4, 4.1]], k.hood, { cap: false });
+    },
+    // candles melted onto the crown of a great helm
+    candle(F, h, k) {
+      F.lathe(h, [[-2, 2.6, 3], [-0.6, 3.6, 4.2], [2.4, 4.4, 4.9], [6.6, 4.1, 4.6], [8, 3, 3.4]], k.metal, { seg: 20 }); slit(F, h, 4.4, 5, 4, 0.72, 1.05); eyes(F, h, 5, 4.2, k.eye, 1.6); F.ell(h, [0, 0, 7.4], [3.9, 4.2, 1.5], 'ivory'); for (const [x, y, u] of [[-2.4, 3, 5.4], [0.8, 4, 5], [3.4, 1.6, 4.8]]) F.cap(M.ap(h, [x, y, 7.4]), M.ap(h, [x * 1.12, y * 1.1, u]), 0.8, 0.5, 'ivory', { bias: 0.5 }); for (const [x, y, l] of [[0, 0.4, 4.2], [-2.5, 0.2, 2.8], [2.5, 0.2, 3.2]]) { F.cap(M.ap(h, [x, y, 7.6]), M.ap(h, [x, y, 7.6 + l]), 1.05, 0.95, 'ivory', { shift: 0.4 }); F.cap(M.ap(h, [x, y, 8.8 + l]), M.ap(h, [x, y, 11.2 + l]), 1, 0.15, 'glowGold', { bias: 0.6 }); }
+    },
+    // open war helm under a crown with broken points
+    crown(F, h, k) {
+      F.lathe(h, [[-0.8, 2.8, 3], [0.8, 3.6, 3.9], [3, 4.1, 4.4], [5.4, 3.9, 4.2], [7.4, 2.4, 2.8], [8, 0.2, 0.2]], k.metal, { seg: 24 }); visor(F, h, k.metal); slit(F, h, 3.9, 4.6, 3.6, 0.8, 1); eyes(F, h, 4.6, 3.8, k.eye, 1.5, 0.66); F.lathe(h, [[5.2, 4.5, 4.8], [7.2, 4.7, 5]], k.trim, { seg: 24, cap: false, inner: 'void' }); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI + 0.2, l = [4.6, 1.4, 4.2, 3.2, 0.8, 4.4, 2, 3.8][i]; F.cap(M.ap(h, [sin(a) * 4.6, cos(a) * 4.9, 6.8]), M.ap(h, [sin(a) * 5, cos(a) * 5.3, 7.2 + l]), 1.05, 0.3, k.trim, { shift: 0.4 }); } F.ell(h, [0, 5.1, 6.2], [0.8, 0.6, 0.8], 'glowRed', { bias: 1 });
+    }
+  });
+
   // ---------- outfits ----------
   const SETS = {
     plate: { metal: 'steel', trim: 'bronze', cloth: 'iron', sleeve: 'iron', hand: 'iron', cape: 'navy', eye: 'glowGold' },
@@ -93,20 +112,45 @@
     blood: { metal: 'blood', trim: 'gold', cloth: 'black', sleeve: 'black', hand: 'black', cape: 'crimson', eye: 'glowRed' },
     leather: { metal: 'leather', trim: 'bronze', cloth: 'black', sleeve: 'moss', hand: 'leather', cape: 'moss', eye: 'glowGold', light: true },
     gilded: { metal: 'gold', trim: 'ivory', cloth: 'leather', sleeve: 'leather', hand: 'bronze', cape: 'ivory', eye: 'glowGold' },
-    abyss: { metal: 'obsidian', trim: 'gold', cloth: 'black', sleeve: 'black', hand: 'obsidian', cape: 'violet', eye: 'glowViolet' }
+    abyss: { metal: 'obsidian', trim: 'gold', cloth: 'black', sleeve: 'black', hand: 'obsidian', cape: 'violet', eye: 'glowViolet' },
+    gambeson: { metal: 'bone', trim: 'leather', cloth: 'leather', sleeve: 'bone', hand: 'leather', cape: 'leather', eye: 'glowGold', light: true },
+    drowned: { metal: 'pale', trim: 'bronze', cloth: 'moss', sleeve: 'iron', hand: 'iron', cape: 'pale', eye: 'glowCyan' },
+    thorn: { metal: 'iron', trim: 'wood', cloth: 'moss', sleeve: 'black', hand: 'iron', cape: 'moss', eye: 'glowGreen' },
+    blackknight: { metal: 'dark', trim: 'blood', cloth: 'black', sleeve: 'black', hand: 'dark', cape: 'crimson', eye: 'glowRed' },
+    nightfall: { metal: DN.matFrom('#2a3558', 'metal', 0.1), trim: 'steel', cloth: 'black', sleeve: 'black', hand: 'obsidian', cape: 'black', eye: 'glowWhite' },
+    mail: { metal: 'iron', trim: 'steel', cape: 'leather', eye: 'glowGold' }, plague: { metal: 'bone', trim: 'bronze', cape: 'black', eye: 'glowGreen' }, wax: { metal: 'bronze', trim: 'iron', cape: 'ivory', eye: 'glowGold' }, fallen: { metal: 'dark', trim: 'gold', cape: 'crimson', eye: 'glowRed' },
+    bonewalk: { metal: 'bone' }, hunter: { metal: 'moss', light: true }, ember: { metal: 'iron' }, frost: { metal: 'pale' }
   };
-  function wield(F, J, look, side = 'R', dir = J.wdir) { if (!look) return; const b = WA.frame(F, J['ha' + side], dir, ['pistol', 'rifle', 'cannon', 'crossbow'].includes(look.style) ? [0, 0, 1] : ['scythe', 'kingblade'].includes(look.style) ? [1, 0.8, -0.2] : ['axe', 'bow', 'cleavers', 'katana'].includes(look.style) ? [0, 1, -0.4] : null); WA.draw(F, b, look.style === 'crossbow' ? { ...look, _side: V.norm(V.cross(dir, [0, 0, 1])) } : look); }
+  // What makes a suit more than a recoloured one: drawn over the shared plate
+  const DECK = {
+    gambeson(F, J) { const c = J.chest; for (const x of [-3, -1, 1, 3]) line(F, c, [[x, 4 - Math.abs(x) * 0.3, 7], [x, 4.7 - Math.abs(x) * 0.25, 4], [x * 0.9, 3.8 - Math.abs(x) * 0.2, 0.4]], 0.34, 'leather', { tone: 1 }); skirt(F, J, 'bone', 5, { folds: 9, ridge: 0.09 }); sweep(F, c, [[4.2, 2, 7], [0.6, 4.7, 4.4], [-3.6, 3, 1]], 0.7, 0.7, 'crimson', { bias: 0.8 }); },
+    drowned(F, J) { const c = J.chest; for (const q of [1, -1]) sweep(F, c, [[4.6 * q, 1.4, 7.8], [1.4 * q, 4.6, 5.2], [-3 * q, 3.6, 1.6]], 0.75, 0.75, 'iron', { bias: 0.8, shift: 0.6 }); for (const [x, y, u, r] of [[0, 4.9, 4.2, 1.3], [-3.4, 3.4, 5.8, 0.9], [2.9, 3.8, 2.6, 0.8]]) F.ell(c, [x, y, u], [r, r * 0.7, r], 'bronze', { bias: 0.9 }); tatters(F, J.pelvis, 4.6, 4.2, 0.6, 6, 'moss', 9); },
+    thorn(F, J, A, pads) { const c = J.chest; for (const [q, b] of [[1, pads[0]], [-1, pads[1]]]) spikes(F, b, q, [[[[0.6, 0.8, 1.6], [2.6, 1, 3.6], [3.2, 0.6, 6.4]], 1.15], [[[2, -0.6, 0.6], [4.6, -0.8, 1.6], [6, -0.6, 3.8]], 1], [[[0.4, 2, 0.6], [1.4, 4, 1.6], [1.8, 5, 3.4]], 0.9]], 'wood', { shift: 0.7 }); sweep(F, c, [[-4.6, 1.6, 7], [-1, 4.7, 5.8], [2.2, 4.7, 3.4], [-1.6, 4.3, 1.2]], 0.8, 0.6, 'wood', { bias: 0.8, shift: 0.5 }); for (const [x, u] of [[-2.4, 6], [1.4, 4.2], [0, 1.8]]) F.cap(M.ap(c, [x, 4.6, u]), M.ap(c, [x + 0.7, 6.6, u + 1.1]), 0.6, 0.1, 'bone', { bias: 0.6 }); },
+    // scorched plate that still burns inside; tall shoulder guards
+    blackknight(F, J, A, pads) { const c = J.chest; for (const [q, b] of [[1, pads[0]], [-1, pads[1]]]) { F.path([[2 * q, 2.6, -0.4], [2.7 * q, 1.2, 3.2], [2.7 * q, -1.4, 3.8], [1.6 * q, -3, 1.6]].map(p => M.ap(b, p)), 1.1, 0.9, 'dark', { shift: 0.9 }); F.path([[-0.4 * q, 3.1, -0.2], [1.6 * q, 2.8, -0.6]].map(p => M.ap(b, p)), 0.45, 0.35, 'glowRed', { bias: 1, tone: 2, keep: 1 }); } line(F, c, [[0, 4.8, 7], [-0.8, 5, 5], [0.7, 4.9, 3.4], [-0.2, 4.2, 1.2]], 0.55, 'glowRed', { bias: 1.1, tone: 2 }); line(F, c, [[0.7, 4.9, 5], [2.6, 4.2, 6]], 0.4, 'glowRed', { bias: 1.1, tone: 1 }); },
+    // a moonless night: feathered collar, a thin moon on the breast, stars in the cloak
+    nightfall(F, J, A, pads) { const c = J.chest, T = J.D.torso; for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.42 + PI, l = 4.8 - Math.abs(i - 4) * 0.35; F.path([M.ap(c, [sin(a) * 3.8, cos(a) * 3.6, T]), M.ap(c, [sin(a) * 5.4, cos(a) * 5, T + l * 0.6]), M.ap(c, [sin(a) * 6.4, cos(a) * 6, T + l])], 1.25, 0.2, 'black', { shift: i % 2 ? 0.8 : -0.2 }); } F.path(Array.from({ length: 8 }, (_, i) => { const a = 0.7 + i / 7 * 3.9; return M.ap(c, [cos(a) * 2, 4.9, 4.7 + sin(a) * 2]); }), 0.35, 0.5, 'glowWhite', { bias: 1.1, tone: 3, keep: 1 }); for (const b of pads) for (const [x, u] of [[-1, 0.4], [1.2, -0.6]]) F.ell(b, [x, 2.8, u], [0.35, 0.35, 0.35], 'glowBlue', { bias: 1.4, tone: 4, keep: 1 }); }
+  };
+  const SOLE = {
+    bonewalk(F, J) { for (const s of ['R', 'L']) for (const k of [0.3, 0.55, 0.8]) F.ell(M.at(M.id(), V.add(V.lerp(J['kn' + s], J['ft' + s], k), V.mul(J.toe, 1.5))), [0, 0, 0], [1.3, 0.7, 0.55], 'bone', { bias: 0.5, shift: 1 }); },
+    hunter(F, J) { for (const s of ['R', 'L']) { const a = J['kn' + s], b = J['ft' + s]; F.limb(V.lerp(a, b, 0.12), V.lerp(a, b, 0.38), [[0, 2.5], [1, 2]], 'leather', { cap: false, shift: 0.4 }); F.limb(V.lerp(a, b, 0.7), V.lerp(a, b, 0.8), [[0, 1.8], [1, 1.8]], 'bronze', { cap: false }); } },
+    ember(F, J) { for (const s of ['R', 'L']) { const f = J['ft' + s], t = J.toe; F.cap(V.add(f, V.add(V.mul(t, -1.2), [0, 0, -0.6])), V.add(f, V.add(V.mul(t, 2.8), [0, 0, -0.7])), 0.75, 0.6, 'glowRed', { tone: 3, bias: 0.8, keep: 1 }); F.cap(V.add(V.lerp(J['kn' + s], f, 0.3), V.mul(t, 1.7)), V.add(V.lerp(J['kn' + s], f, 0.8), V.mul(t, 1.4)), 0.45, 0.3, 'glowRed', { tone: 2, bias: 0.9, keep: 1 }); } },
+    frost(F, J) { for (const s of ['R', 'L']) { const p = V.lerp(J['kn' + s], J['ft' + s], 0.35), o = V.mul(M.id().r, s === 'R' ? 1 : -1); for (const [k, l] of [[0, 4], [1.6, 3], [3, 2.2]]) { const q = V.add(p, V.add(V.mul(o, 1.3), [0, 0, -k])); F.cap(q, V.add(q, V.add(V.mul(o, l * 0.55), [0, -0.4, l * 0.8])), 0.95, 0.1, 'glowBlue', { tone: 2 }); } } }
+  };
+
+  function wield(F, J, look, side = 'R', dir = J.wdir) { if (!look) return; const b = WA.frame(F, J['ha' + side], dir, ['pistol', 'rifle', 'cannon', 'crossbow', 'ballista'].includes(look.style) ? [0, 0, 1] : ['scythe', 'kingblade'].includes(look.style) ? [1, 0.8, -0.2] : ['axe', 'bow', 'cleavers', 'katana', 'warpick', 'claws', 'harp', 'twinflame', 'fangaxe'].includes(look.style) ? [0, 1, -0.4] : null); WA.draw(F, b, look.style === 'crossbow' || look.style === 'ballista' ? { ...look, _side: V.norm(V.cross(dir, [0, 0, 1])) } : look); }
 
   const OUTFIT = {
     knight(F, J, g) {
-      const A = SETS[g.armor] || SETS.plate, H = SETS[g.helmSet] || A, B = SETS[g.boots] || (DN.MAT[g.boots] ? { metal: g.boots } : A), c = J.chest, pv = J.pelvis, D = J.D, C = A.cape, S = A.metal, free = g.flask ? 'L' : null;
+      const A = SETS[g.armor] || SETS.plate, H = SETS[g.helmSet] || A, B = SETS[g.boots] || (DN.MAT[g.boots] ? { metal: g.boots } : A), c = J.chest, pv = J.pelvis, D = J.D, C = A.cape, S = A.metal, free = g.flask ? 'L' : null, pads = [];
       cape(F, J, C, { len: A.light ? 12 : 16.5, rows: 10, cols: 10, back: -1.3, tear: 4.6, fold: 1.8 }); legs(F, J, { ...A, metal: B.metal, light: B.light }, { g: 0.92 });
       F.lathe(M.at(pv, [0, 0, 1.2]), [[0, 3.9, 3.4], [-2, 4.6, 4], [-4, 5, 4.5]], A.cloth, { seg: 24, cap: false }); if (!A.light) for (const q of [1, -1]) F.lathe(M.mul(M.at(pv, [q * 3.5, 0.9, 0.4]), M.roll(-q * 0.25)), [[-4.4, 0.4, 0.7], [-3, 1.6, 2.4], [0.6, 1.3, 2.2]], S, { cap: false });
       panel(F, J, C, 1.9, 8.6, 1, 11, { d: 4.5, tear: 3, fold: 1.1 }); panel(F, J, C, 2.8, 8, -1, 14, { d: 4, tear: 3 }); chest(F, J, S); sweep(F, c, [[-4.2, 2.6, 4], [0, 4.6, 2.6], [4.2, 2.6, 4]], 0.4, 0.4, A.trim, { bias: 0.7, tone: 3 }); belt(F, J, 'leather', A.trim);
       if (A.light) sweep(F, c, [[-4.4, 1.6, 7.6], [0, 4.7, 5], [3.6, 3, 1]], 0.65, 0.65, 'black', { bias: 0.6 }); arms(F, J, { ...A, glove: S }, { g: 0.95, free }); if (A.light) for (const q of [1, -1]) F.ell(c, [q * (D.shW + 0.2), 0, D.torso + 0.2], [2.5, 2.6, 2], S);
-      else { pauldron(F, J, 1, 3.2, S, A.trim, 2); const b = pauldron(F, J, -1, 3.3, S, A.trim, 2); tatters(F, b, 2.8, 2.8, -1.4, 2.8, C, 5, -2.6, -0.1, 9); } collar(F, J, C); tatters(F, c, 4, 4.3, D.torso - 0.9, 1.3, C, 6, -1.4, 1.4, 7);
+      else { pads[0] = pauldron(F, J, 1, 3.2, S, A.trim, 2); const b = pads[1] = pauldron(F, J, -1, 3.3, S, A.trim, 2); tatters(F, b, 2.8, 2.8, -1.4, 2.8, C, 5, -2.6, -0.1, 9); } collar(F, J, C); tatters(F, c, 4, 4.3, D.torso - 0.9, 1.3, C, 6, -1.4, 1.4, 7);
+      if (DECK[g.armor]) DECK[g.armor](F, J, A, pads); if (SOLE[g.boots]) SOLE[g.boots](F, J);
       const s = { ...H, cape: C, hood: H.cape }; (HELM[g.helm] || HELM.sallet)(F, J.head, s, J); if (g.flask) { const b = M.aim(J.haL, M.dir(J.head, [0, -0.5, 1]), J.head.r); F.ell(b, [0, 0, 1.4], [1.6, 1.6, 1.7], 'blood', { bias: 1 }); F.cap(M.ap(b, [0, 0, 2.6]), M.ap(b, [0, 0, 4]), 0.6, 0.6, 'bone', { bias: 1 }); } wield(F, J, g.weapon);
-      if (!g.flask && g.weapon && g.weapon.style === 'cleavers') wield(F, J, g.weapon, 'L', V.norm(V.add(J.wdir, M.dir(J.chest, [-0.9, 0, 0]))));
+      if (!g.flask && g.weapon && ['cleavers', 'claws', 'twinflame'].includes(g.weapon.style)) wield(F, J, { ...g.weapon, off: true }, 'L', V.norm(V.add(J.wdir, M.dir(J.chest, [-0.9, 0, 0]))));
     },
     // Drowned legionary: corroded bronze over mail, a broken crest, a black iron tower shield
     shieldbearer(F, J, g) {
@@ -225,7 +269,7 @@
 
   function bake(s) {
     const k = KIND[s.kind], d = dirOf(s.facing), anim = s.anim || 'idle', N = FRAMES[anim] || 8, loop = LOOPS[anim], fi = loop ? Math.floor((s.t % 1 + 1) % 1 * N) : Math.min(N - 1, Math.floor(s.t * N)), t = loop ? fi / N : fi / (N - 1);
-    const g = s.gear || {}, wp = s.kind === 'knight' ? s.weapon : null, w = s.wings ? Math.round(s.wings * 6) / 6 : 0, key = [s.kind, d, anim, fi, g.helm, g.armor, g.boots, g.helmSet, wp && wp.style + wp.bladeColor + wp.accentColor + wp.trim, w, s.variant].join('|');
+    const g = s.gear || {}, wp = s.kind === 'knight' ? s.weapon : null, w = s.wings ? Math.round(s.wings * 6) / 6 : 0, key = [s.kind, d, anim, fi, g.helm, g.armor, g.boots, g.helmSet, wp && wp.style + wp.bladeColor + wp.accentColor + wp.trim + wp.lit, w, s.variant].join('|');
     return cache.get(key, () => {
       const a = d / DIRS * 2 * PI, hold = wp ? WA.HOLD[wp.style] || 'one' : k.hold, p = poseOf(k, anim, t, hold, wp ? wp.style : undefined), J = Rig.solve(p, k.dim, a), F = new Forge(...k.size, a, k.s), look = { ...(k.look || {}), ...(VARIANT[s.variant] || {}), helm: g.helm, armor: g.armor, boots: g.boots, helmSet: g.helmSet, weapon: wp, wings: w, flap: sin(t * 2 * PI), flask: anim === 'drink', raise: anim === 'cast' ? sin(t * PI) : 0 };
       if (s.kind !== 'knight' || !wp) look.weapon = wp; OUTFIT[s.kind](F, J, look); const b = F.finish();

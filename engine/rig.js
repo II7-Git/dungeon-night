@@ -34,6 +34,8 @@
     pistol: { ra: 1.0, rr: 6.4, rh: -1.4, wa: 0.35, we: -0.75, twist: 0.1, la: -0.95, lr: 6, lh: -1.4 },
     rifle: { rh: 1.4, wa: -0.75, we: -0.5, twist: 0.3 }, crossbow: { rh: 1.4, wa: -0.75, we: -0.5, twist: 0.3 }, cannon: { rh: 0.4, wa: -0.6, we: -0.42, twist: 0.3 }
   };
+  // Weapons that share the carry of their family
+  Object.assign(CARRY, { broken: CARRY.sword, shovel: UPRIGHT, mace: SHOULDER, warpick: SHOULDER, candelabra: UPRIGHT, claws: CARRY.cleavers, harp: { ...CARRY.bow, we: 1 }, chakram: CARRY.katana, ballista: CARRY.cannon, twinflame: CARRY.cleavers, trident: UPRIGHT, souleater: TRAIL, mythbreaker: TRAIL, fangaxe: { ...SHOULDER, grip: 0 } });
   // Keyed tracks: [time, ease-into, partial pose]
   const TRACK = {
     slash_right: [[0, 'io', {}], [0.26, 'raise', { ra: 1.75, rr: 6.4, rh: 4.6, wa: 2.5, we: 0.55, twist: 1.05, lean: 0.02, hip: 8.9, ry: -1.2, hy: -0.75, flow: 0.05, la: -0.2, lr: 6.5, lh: 3 }], [0.36, 'io', { ra: 1.8, wa: 2.65, we: 0.6, twist: 1.12, hip: 8.3, ry: -1.4 }], [0.56, 'hit', { ra: -0.75, rr: 7.6, rh: 1.2, wa: -1.75, we: -0.12, twist: -0.75, lean: 0.42, hip: 7.2, ry: 2.6, fry: 6.4, fly: -4.4, hy: 0.55, flow: 0.75, la: -1.9, lr: 6, lh: 1 }], [0.74, 'out', { ra: -0.95, wa: -2.15, we: -0.02, twist: -0.9, hip: 7, lean: 0.44, flow: 0.3 }], [1, 'io', {}]],

@@ -13,7 +13,7 @@ const row = (what, re) => { const l = doc.split('\n').find(q => q.startsWith('|'
 // ---------- the real game modules with drawing and sound stubbed out ----------
 const quiet = new Proxy({}, { get: () => () => ({}) }), store = {}, window = { DungeonNight: {}, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
 const ctx = vm.createContext({ window, console }), DN = window.DungeonNight, load = f => vm.runInContext(read(f), ctx, { filename: f });
-['data/art_palettes.js', 'engine/pixel.js', 'data/items.js', 'data/world.js', 'engine/core.js', 'engine/settings.js'].forEach(load); DN.Art = quiet; DN.Audio = quiet; ['game/dungeon.js', 'game/state.js', 'game/combat.js', 'game/ai.js'].forEach(load);
+['data/art_palettes.js', 'engine/pixel.js', 'data/items.js', 'data/world.js', 'engine/core.js', 'engine/settings.js'].forEach(load); DN.Art = quiet; DN.Audio = quiet; ['game/dungeon.js', 'game/state.js', 'game/combat.js', 'game/ai.js', 'game/boss_ai.js'].forEach(load);
 const W = DN.World, I = DN.Items, G = DN.Game, S = DN.state;
 
 // ---------- floors, enemies, bosses ----------

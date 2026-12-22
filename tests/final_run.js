@@ -18,7 +18,7 @@ async function drive(b, tag) {
   const begin = async () => { await p.goto(url); await nap(500); must((await st()).state === 'MENU', 'title'); must((await p.textContent('#modal')).includes('WASD'), 'title controls'); await p.click('[data-act=start]'); await nap(300); let s = await st(); must(s.state === 'HUB' && !s.ui.boss && !s.ui.event, 'hub'); const dir = Object.keys(s.doors).find(k => s.doors[k]), hub = s.room; await walk(...D4[dir][1](s)); await keys([D4[dir][0]]); await nap(900); await keys([]); s = await st(); must(s.room === hub, 'unarmed exit is sealed'); must((await p.textContent('#toastt')).includes('무구를 손에 쥐어야'), 'seal message'); const k = await p.evaluate(() => { const f = DungeonNight.state.currentRoom.fixtures.find(q => q.weaponId === 'wpn_ember_pistol'); return { x: f.x, y: f.y }; }); await walk(k.x, k.y + 36, q => q.focus === 'rack' && Math.abs(q.x - k.x) < 14); await p.keyboard.press('e'); await nap(200); s = await st(); must(s.run.w[0] === 'wpn_ember_pistol', 'weapon taken: ' + s.run.w); say('title, sealed door, weapon ok'); };
   return { p, err, st, nap, say, must, begin, toBoss, fight, weakenBoss, walk, pixels, diff, pass, D4, keys };
 }
-const DungeonFloors = 4;
+const { LAST_FLOOR: DungeonFloors } = (() => { const window = { DungeonNight: {} }; require('vm').runInNewContext(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'world.js'), 'utf8'), { window }); return window.DungeonNight.World; })();
 async function main(b) {
   const d = await drive(b, 'run'), { p, st, nap, say, must } = d; await d.begin();
   for (let f = 1; f <= DungeonFloors; f++) {

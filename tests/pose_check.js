@@ -10,6 +10,7 @@ const LIMIT = {
   float: 1.2,      // how far both feet may leave the ground outside jumps and rolls
   elbow: 28,       // smallest angle inside an elbow or knee
   wrist: 125,      // largest bend between the forearm and the weapon grip
+  bend: 150,       // the rig straightens a wrist past 120 degrees; a pose that asks for more than this is written wrong
   grip: 1.6,       // how far the second hand may be from the shaft it should hold
   body: 0.74,      // a hand closer to the spine or the head than this share of its radius is inside the body
   blade: 2.6,      // smallest distance between a weapon and the middle of the head
@@ -24,7 +25,7 @@ const LOOP = ['idle', 'aim', 'walk', 'kneel'], AIR = ['roll', 'death', 'overhead
 const seen = new Map(); let frames = 0; const list = process.argv.includes('--list');
 const fail = (who, rule, frame, value) => { const k = who + ' | ' + rule, q = seen.get(k) || { n: 0, worst: 0, at: '' }; q.n++; if (Math.abs(value) >= Math.abs(q.worst)) { q.worst = value; q.at = frame; } seen.set(k, q); if (list) console.log(k, frame, value.toFixed(2)); };
 
-const COMMON = ['idle', 'walk', 'hurt', 'kneel', 'death'], ALL = ['slash_right', 'slash_left', 'overhead_slam', 'thrust', 'cast'], USED = { shieldbearer: ['thrust', 'guard'], marksman: ['shoot'], acolyte: ['cast'], raider: ['slash_right', 'slash_left', 'overhead_slam'], merchant: [] }, HERO = ['roll', 'guard', 'drink', 'thrust', 'cast'];
+const COMMON = ['idle', 'walk', 'hurt', 'kneel', 'death'], ALL = ['slash_right', 'slash_left', 'overhead_slam', 'thrust', 'cast'], USED = { shieldbearer: ['thrust', 'guard'], marksman: ['aim', 'shoot'], acolyte: ['cast'], raider: ['slash_right', 'slash_left', 'overhead_slam'], merchant: [] }, HERO = ['roll', 'guard', 'drink', 'thrust', 'cast'];
 // Actions the game really plays for this body
 const uses = (kind, hold) => [...COMMON, ...(kind !== 'knight' ? USED[kind] || ALL : ['rifle', 'gun'].includes(hold) ? [...HERO, 'aim', 'shoot'] : hold === 'bow' ? [...HERO, 'aim', 'draw'] : [...HERO, 'slash_right', 'slash_left', 'overhead_slam'])];
 const cast = Object.keys(Art.KIND).filter(k => k !== 'knight').map(k => [k, Art.KIND[k].hold, k]); for (const w of Object.keys(WeaponArt.HOLD)) if (w !== 'bell') cast.push(['knight', WeaponArt.HOLD[w], 'knight/' + w, w]);
@@ -38,6 +39,7 @@ for (const [kind, hold, name, style] of cast) for (const anim of uses(kind, hold
       if (calm) { const c = M.ap(J.chest, [0, 0, D.torso * 0.6]), w = V.sub(J['ha' + s], c), x = V.dot(w, J.chest.r) / (4.4 * D.shW / 5.6), y = V.dot(w, J.chest.f) / 3.6, z = V.dot(w, J.chest.u) / (D.torso * 0.62), q = Math.hypot(x, y, z); if (q < LIMIT.body) fail(who, `hand ${s} inside the chest`, at, q); const hd = dist(J['ha' + s], M.ap(J.head, [0, 0, 3.6])) / 4.6; if (hd < LIMIT.body) fail(who, `hand ${s} inside the head`, at, hd); }
     }
     if (calm && !RANGED.includes(hold)) { const w = ang(V.sub(J.haR, J.elR), J.wdir); if (w > LIMIT.wrist) fail(who, 'wrist bent back', at, w); }
+    if (calm && J.bend && deg(J.bend) > LIMIT.bend) fail(who, 'pose asks for a broken wrist', at, deg(J.bend));
     if (J.p.grip > 0.99) { // below that the hand is travelling
       const d = V.sub(J.haL, J.haR), off = V.len(V.sub(d, V.mul(J.wdir, V.dot(d, J.wdir)))); if (off > LIMIT.grip) fail(who, 'second hand off the shaft', at, off); }
     if (calm) { const h = M.ap(J.head, [0, 0, 3.6]), d = toSeg(h, V.add(J.haR, V.mul(J.wdir, 2)), V.add(J.haR, V.mul(J.wdir, 11 * size))); if (d < LIMIT.blade) fail(who, 'weapon through the head', at, d); }

@@ -51,7 +51,7 @@
 | `Art.clearRoomArtCache()` | — |
 | `Art.icon(kind, opts)` | 도트 아이콘 캔버스 |
 
-- `anim`: `idle, walk, roll, slash_right, slash_left, overhead_slam, thrust, shoot, cast, guard, drink, hurt, kneel, death`. `t`는 `0..1` 진행률(루프 동작은 1주기).
+- `anim`: `idle, aim, walk, roll, slash_right, slash_left, overhead_slam, thrust, shoot, cast, guard, drink, hurt, kneel, death`. `t`는 `0..1` 진행률(루프 동작은 1주기).
 - `layer`: `"body"`(어둠 아래) / `"fx"`(어둠 위: 스미어·발광부) / 생략 시 둘 다.
 
 ## Part 2. 체크리스트 & 버그 로그
@@ -68,7 +68,7 @@
 | A-01 | 1-A | 투구 정수리가 얼굴을 가려 눈구멍이 안 보임 → 머리를 카메라 쪽으로 보정 | [FIXED] |
 | A-02 | 1-A | 구르기 중 몸이 접지선 아래로 꺼짐 → 웅크린 몸 중심으로 회전축 이동 | [FIXED] |
 | A-03 | 1-A | 측면 보행에서 망토가 선처럼 얇아짐 → 어깨를 감싸는 곡면과 주름 추가 | [FIXED] |
-| A-04 | 1-A | 정면·후면 자세에서 무기가 몸에 묻힘 → 방향별 무기 각도 보정 | [FIXED] |
+| A-04 | 1-A | 정면·후면 자세에서 무기가 몸에 묻힘 → 방향별 무기 각도 보정 → 이후 무기군별 드는 자세(`Rig.CARRY`)로 대체 | [FIXED] |
 | A-05 | 1-A | 합성 화면이 과하게 어두움 → 어둠 상한 0.50~0.55로 하향, 광원 반경 확대 | [FIXED] |
 | A-06 | 1-A | 보스 체력 바와 장비 슬롯 겹침 → 상단 중앙으로 이동 | [FIXED] |
 | A-07 | 1-A | 동전 아이콘 깨짐, 큰 무기 아이콘이 슬롯 밖으로 잘림 | [FIXED] |

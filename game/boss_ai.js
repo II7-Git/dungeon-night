@@ -6,7 +6,6 @@
 
   // ---------- shared pieces ----------
   // A warned area of any shape that strikes once
-  const strip = (b, shape, warn, dmg, o = {}) => S.zones.push({ kind: 'mark', owner: 'e', shape, x: shape.x, y: shape.y, r: 0, t: 0, warn, life: 0, color: o.color || glow(b), off: o.off, fn: () => { if (shape.k === 'line') S.zones.push({ kind: 'beam', x: shape.x, y: shape.y, a: shape.a, len: shape.len, w: shape.w * 0.7, t: 0, life: 0.22, color: o.color || glow(b), owner: 'fx' }); sfx(o.sound || 'swing'); if (dmg && C.inShape(shape, S.player.x, S.player.y - 8)) C.hurtPlayer(dmg, { x: shape.x, y: shape.y, parry: false }); } });
   // Rings from several places. Each bell waits until its ring would reach the player `gap` seconds after the one before, wherever the player has moved to
   const tolls = (b, from, gap, dmg) => { const v = 300 * G.mod('enemySpeed'), wait = q => { const p = me(); return Math.max(0.12, gap - Math.hypot(q.x - p.x, q.y - p.y) / v); }, toll = i => { const q = from[i], t = i ? wait(q) : 0.45; if (q.bell) S.zones.push({ kind: 'mark', owner: 'fx', x: q.x, y: q.y, r: 34, t: 0, warn: t, life: 0, color: glow(b), fn: null }); G.later(t, () => { if (!alive(b)) return; sfx('toll'); S.shake = Math.max(S.shake, 5); ring(b, { x: q.x, y: q.y, dmg, life: 2.1 }); if (from[i + 1]) { const p = me(); G.later(Math.hypot(q.x - p.x, q.y - p.y) / v, () => { if (alive(b)) toll(i + 1); }); } }); }; toll(0); };
 

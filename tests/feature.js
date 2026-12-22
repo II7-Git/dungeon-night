@@ -7,7 +7,7 @@ const args = process.argv.slice(2), list = args.includes('--list'), base = args.
 // bundle: groups of verify_bundle.js by the first word of their names; run: whole scripts.
 // Left out on purpose, so they run everything: engine/core.js, game/main.js, game/state.js, game/dungeon.js, game/combat.js (loop, stats, rooms and fighting that every group leans on)
 const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21', '22', '23', 'B'], MAP = [
-  [/^data\/items\.js$/, ['every', '05', '06', '09', '10', '11', '12', '15', '16', '18', '19', '22', '24', 'A', 'B', 'D', 'ui'], ['weapon_power', 'dodge_check']],
+  [/^data\/items\.js$/, ['every', 'text', '05', '06', '09', '10', '11', '12', '15', '16', '18', '19', '22', '24', 'A', 'B', 'D', 'ui'], ['weapon_power', 'dodge_check']],
   [/^data\/art_palettes\.js$/, ['every', ...BOSS, '17', '19', '24', 'ui'], []],
   [/^engine\/(actor_art|boss_art|rig|weapon_art)\.js$/, ['every', ...BOSS, '19', 'ui'], []],
   [/^engine\/(env_art|pixel|ui_art)\.js$/, ['every', ...BOSS, '01', '03', '13', '19', 'C', 'ui'], []],
@@ -15,7 +15,7 @@ const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21'
   [/^game\/ai\.js$/, ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', 'D'], ['dodge_check']],
   [/^game\/boss_ai\.js$/, [...BOSS, '12', '15', '16', '17'], ['dodge_check']],
   [/^game\/render\.js$/, ['every', ...BOSS, '13', '14', '17', '19', '24', 'ui'], []],
-  [/^(game\/ui\.js|src\/(style\.css|template\.html))$/, ['04', '06', '09', '12', '13', '14', '15', '17', '18', 'D', 'E', 'ui'], []],
+  [/^(game\/ui\.js|src\/(style\.css|template\.html))$/, ['text', '04', '06', '09', '12', '13', '14', '15', '17', '18', 'D', 'E', 'ui'], []],
   [/^docs\/design\/GAME_DESIGN\.md$/, [], ['weapon_power']], // its grade ranges are what the scores are held against
   [/^tests\/dodge_check\.js$/, [], ['dodge_check']], [/^tests\/weapon_power\.js$/, [], ['weapon_power']],
   // Rule, value and pose checks always run; the rest are tools that no check depends on, or are run by hand
@@ -25,7 +25,7 @@ const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21'
 // data/world.js holds every rule value of the game, so it is picked by the table that changed, not by the file.
 // A name that is not here (LAST_FLOOR, N, a new table) runs everything.
 // A line that declares several goes by its first name: SALVAGE_RATE with SHARD_RATE; LIMIT, LIMIT_RULE and CAP with Q
-const FOES = ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', 'D'], LORDS = [...FOES, '18', 'ui'], UPGRADES = ['05', '06', '11', '12', '14', '15', '16', '18', '24', 'D', 'E', 'ui'], OATHS = ['05', '06', '12', '15', '16', '18', '20', '24', 'E', 'ui'], ROOMS = ['03', '04', '15', '18', '24', 'D', 'ui'], VALUES = {
+const FOES = ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', 'D'], LORDS = [...FOES, '18', 'ui'], UPGRADES = ['text', '05', '06', '11', '12', '14', '15', '16', '18', '24', 'D', 'E', 'ui'], OATHS = ['text', '05', '06', '12', '15', '16', '18', '20', '24', 'E', 'ui'], ROOMS = ['03', '04', '15', '18', '24', 'D', 'ui'], VALUES = {
   ENEMIES: [FOES, []], SQUADS: [FOES, []], ELITE_MODS: [FOES, []], FLOOR_SCALE: [FOES, ['dodge_check']], BOSS_FLOOR: [FOES, ['dodge_check']], B: [LORDS, ['dodge_check']], BOSSES: [LORDS, ['dodge_check']], bossesOn: [LORDS, ['dodge_check']],
   S: [UPGRADES, ['weapon_power']], STATS: [UPGRADES, ['weapon_power']], T: [UPGRADES, ['weapon_power']], TRAITS: [UPGRADES, ['weapon_power']], UTILS: [UPGRADES, []], Q: [OATHS, []], COVENANTS: [OATHS, []], SHARD_RATE: [['07', '11', '12', '16', 'E'], []],
   BOSS_LOOT: [['15', '18', '24'], []], CHESTS: [ROOMS, []], SHRINES: [ROOMS, []], EVENTS: [['04', '13', '15', '18', 'D', 'ui'], []], ROOM_NAME: [['04', '13', '15', '18', 'D', 'ui'], []]

@@ -16,12 +16,12 @@
   const FLOOR_SCALE = { 1: { hp: 1, dmg: 1, poise: 1, defense: 1 }, 2: { hp: 1.5, dmg: 1.35, poise: 1.23, defense: 1.27 }, 3: { hp: 2, dmg: 1.75, poise: 1.47, defense: 1.53 }, 4: { hp: 2.5, dmg: 2.1, poise: 1.7, defense: 1.8 } };
   // A boss takes its strength from the floor it stands on, so every boss of a floor is held to the same standard
   const BOSS_FLOOR = { 1: { maxHp: 1050, maxPoise: 120, defense: 10, damage: 20 }, 2: { maxHp: 2000, maxPoise: 160, defense: 18, damage: 27 }, 3: { maxHp: 3100, maxPoise: 195, defense: 27, damage: 35 }, 4: { maxHp: 4320, maxPoise: 220, defense: 35, damage: 42 } };
-  const B = (id, kind, name, title, floors, glow, o) => ({ id, kind, name, title, floors, glow, phase2Line: '의식이 깊어진다', hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
+  const B = (id, kind, name, title, floors, glow, o) => ({ id, kind, name, title, floors, glow, hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
   // floors: where the boss can appear
   const BOSSES = [
-    B('boss_gravebearer', 'gravekeeper', '무덤을 짊어진 자, 오르반', '마지막 장례를 치르는 종지기', [1], '#5ce6d6', { moveSpeed: 84, ultimatePattern: 'funeral_knell', ultimateCooldown: 26, phase2EnvEffect: { torchColor: 'violet', glow: '#9444ec', ambientTint: 'rgba(16,10,40,0.58)', particle: '#a9fff0' }, phase1Patterns: ['bell_sweep', 'tomb_slam', 'ghost_toll', 'layered_toll'], phase2Patterns: ['double_bell_slam', 'grave_spikes', 'ghost_toll', 'layered_toll', 'bell_sweep', 'pillar_breaker_charge'], signatureDropId: 'wpn_funeral_bell' }),
+    B('boss_gravebearer', 'gravekeeper', '무덤을 짊어진 자, 오르반', '마지막 장례를 치르는 종지기', [1], '#5ce6d6', { phase2Line: '종소리가 그대의 이름을 부른다', moveSpeed: 84, ultimatePattern: 'funeral_knell', ultimateCooldown: 26, phase2EnvEffect: { torchColor: 'violet', glow: '#9444ec', ambientTint: 'rgba(16,10,40,0.58)', particle: '#a9fff0' }, phase1Patterns: ['bell_sweep', 'tomb_slam', 'ghost_toll', 'layered_toll'], phase2Patterns: ['double_bell_slam', 'grave_spikes', 'ghost_toll', 'layered_toll', 'bell_sweep', 'pillar_breaker_charge'], signatureDropId: 'wpn_funeral_bell' }),
     B('boss_embalmer', 'embalmer', '망자를 꿰는 자, 이졸트', '산 자의 수의를 짓는 장의사', [1], '#5ce6d6', { phase2Line: '바늘이 산 자의 살을 찾는다', moveSpeed: 98, ultimatePattern: 'shroud_rite', ultimateCooldown: 27, phase2EnvEffect: { torchColor: 'violet', glow: '#7a5cd8', ambientTint: 'rgba(14,10,36,0.58)', particle: '#e6d8b0' }, phase1Patterns: ['silent_stitch', 'shroud_sweep', 'needle_volley', 'needle_web'], phase2Patterns: ['silent_stitch', 'shroud_sweep', 'needle_volley', 'needle_web', 'needle_trail', 'spider_pounce'], signatureDropId: 'wpn_shroud_needle' }),
-    B('boss_crimson_prelate', 'archbishop', '핏빛 대주교 베르나딘', '네 손으로 기도하는 자', [2], '#ff5a5a', { moveSpeed: 110, ultimatePattern: 'crimson_mass', ultimateCooldown: 28, phase2EnvEffect: { torchColor: 'violet', glow: '#c0315a', ambientTint: 'rgba(40,4,24,0.56)', particle: '#ff5a5a' }, phase1Patterns: ['scythe_arc', 'blood_fan', 'blood_pools', 'blood_thorns'], phase2Patterns: ['scythe_boomerang', 'blood_thorns', 'crimson_rain', 'dash_reap', 'blood_fan', 'scythe_arc'], signatureDropId: 'wpn_crimson_reaper' }),
+    B('boss_crimson_prelate', 'archbishop', '핏빛 대주교 베르나딘', '네 손으로 기도하는 자', [2], '#ff5a5a', { phase2Line: '잔을 들라, 피의 미사가 시작된다', moveSpeed: 110, ultimatePattern: 'crimson_mass', ultimateCooldown: 28, phase2EnvEffect: { torchColor: 'violet', glow: '#c0315a', ambientTint: 'rgba(40,4,24,0.56)', particle: '#ff5a5a' }, phase1Patterns: ['scythe_arc', 'blood_fan', 'blood_pools', 'blood_thorns'], phase2Patterns: ['scythe_boomerang', 'blood_thorns', 'crimson_rain', 'dash_reap', 'blood_fan', 'scythe_arc'], signatureDropId: 'wpn_crimson_reaper' }),
     B('boss_countess', 'countess', '피를 마시는 백작부인, 로자벨', '식지 않는 잔의 주인', [2], '#ff5a5a', { phase2Line: '잔이 넘치고, 그림자가 일어선다', moveSpeed: 132, ultimatePattern: 'crimson_banquet', ultimateCooldown: 27, phase2EnvEffect: { torchColor: 'red', glow: '#d0304a', ambientTint: 'rgba(40,4,18,0.56)', particle: '#ff5a5a' }, phase1Patterns: ['rapier_flurry', 'crimson_step', 'wine_fan', 'waltz'], phase2Patterns: ['echo_flurry', 'echo_dance', 'blood_rose', 'wine_fan', 'waltz'], signatureDropId: 'wpn_countess_rapier' }),
     B('boss_fallen_saint', 'saint', '타락한 성녀, 에스텔라', '대답 없는 하늘에 기도하는 자', [3], '#ffe08a', { phase2Line: '하늘이 마침내 대답한다', moveSpeed: 104, ultimatePattern: 'last_prayer', ultimateCooldown: 29, phase2EnvEffect: { torchColor: 'gold', glow: '#ffcf4a', ambientTint: 'rgba(30,22,10,0.54)', particle: '#fff0c4' }, phase1Patterns: ['censer_swing', 'holy_rain', 'feather_storm', 'sweeping_light'], phase2Patterns: ['censer_swing', 'holy_rain', 'hanging_feathers', 'sweeping_light', 'bursting_star', 'descending_grace'], signatureDropId: 'wpn_fallen_grace' }),
     B('boss_blind_judge', 'judge', '눈먼 심판관, 오스발트', '죄의 무게를 듣는 자', [3], '#ffe08a', { phase2Line: '불이 꺼지고, 판결만 남는다', moveSpeed: 96, ultimatePattern: 'final_verdict', ultimateCooldown: 28, phase2EnvEffect: { torchColor: 'blue', glow: '#6f8fd8', ambientTint: 'rgba(6,8,20,0.68)', particle: '#c9d4f0' }, phase1Patterns: ['verdict_combo', 'headsman_rush', 'law_lines', 'listening_taps'], phase2Patterns: ['endless_sentence', 'snuffed_verdict', 'headsman_rush', 'law_lines', 'listening_taps', 'tilting_scales'], signatureDropId: 'wpn_blind_verdict' }),
@@ -35,22 +35,39 @@
   const bossesOn = floor => BOSSES.filter(b => b.floors.includes(floor));
   const S = (id, name, key, step, max, cost, fmt) => ({ id, name, key, step, max, cost, fmt });
   const STATS = [S('maxHp', '최대 체력', 'maxHp', 12, 8, 18, '+12'), S('maxStamina', '최대 스태미나', 'maxStamina', 8, 6, 16, '+8'), S('attackPower', '기본 공격력', 'attackPower', 0.8, 8, 24, '+8%'), S('defense', '기본 방어력', 'defense', 5, 6, 18, '+5'), S('moveSpeed', '이동 속도', 'moveSpeed', 6, 5, 20, '+6')];
-  const T = (id, name, cost, description, stats) => ({ id, name, cost, description, stats: stats || null });
-  const TRAITS = [T('unyielding', '불굴의 의지', 90, '런마다 한 번, 쓰러진 자리에서 체력 25%로 일어선다.'), T('spare_lantern', '여분의 등불', 80, '최대 목숨이 1 늘어난다.', { maxLives: 1 }), T('desperate_hunger', '사투의 갈망', 60, '체력이 35% 아래면 공격력이 25% 오른다.'), T('greedy_eye', '탐욕의 시선', 70, '전리품이 더 자주, 더 좋은 등급으로 떨어진다.'), T('keen_edge', '예리한 일격', 55, '치명타 확률이 8% 오른다.', { critChance: 0.08 }), T('fatal_verdict', '치명적 심판', 60, '치명타 배율이 0.35 오른다.', { critMult: 0.35 }), T('chosen_arms', '선별된 무구', 50, '시작 무기 하나가 희귀 등급으로 벼려진다.'), T('blood_drinker', '피의 흡수', 65, '적을 쓰러뜨리면 체력을 조금 되찾는다.'), T('still_mind', '명경지수', 70, '퍼펙트 패링과 회피의 판정이 너그러워진다.'), T('abyss_hunter', '심연 사냥꾼', 85, '보스와 정예에게 주는 피해가 15% 늘고 스킬이 15% 빨리 돌아온다.')];
-  const UTILS = [T('restock', '상인 재입고', 40, '상점마다 한 번, 골드로 물건을 바꿀 수 있다.'), T('extra_chalice', '여분의 성배', 45, '시작 물약의 횟수가 1 늘어난다.'), T('travel_funds', '여비 지원', 35, '60골드를 지니고 출정한다.'), T('dismantle', '무구 분해', 45, '바닥의 장비를 F로 분해해 피의 조각을 얻는다.')];
-  // Covenants are sworn in levels. `bonus` is the settlement bonus per level, `mod` the multiplier step per level, `text` the effect at a level
+  // lore: a line of flavour, text: what it does, in plain words
+  const T = (id, name, cost, lore, text, stats) => ({ id, name, cost, lore, text, stats: stats || null });
+  const TRAITS = [
+    T('unyielding', '불굴의 의지', 90, '무릎은 꺾여도 뜻은 꺾이지 않는다', '한 판에 한 번, 쓰러진 자리에서 체력 25%로 부활'),
+    T('spare_lantern', '여분의 등불', 80, '꺼진 불 곁에 새 불을 둔다', '최대 목숨 +1', { maxLives: 1 }),
+    T('desperate_hunger', '사투의 갈망', 60, '벼랑 끝에서야 칼이 웃는다', '체력 35% 이하에서 피해 +25%'),
+    T('greedy_eye', '탐욕의 시선', 70, '죽은 자의 주머니는 깊다', '전투 방의 전리품 확률과 등급 상승'),
+    T('keen_edge', '예리한 일격', 55, '칼끝은 틈을 기억한다', '치명타 확률 +8%', { critChance: 0.08 }),
+    T('fatal_verdict', '치명적 심판', 60, '급소에는 변명이 없다', '치명타 배율 +0.35', { critMult: 0.35 }),
+    T('chosen_arms', '선별된 무구', 50, '벼려진 쇠가 주인을 고른다', '시작 무기 하나를 희귀 등급으로 강화'),
+    T('blood_drinker', '피의 흡수', 65, '쓰러진 자의 온기를 거둔다', '적 처치 시 체력 3 회복'),
+    T('still_mind', '명경지수', 70, '고요한 물에는 칼도 비친다', '패링과 간파의 판정 시간 증가'),
+    T('abyss_hunter', '심연 사냥꾼', 85, '큰 짐승일수록 깊이 찔러라', '보스·정예에게 피해 +15%, 스킬 재사용 15% 가속')
+  ];
+  const UTILS = [
+    T('restock', '상인 재입고', 40, '돈 앞에서는 망자도 짐을 푼다', '상점마다 한 번, 골드로 물건 교체'),
+    T('extra_chalice', '여분의 성배', 45, '한 모금이 하루를 더 벌어 준다', '시작 물약 횟수 +1'),
+    T('travel_funds', '여비 지원', 35, '떠난 이들이 남긴 동전 몇 닢', '60골드를 지니고 출정'),
+    T('dismantle', '무구 분해', 45, '쇠에 밴 피를 도로 거둔다', '바닥의 장비를 [F]로 분해해 피의 조각 획득')
+  ];
+  // Covenants are sworn in levels. `bonus` is the settlement bonus per level, `mod` the multiplier step per level, `lore` a line of flavour, `text` the effect at a level
   const Q = (id, name, max, bonus, o) => ({ id, name, max, bonus, mod: {}, stats: null, ...o }), LIMIT = [0, 10, 8, 6.5, 5, 4], /* after the limit: a share of max health every few seconds; seconds left at least after a retry */ LIMIT_RULE = { grace: 60, every: 3, drain: 0.04 }, CAP = ['', '고유', '전설 이상', '영웅 이상', '희귀 이상'];
   const COVENANTS = [
-    Q('blood_frenzy', '피의 광기', 5, 0.08, { mod: { enemyDamage: 0.2 }, text: l => `적의 공격력이 ${l * 20}% 오른다.` }),
-    Q('iron_trial', '강철의 시련', 5, 0.08, { mod: { enemyHp: 0.2 }, text: l => `적과 보스의 체력과 체간이 ${l * 20}% 오른다.` }),
-    Q('swift_curse', '신속의 저주', 5, 0.06, { mod: { enemySpeed: 0.08 }, text: l => `적의 이동과 탄이 ${l * 8}% 빨라진다.` }),
-    Q('dry_chalice', '메마른 성배', 5, 0.05, { mod: { heal: -0.15 }, text: l => `물약 회복량이 ${l * 15}% 줄어든다.` }),
-    Q('last_sand', '꺼지는 모래', 5, 0.06, { limit: LIMIT, text: l => `한 층에 ${LIMIT[l]}분. 넘기면 체력이 계속 깎인다.` }),
-    Q('rusted_oath', '녹슨 맹세', 4, 0.06, { cap: 1, text: l => `${CAP[l]} 등급 무기가 나오지 않는다.` }),
-    Q('heavy_breath', '무거운 숨', 5, 0.05, { mod: { staminaRegen: -0.1 }, text: l => `스태미나 회복이 ${l * 10}% 느려진다.` }),
-    Q('dull_senses', '무뎌진 감각', 5, 0.05, { mod: { window: -0.12 }, text: l => `패링과 간파, 막은 직후 받아치기의 판정이 ${l * 12}% 짧아진다.` }),
-    Q('greed_toll', '탐욕의 통행세', 5, 0.03, { mod: { price: 0.3 }, text: l => `상점의 모든 값이 ${l * 30}% 오른다.` }),
-    Q('dim_lantern', '꺼져가는 등불', 2, 0.15, { stats: { maxLives: -1 }, text: l => `목숨이 ${l}개 줄어든다.` })
+    Q('blood_frenzy', '피의 광기', 5, 0.08, { lore: '저들도 피 냄새를 맡았다', mod: { enemyDamage: 0.2 }, text: l => `적 공격력 +${l * 20}%` }),
+    Q('iron_trial', '강철의 시련', 5, 0.08, { lore: '무른 적에게서는 배울 것이 없다', mod: { enemyHp: 0.2 }, text: l => `적과 보스의 체력, 체간 +${l * 20}%` }),
+    Q('swift_curse', '신속의 저주', 5, 0.06, { lore: '죽음이 걸음을 재촉한다', mod: { enemySpeed: 0.08 }, text: l => `적의 이동과 탄 속도 +${l * 8}%` }),
+    Q('dry_chalice', '메마른 성배', 5, 0.05, { lore: '잔은 비고 목은 탄다', mod: { heal: -0.15 }, text: l => `물약 회복량 -${l * 15}%` }),
+    Q('last_sand', '꺼지는 모래', 5, 0.06, { lore: '모래는 누구도 기다리지 않는다', limit: LIMIT, text: l => `한 층에 ${LIMIT[l]}분. 넘기면 체력이 계속 감소` }),
+    Q('rusted_oath', '녹슨 맹세', 4, 0.06, { lore: '이름난 칼은 모두 녹슬었다', cap: 1, text: l => `${CAP[l]} 등급 무기가 나오지 않음` }),
+    Q('heavy_breath', '무거운 숨', 5, 0.05, { lore: '숨마다 납이 섞인다', mod: { staminaRegen: -0.1 }, text: l => `스태미나 회복 속도 -${l * 10}%` }),
+    Q('dull_senses', '무뎌진 감각', 5, 0.05, { lore: '손끝이 한 박자 늦게 깨닫는다', mod: { window: -0.12 }, text: l => `패링, 간파, 막은 직후 받아치기 판정 -${l * 12}%` }),
+    Q('greed_toll', '탐욕의 통행세', 5, 0.03, { lore: '지나려거든 금을 바쳐라', mod: { price: 0.3 }, text: l => `상점 가격 +${l * 30}%` }),
+    Q('dim_lantern', '꺼져가는 등불', 2, 0.15, { lore: '남은 불씨를 제 손으로 끈다', stats: { maxLives: -1 }, text: l => `목숨 -${l}` })
   ];
   // Share of the raw shard value that is actually earned on each floor: quitting early pays little, going deep pays more
   const SHARD_RATE = { 1: 0.08, 2: 0.12, 3: 0.17, 4: 0.22 }, SALVAGE_RATE = { 1: 0.5, 2: 0.65, 3: 0.8, 4: 1 };
@@ -68,7 +85,7 @@
     { name: '굶주린 성소', odds: [0.3, 0.36, 0.39, 0.42], cost: 0.45, item: 0.75, blessing: 0.3, min: 2, lift: 2, color: '#ff5a4a' },
     { name: '울부짖는 성소', odds: [0.1, 0.14, 0.21, 0.28], cost: 0.7, item: 1, blessing: 0, min: 3, lift: 2, color: '#ff2f3f' }
   ];
-  const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '시간 안에 적을 모두 쓰러뜨려라', timer: 30 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 집행관을 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
-  const ROOM_NAME = { hub: '시작 거점', start: '층의 입구', combat: '전투의 방', elite: '정예의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
+  const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '모래가 다하기 전에 모두 쓰러뜨려라', timer: 30 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 집행관을 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
+  const ROOM_NAME = { hub: '등불이 남은 거처', start: '어둠의 어귀', combat: '망자의 방', elite: '집행관의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
   DN.World = { BOSS_LOOT, CHESTS, SHRINES, ENEMIES, SQUADS, ELITE_MODS, LAST_FLOOR, FLOOR_SCALE, BOSS_FLOOR, BOSSES, bossesOn, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
 })(window.DungeonNight = window.DungeonNight || {});

@@ -9,7 +9,8 @@
 
 ## 작업 방식 요약
 - 모든 작업은 `dev`에서 `feature/기능명`으로 분기하고 PR로 `dev`에 합친다. `dev`와 `main`에 직접 커밋하지 않는다.
-- CI와 `code-reviewer` 리뷰를 모두 통과하면 Claude가 `dev`에 병합한다.
+- 게임 변경은 CI와 `code-reviewer` 리뷰를 모두 통과하면 Claude가 `dev`에 병합한다.
+- 문서, `Package/`, 버전만 바뀌면 테스트와 리뷰 에이전트를 생략하고 Claude가 diff를 직접 확인한다.
 - `main` 반영과 버전 태그는 사용자가 그때마다 승인해야 한다.
 
 ## 명령

@@ -34,6 +34,7 @@
 - 층 수는 `W.LAST_FLOOR` 한 곳에서 정합니다. 보스의 체력, 체간, 방어, 공격력은 `W.BOSS_FLOOR[층]`, 나오는 층은 보스의 `floors`에 둡니다.
 - 보스는 층을 만들 때 별도의 난수로 정해 `room.bossId`에 저장합니다. 재도전해도 같은 보스가 나옵니다.
 - 보스의 공격은 `game/boss_ai.js`에 있습니다. 새 패턴은 `A.PATTERNS`, 궁극기는 `A.ULTIMATES`에 추가하고 `tests/dodge_check.js`를 통과시킵니다.
+- 여러 패턴을 잇는 긴 연계는 `chain`으로 만들고, 마지막에 반격할 빈틈(회복 시간)을 둡니다.
 - 바늘은 방의 부술 수 있는 물체(`solids`)입니다. 페이즈 전환, 처치, 재도전 때 `A.clearNeedles`로 치웁니다.
 - 새 층은 시작 방만 먼저 그리고 나머지는 들어갈 때 그립니다.
 - 처치 연출이 끝나면 보스를 `enemies`, `activeBoss`, `room.boss`에서 모두 제거합니다.

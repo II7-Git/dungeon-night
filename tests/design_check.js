@@ -17,9 +17,13 @@ const ctx = vm.createContext({ window, console }), DN = window.DungeonNight, loa
 const W = DN.World, I = DN.Items, G = DN.Game, S = DN.state;
 
 // ---------- floors, enemies, bosses ----------
-for (const f of [1, 2, 3]) { const r = row('floor ' + f, new RegExp(`^\\| ${f} \\| ${DN.THEME[f].name} \\|`)); if (r) { within(`floor ${f} enemy health scale`, W.FLOOR_SCALE[f].hp, range(r[2])); within(`floor ${f} enemy damage scale`, W.FLOOR_SCALE[f].dmg, range(r[3])); } }
-for (const f of [1, 2, 3]) { const b = W.BOSSES[f], r = row(b.name, new RegExp(`^\\| ${f} \\| ${b.name} \\|`)); if (!r) continue; const [hp, bars] = r[2].split('×'); same(`${b.name} health`, b.maxHp, num(hp)); same(`${b.name} health bars`, b.hasHiddenPhase ? 1 + b.hiddenPhaseHpRefill : 1, num(bars || 1)); }
-{ const m = find('second phase', /체력 (\d+)%의 2페이즈/); if (m) for (const f of [1, 2, 3]) { same(`boss ${f} second phase`, W.BOSSES[f].hasPhase2, true); same(`boss ${f} second phase threshold`, W.BOSSES[f].phase2Threshold, m[1] / 100); } }
+const FLOORS = Array.from({ length: W.LAST_FLOOR }, (_, i) => i + 1);
+for (const f of FLOORS) { const r = row('floor ' + f, new RegExp(`^\\| ${f} \\| ${DN.THEME[f].name} \\|`)); if (r) { within(`floor ${f} enemy health scale`, W.FLOOR_SCALE[f].hp, range(r[2])); within(`floor ${f} enemy damage scale`, W.FLOOR_SCALE[f].dmg, range(r[3])); } }
+for (const f of FLOORS) { const n = W.BOSS_FLOOR[f], r = row(`floor ${f} boss`, new RegExp(`^\\| ${f}층 보스 \\|`)); if (!r) continue; const [hp, bars] = r[1].split('×'); same(`floor ${f} boss health`, n.maxHp, num(hp)); same(`floor ${f} boss damage`, n.damage, num(r[2])); for (const b of W.bossesOn(f)) same(`${b.name} health bars`, b.hasHiddenPhase ? 1 + b.hiddenPhaseHpRefill : 1, num(bars || 1)); }
+// Every boss in the game is listed as ready, and every boss listed as ready is in the game
+for (const b of W.BOSSES) { const r = row(b.name, new RegExp(`^\\| ${b.name} \\|`)); if (r) { same(`${b.name} state`, r[2], '있음'); same(`${b.name} floor`, b.floors[0], num(r[1])); } }
+same('bosses marked as ready', W.BOSSES.length, (doc.match(/^\| [^|]+ \| \d \| 있음 \|/gm) || []).length);
+{ const m = find('second phase', /체력 (\d+)%의 2페이즈/); if (m) for (const b of W.BOSSES) { same(`${b.name} second phase`, b.hasPhase2, true); same(`${b.name} second phase threshold`, b.phase2Threshold, m[1] / 100); } }
 { const e = Object.values(W.ENEMIES), n = e.filter(q => q.kind !== 'elite'), m = find('elite health', /일반 적의 ([\d.~]+)배 체력/), s = find('shield', /정면 피해 (\d+)% 감소/); if (m) within('elite health against the average enemy', W.ENEMIES.elite.maxHp / (n.reduce((a, q) => a + q.maxHp, 0) / n.length), range(m[1])); if (s) same('shieldbearer reduction', W.ENEMIES.shieldbearer.shield, s[1] / 100); }
 
 // ---------- items ----------
@@ -29,7 +33,7 @@ for (const [what, re, list] of [['weapons', /^\| 무기 \| 2칸/, I.WEAPONS], ['
 // ---------- rewards ----------
 { const GRADE = { 희귀: 1, 영웅: 2, 고유: 3, 전설: 4 }, m = find('boss weapon', /(\d+)% 확률로 전용 무기, 나머지는 (..) 이상/), l = find('boss odds', /기본 확률보다 ([\d.]+)배씩/); if (m) { same('boss weapon chance', W.BOSS_LOOT.signature, m[1] / 100); same('boss lowest grade', W.BOSS_LOOT.min, GRADE[m[2]]); } if (l) same('boss lift', W.BOSS_LOOT.lift, num(l[1]));
   for (const t of [...W.CHESTS, ...W.SHRINES]) { const r = row(t.name, new RegExp(`^\\| ${t.name} \\|`)); if (!r) continue; same(`${t.name} odds`, t.odds.map(q => Math.round(q * 100)).join('·') + '%', r[1]); same(`${t.name} lowest grade`, t.min, GRADE[r[2]]); same(`${t.name} lift`, t.lift, num(r[3])); if (t.cost) { same(`${t.name} cost`, t.cost, num(r[4]) / 100); same(`${t.name} gear chance`, t.item, num(r[5]) / 100); same(`${t.name} blessing`, t.blessing, (num(r[6]) || 0) / 100); } }
-  for (const list of [W.CHESTS, W.SHRINES]) for (const f of [0, 1, 2]) within('tier odds add up', list.reduce((a, t) => a + t.odds[f], 0), [1, 1]); }
+  for (const list of [W.CHESTS, W.SHRINES]) for (const f of FLOORS.map(q => q - 1)) within('tier odds add up', list.reduce((a, t) => a + t.odds[f], 0), [1, 1]); }
 
 // ---------- altar and covenants ----------
 { const m = find('stat upgrades', /기본 강화 (\d+)종 \((\d+~\d+)단계/); if (m) { same('stat upgrades', W.STATS.length, num(m[1])); for (const s of W.STATS) within(`${s.name} levels`, s.max, range(m[2])); } }
@@ -39,7 +43,7 @@ for (const c of W.COVENANTS) {
   if (step && step[3]) same(`${c.name} step`, mods.length === 1 ? mods[0] : NaN, (step[1] === '-' ? -1 : 1) * step[2] / 100); else if (step) same(`${c.name} step`, (c.stats || {}).maxLives, (step[1] === '-' ? -1 : 1) * step[2]);
   else if (c.limit) same(`${c.name} minutes`, c.limit.slice(1).join('·'), (r[2].match(/[\d.]+(?:·[\d.]+)+/) || ['?'])[0]); else same(`${c.name} grade step`, c.cap, /한 단계씩/.test(r[2]) ? 1 : NaN);
 }
-{ const names = [...doc.matchAll(/^\| ([^|]+) \| \d+ \| /gm)].map(m => m[1].trim()), known = W.COVENANTS.map(c => c.name); for (const n of names) if (!/^\d+$/.test(n)) { checks++; if (!known.includes(n)) fails.push(`${n}: in the design but not in the game`); } }
+{ const names = [...doc.slice(doc.indexOf("### 피의 서약")).matchAll(/^\| ([^|]+) \| \d+ \| /gm)].map(m => m[1].trim()), known = W.COVENANTS.map(c => c.name); for (const n of names) if (!/^\d+$/.test(n)) { checks++; if (!known.includes(n)) fails.push(`${n}: in the design but not in the game`); } }
 
 // ---------- lives and retry ----------
 G.loadMeta(); G.newHub(1); { const m = find('lives', /목숨\(기본 (\d+)\)/), h = find('retry health', /최대 체력의 (\d+)%보다 낮으면/); if (m) same('starting lives', S.run.remainingLives, num(m[1])); if (h) { S.player.hp = 1; G.setCheckpoint(S.currentRoom); same('retry health', S.run.checkpoint.hp / S.stats.maxHp, h[1] / 100); } }
@@ -47,7 +51,7 @@ G.loadMeta(); G.newHub(1); { const m = find('lives', /목숨\(기본 (\d+)\)/), 
 // ---------- blood shards: clear every room of many runs through the real reward code ----------
 function clearRun(seed) {
   G.newHub(seed); G.equip(I.make('wpn_dawn_sword'), 0); G.depart();
-  for (const f of [1, 2, 3]) {
+  for (const f of FLOORS) {
     if (f > 1) G.transitionToFloor(f);
     const bossLast = [...S.dungeon.rooms].sort((x, y) => (x.type === 'boss') - (y.type === 'boss'));
     for (const r of bossLast) {

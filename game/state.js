@@ -78,7 +78,7 @@
   G.useDoorBlocked = () => { if (S.currentRoom.type === 'hub' && !S.run.weapons[0] && !(S.toast && S.toast.t > 0.5)) { G.say('무구를 손에 쥐어야 어둠으로 나아갈 수 있습니다', 2.4); sfx('deny'); } };
 
   // Atomic floor switch. Run data (gear, lives, shards, gold, covenants) is never touched here
-  G.requestFloor = n => { if (S.pendingFloor || n > 3) return false; S.pendingFloor = n; return true; };
+  G.requestFloor = n => { if (S.pendingFloor || n > W.LAST_FLOOR) return false; S.pendingFloor = n; return true; };
   G.transitionToFloor = n => {
     cleanFloor(); Art.clearRoomArtCache(); const p = S.player; p.act = null; p.buffer = null; Input.clear(); S.run.buffs = S.run.buffs.filter(b => !b.floorOnly);
     S.currentFloor = n; S.dungeon = D.generate(n, (Math.random() * 1e9) | 0); S.transitions++; S.run.floorT = G.floorLimit(); G.recalculateStats(); G.enterRoom(S.dungeon.startRoom); G.setCheckpoint(S.dungeon.startRoom); G.showBanner(`제${n}층 · ${DN.THEME[n].name}`, '#cfe3f5', 3); sfx('toll');
@@ -90,7 +90,7 @@
   G.pickup = (type, x, y, v) => S.pickups.push({ type, x, y, v, t: 0, vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 60 });
 
   // ---------- loot ----------
-  const WEIGHT = { 1: [50, 37, 12, 1, 0], 2: [20, 42, 28, 9, 1], 3: [5, 29, 38, 21, 7] };
+  const WEIGHT = { 1: [50, 37, 12, 1, 0], 2: [24, 42, 26, 7.5, 0.5], 3: [11, 36, 34, 15, 4], 4: [5, 29, 38, 21, 7] };
   G.rollItem = (o = {}) => { const w = [...WEIGHT[o.floor || S.currentFloor]]; if (G.trait('greedy_eye')) { w[0] *= 0.6; w[2] *= 1.3; w[3] *= 1.5; w[4] *= 1.5; } const min = o.min || 0; for (let i = 0; i < 5; i++) w[i] = i < min ? 0 : w[i] * Math.pow(o.lift || 1, i); let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < 4 && (r -= w[k]) > 0) k++; const slots = o.slots || ['weapon', 'weapon', 'weapon', 'helm', 'chest', 'boots', 'accessory', 'accessory', 'potion'], own = [...S.run.weapons, ...Object.values(S.run.armor), S.run.accessory, S.run.potion].filter(Boolean).map(i => i.id);
     for (let t = 0; t < 40; t++) { const sl = slots[Math.floor(Math.random() * slots.length)], rank = Math.min(Math.max(min, k), sl === 'weapon' ? G.weaponCap() : 4), c = I.ALL.filter(i => i.slot === sl && i.rarity === I.RANK[rank] && !i.bossOnly && !i.starter && !own.includes(i.id) && !(o.not || []).includes(i.id)); if (c.length) return I.make(c[Math.floor(Math.random() * c.length)].id); if (t === 20) k = Math.max(min, k - 1); } return I.make('acc_oak_ring'); };
   G.bossItem = id => { const it = I.make(id); return it.slot === 'weapon' && I.RANK.indexOf(it.rarity) > G.weaponCap() ? G.rollItem({ slots: ['weapon'], min: 4 }) : it; };
@@ -142,7 +142,7 @@
     let n = 4 + f * 2; if (room.eventType === 'time_attack' && won) { n += 14 + 5 * f; G.drop(G.rollItem({ min: 2 }), cx, cy); G.say('시련을 이겨냈다', 2); } else if (room.eventType === 'double_elite') { n += 24 + 6 * f; G.say('두 집행관이 쓰러졌다', 2); } else if (room.type === 'combat' && Math.random() < (G.trait('greedy_eye') ? 0.7 : 0.5)) G.drop(G.rollItem(), cx, cy); const got = G.earnShards(n); if (got) G.text(S.player.x, S.player.y - 96, `피의 조각 +${got}`, '#ff7a6b'); sfx('door'); S.zones = S.zones.filter(z => z.owner === 'p'); S.projs.sweep(q => q.owner === 'p'); };
   G.finishBoss = b => { // end of the death sequence: the body leaves every list and only the floor stain remains
     const room = S.currentRoom, f = S.currentFloor; S.enemies = S.enemies.filter(e => e !== b); S.activeBoss = null; room.boss = null; room.cleared = true; S.ult = null; S.run.kills++; S.zones.length = 0; S.projs.clear(); Art.stampDecal(room, { kind: 'blood', x: b.x, y: b.y, seed: 9 }); Art.stampDecal(room, { kind: 'scorch', x: b.x, y: b.y, seed: 4 }); G.text(b.x, b.y - 120, `피의 조각 +${G.earnShards(35 + 40 * f)}`, '#ff7a6b', 18); G.pickup('gold', b.x, b.y, 50 + 30 * f);
-    if (f < 3) { const cx = room.w / 2, cy = room.h / 2, q = findSafePlacement(room, cx, cy, 72, { half: 30, tag: 'portal' }); room.portal = { kind: 'portal', x: q.x, y: q.y, used: false, floor: f, t: 0 }; G.drop(G.bossWeapon(b.def.signatureDropId), cx - 130, cy + 60); G.drop(G.rollItem({ min: W.BOSS_LOOT.min, lift: W.BOSS_LOOT.lift, slots: ['chest', 'helm', 'boots', 'accessory'] }), cx + 130, cy + 60); sfx('portal'); }
+    if (f < W.LAST_FLOOR) { const cx = room.w / 2, cy = room.h / 2, q = findSafePlacement(room, cx, cy, 72, { half: 30, tag: 'portal' }); room.portal = { kind: 'portal', x: q.x, y: q.y, used: false, floor: f, t: 0 }; G.drop(G.bossWeapon(b.def.signatureDropId), cx - 130, cy + 60); G.drop(G.rollItem({ min: W.BOSS_LOOT.min, lift: W.BOSS_LOOT.lift, slots: ['chest', 'helm', 'boots', 'accessory'] }), cx + 130, cy + 60); sfx('portal'); }
     else { G.drop(G.bossWeapon(b.def.signatureDropId), b.x, b.y); S.state = 'GAME_CLEAR'; S.clearT = 0; }
   };
   G.heal = (v, quiet) => { const p = S.player; if (p.dead) return; const h = Math.min(S.stats.maxHp - p.hp, v); if (h <= 0) return; p.hp += h; if (!quiet || h >= 3) G.text(p.x, p.y - 84, '+' + Math.round(h), '#84e36b'); };

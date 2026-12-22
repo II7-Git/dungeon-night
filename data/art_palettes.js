@@ -28,7 +28,8 @@
     // stone per floor
     stone1: R('#080b10 #121920 #202a32 #35424b #546269 #87949a'),
     stone2: R('#0b0608 #1b1113 #301e1f #4b302e #6f4b44 #9f7869'),
-    stone3: R('#060609 #12111a #201d2a #332e41 #50495e #7c738a'),
+    stone3: R('#080a10 #161b25 #2a313d #465060 #6f7a86 #a9b1b3'),
+    stone4: R('#060609 #12111a #201d2a #332e41 #50495e #7c738a'),
     horn: R('#0a080b #1e191d #3b3237 #625557 #918176 #c8baa4'),
     clay: R('#0e0709 #28161a #4a2a26 #714636 #9e6d4e #cb9f78'),
     // emissive
@@ -41,9 +42,11 @@
     glowWhite: R('#6b7a99 #a3b2c9 #d3dde8 #eef4f6 #ffffff #ffffff', 'glow')
   };
   DN.THEME = {
-    1: { name: '잊혀진 지하묘지', stone: 'stone1', flame: 'cyan', glow: '#2fd0c8', accent: '#5ce6d6', ambient: 'rgba(5,10,20,0.52)', banner: 'navy', stain: ['#1e3a33', '#28483a'], mortar: '#070b12' },
-    2: { name: '핏빛 제단', stone: 'stone2', flame: 'red', glow: '#f0503a', accent: '#ff8a5c', ambient: 'rgba(16,4,9,0.50)', banner: 'crimson', stain: ['#3d0b16', '#541019'], mortar: '#0c0509' },
-    3: { name: '심연의 왕좌', stone: 'stone3', flame: 'gold', glow: '#f0b040', accent: '#c07dff', ambient: 'rgba(7,4,16,0.55)', banner: 'violet', stain: ['#2b1450', '#3a1c66'], mortar: '#05040a' }
+    // foe: colour of enemy magic, eyes and shots
+    1: { name: '잊혀진 지하묘지', stone: 'stone1', flame: 'cyan', glow: '#2fd0c8', accent: '#5ce6d6', foe: '#5ce6d6', ambient: 'rgba(5,10,20,0.52)', banner: 'navy', stain: ['#1e3a33', '#28483a'], mortar: '#070b12' },
+    2: { name: '핏빛 제단', stone: 'stone2', flame: 'red', glow: '#f0503a', accent: '#ff8a5c', foe: '#ff6b5a', ambient: 'rgba(16,4,9,0.50)', banner: 'crimson', stain: ['#3d0b16', '#541019'], mortar: '#0c0509' },
+    3: { name: '빛을 잃은 성당', stone: 'stone3', flame: 'blue', glow: '#7dbdf0', accent: '#bfe0ff', foe: '#ffe08a', ambient: 'rgba(6,10,22,0.54)', banner: 'ivory', stain: ['#1a2233', '#262b3c'], mortar: '#070910', windows: true },
+    4: { name: '심연의 왕좌', stone: 'stone4', flame: 'gold', glow: '#f0b040', accent: '#c07dff', foe: '#c07dff', ambient: 'rgba(7,4,16,0.55)', banner: 'violet', stain: ['#2b1450', '#3a1c66'], mortar: '#05040a' }
   };
   DN.RARITY = { Common: '#a8a8b0', Rare: '#4f9dff', Epic: '#b066ff', Unique: '#ffc53d', Legendary: '#ff4d4d' };
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));

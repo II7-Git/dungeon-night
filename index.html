@@ -82,7 +82,8 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     // stone per floor
     stone1: R('#080b10 #121920 #202a32 #35424b #546269 #87949a'),
     stone2: R('#0b0608 #1b1113 #301e1f #4b302e #6f4b44 #9f7869'),
-    stone3: R('#060609 #12111a #201d2a #332e41 #50495e #7c738a'),
+    stone3: R('#080a10 #161b25 #2a313d #465060 #6f7a86 #a9b1b3'),
+    stone4: R('#060609 #12111a #201d2a #332e41 #50495e #7c738a'),
     horn: R('#0a080b #1e191d #3b3237 #625557 #918176 #c8baa4'),
     clay: R('#0e0709 #28161a #4a2a26 #714636 #9e6d4e #cb9f78'),
     // emissive
@@ -95,9 +96,11 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     glowWhite: R('#6b7a99 #a3b2c9 #d3dde8 #eef4f6 #ffffff #ffffff', 'glow')
   };
   DN.THEME = {
-    1: { name: '잊혀진 지하묘지', stone: 'stone1', flame: 'cyan', glow: '#2fd0c8', accent: '#5ce6d6', ambient: 'rgba(5,10,20,0.52)', banner: 'navy', stain: ['#1e3a33', '#28483a'], mortar: '#070b12' },
-    2: { name: '핏빛 제단', stone: 'stone2', flame: 'red', glow: '#f0503a', accent: '#ff8a5c', ambient: 'rgba(16,4,9,0.50)', banner: 'crimson', stain: ['#3d0b16', '#541019'], mortar: '#0c0509' },
-    3: { name: '심연의 왕좌', stone: 'stone3', flame: 'gold', glow: '#f0b040', accent: '#c07dff', ambient: 'rgba(7,4,16,0.55)', banner: 'violet', stain: ['#2b1450', '#3a1c66'], mortar: '#05040a' }
+    // foe: colour of enemy magic, eyes and shots
+    1: { name: '잊혀진 지하묘지', stone: 'stone1', flame: 'cyan', glow: '#2fd0c8', accent: '#5ce6d6', foe: '#5ce6d6', ambient: 'rgba(5,10,20,0.52)', banner: 'navy', stain: ['#1e3a33', '#28483a'], mortar: '#070b12' },
+    2: { name: '핏빛 제단', stone: 'stone2', flame: 'red', glow: '#f0503a', accent: '#ff8a5c', foe: '#ff6b5a', ambient: 'rgba(16,4,9,0.50)', banner: 'crimson', stain: ['#3d0b16', '#541019'], mortar: '#0c0509' },
+    3: { name: '빛을 잃은 성당', stone: 'stone3', flame: 'blue', glow: '#7dbdf0', accent: '#bfe0ff', foe: '#ffe08a', ambient: 'rgba(6,10,22,0.54)', banner: 'ivory', stain: ['#1a2233', '#262b3c'], mortar: '#070910', windows: true },
+    4: { name: '심연의 왕좌', stone: 'stone4', flame: 'gold', glow: '#f0b040', accent: '#c07dff', foe: '#c07dff', ambient: 'rgba(7,4,16,0.55)', banner: 'violet', stain: ['#2b1450', '#3a1c66'], mortar: '#05040a' }
   };
   DN.RARITY = { Common: '#a8a8b0', Rare: '#4f9dff', Epic: '#b066ff', Unique: '#ffc53d', Legendary: '#ff4d4d' };
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));
@@ -635,18 +638,18 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   }
 
   // ---------- registry ----------
-  const G1 = { eye: 'glowCyan', glow: '#22b8b8' }, G2 = { eye: 'glowRed', glow: '#dc2626' }, G3 = { eye: 'glowViolet', glow: '#9444ec' };
+  const G1 = { eye: 'glowCyan', glow: '#22b8b8' }, G2 = { eye: 'glowRed', glow: '#dc2626' }, G3 = { eye: 'glowGold', glow: '#eb9b1f' }, G4 = { eye: 'glowViolet', glow: '#9444ec' };
   const KIND = {
     knight: { size: [150, 130, 75, 88], s: 1, hold: 'one', hb: [28, 24], shadow: 9 },
     shieldbearer: { size: [150, 130, 75, 88], s: 1.02, hold: 'shield', hb: [34, 28], shadow: 11, dim: { shW: 6 }, look: G1, tw: { we: 0.8, wa: 0.4 } },
     marksman: { size: [130, 120, 65, 80], s: 0.94, hold: 'rifle', carry: 'crossbow', hb: [28, 24], shadow: 8, dim: { shW: 4.8 }, look: { ...G1 } },
-    acolyte: { size: [130, 130, 65, 90], s: 0.94, hold: 'staff', hb: [28, 24], shadow: 9, dim: { shW: 4.8 }, look: { ...G3 }, tw: { ra: 1.25, rr: 8.4, wa: 1.5, we: 1.4 } },
+    acolyte: { size: [130, 130, 65, 90], s: 0.94, hold: 'staff', hb: [28, 24], shadow: 9, dim: { shW: 4.8 }, look: { ...G4 }, tw: { ra: 1.25, rr: 8.4, wa: 1.5, we: 1.4 } },
     raider: { size: [140, 120, 70, 80], s: 1.04, hold: 'dual', carry: 'cleavers', hb: [32, 26], shadow: 10, dim: { shW: 6 }, look: G2, tw: { lean: 0.4, hip: 7.6 } },
-    elite: { size: [200, 180, 100, 122], s: 1.32, hold: 'two', carry: 'greataxe', hb: [44, 36], shadow: 15, dim: { shW: 6.4, arm: 5.9, fore: 5.7 }, look: G3 },
+    elite: { size: [200, 180, 100, 122], s: 1.32, hold: 'two', carry: 'greataxe', hb: [44, 36], shadow: 15, dim: { shW: 6.4, arm: 5.9, fore: 5.7 }, look: G4 },
     merchant: { size: [140, 130, 70, 92], s: 1.04, hold: 'one', hb: [44, 30], shadow: 13, tw: { lean: 0.5, hip: 7.4, ra: 0.5, rr: 6, rh: 3, la: -0.5, lr: 6, lh: 0 } },
     gravekeeper: { size: [260, 230, 130, 160], s: 2.02, hold: 'two', hb: [64, 64], shadow: 27, dim: { shW: 6.8, arm: 6, fore: 6 }, look: G1, tw: { lean: 0.5, hip: 8, we: 0.42, wa: 0.95, grip: 0, ra: 1.05, rr: 7.4 }, slow: 1 },
     archbishop: { size: [270, 260, 135, 188], s: 1.94, hold: 'pole', hb: [64, 64], shadow: 24, dim: { shW: 5.8, arm: 6, fore: 6 }, look: G2, tw: { hip: 13, lean: 0.06, grip: 0, ra: 1.35, rr: 9, we: 1.3, wa: 1.5, la: -1.1, lr: 8.4, lh: 3 }, hover: 1 },
-    sovereign: { size: [330, 280, 165, 190], s: 1.66, hold: 'pole', hb: [64, 64], shadow: 28, dim: { torso: 10.4, shW: 7.4, arm: 7, fore: 6.8, thigh: 7.4, shin: 7.8, neck: 12.9, leg: 1.55, hipW: 2.9, stance: 1.2 }, look: G3, tw: { grip: 0, ra: 1.3, rr: 8, we: 1.3, wa: 1.5, la: -1.3, lr: 7.4, lh: -2.2, lean: 0.12 } }
+    sovereign: { size: [330, 280, 165, 190], s: 1.66, hold: 'pole', hb: [64, 64], shadow: 28, dim: { torso: 10.4, shW: 7.4, arm: 7, fore: 6.8, thigh: 7.4, shin: 7.8, neck: 12.9, leg: 1.55, hipW: 2.9, stance: 1.2 }, look: G4, tw: { grip: 0, ra: 1.3, rr: 8, we: 1.3, wa: 1.5, la: -1.3, lr: 7.4, lh: -2.2, lean: 0.12 } }
   };
   const cache = new DN.LRU(2600), smearSpan = 0.13, DIRS = 16;
   const dirOf = f => ((Math.round(f / (2 * PI) * DIRS) % DIRS) + DIRS) % DIRS;
@@ -672,7 +675,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
       const wl = s.kind === 'knight' ? (wp ? WA.LEN[wp.style] : 0) : { shieldbearer: 24, raider: 13, elite: 24, gravekeeper: 22, archbishop: 23, sovereign: 30.5 }[s.kind] || 0; b.smear = smear(k, { anim, a, wl, weapon: wp, glow: s.kind === 'knight' ? null : w ? '#ff5a36' : look.glow }, F, hold, t); F.free(); return b;
     });
   }
-  const VARIANT = { f1: G1, f2: { ...G2, cloth: 'crimson' }, f3: { ...G3, cloth: 'violet' } };
+  const VARIANT = { f1: G1, f2: { ...G2, cloth: 'crimson' }, f3: { ...G3, cloth: 'ivory' }, f4: { ...G4, cloth: 'violet' } };
 
   const shadows = {};
   function shadow(r) { return shadows[r] || (shadows[r] = (() => { const h = Math.max(3, Math.round(r * 0.42)), P = new DN.Pix(r * 2 + 2, h * 2 + 2); for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const q = Math.hypot((x + 0.5 - r - 1) / r, (y + 0.5 - h - 1) / h); if (q <= 1) P.px(x, y, '#030208', q < 0.72 ? 150 : 90); } return P.toCanvas(); })()); }
@@ -694,7 +697,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   'use strict';
   const { V, M, Pix, Forge, noise, hash2, rng, rgb, makeCanvas, blit, LRU } = DN, PI = Math.PI, sin = Math.sin, cos = Math.cos, I = M.id();
   const T = 16, WALL = 46; // art pixels: tile grid and wall face height
-  const FLAME = { cyan: 'glowCyan', red: 'glowRed', gold: 'glowGold', violet: 'glowViolet', white: 'glowWhite', green: 'glowGreen' };
+  const FLAME = { cyan: 'glowCyan', blue: 'glowBlue', red: 'glowRed', gold: 'glowGold', violet: 'glowViolet', white: 'glowWhite', green: 'glowGreen' };
   const cache = new LRU(900);
 
   // ---------- fire: looping noise carved by a teardrop, quantised to 5 tones ----------
@@ -785,7 +788,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   function bakeProp(s) { return cache.get(`pr${s.kind}${s.floor || 1}${s.open ? 1 : 0}${s.tier || 0}${s.kind === 'shrine' && s.off ? 'x' : ''}`, () => { const z = PSIZE[s.kind] || [64, 64, 48], F = new Forge(z[0], z[1], z[0] >> 1, z[2], PI / 2); /* face the viewer: mirror r so +r is screen right */ F.A = F.A.map(r => [-r[0], r[1], r[2]]); PROP[s.kind](F, s); const b = F.finish(); F.free(); return b; }); }
 
   function portal(ctx, s) {
-    const px = s.px || DN.PX, f = Math.floor((s.time || 0) * 12) % 24, ramp = DN.MAT[{ 1: 'glowRed', 2: 'glowViolet', 3: 'glowGold' }[s.floor || 1]].ramp;
+    const px = s.px || DN.PX, f = Math.floor((s.time || 0) * 12) % 24, ramp = DN.MAT[{ 1: 'glowRed', 2: 'glowBlue', 3: 'glowViolet' }[s.floor || 1]].ramp;
     const b = cache.get(`po${f}${s.floor}`, () => { const w = 44, h = 58, P = new Pix(w, h), cx = 22, cy = 30, t = f / 24; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (x + 0.5 - cx) / 17, dy = (y + 0.5 - cy) / 25, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (d > 1.12) continue; const sw = sin(a * 3 + d * 9 - t * 2 * PI * 3), rim = d > 0.86; if (rim) { if (d < 1.0 + 0.09 * sin(a * 8 + t * 2 * PI * 2)) P.px(x, y, ramp[d < 0.92 ? 5 : d < 1 ? 3 : 1]); } else P.px(x, y, sw > 0.72 ? ramp[3] : sw > 0.3 ? ramp[1] : d < 0.25 ? '#08040f' : ramp[0]); } return P.toCanvas(); });
     blit(ctx, b, 22, 54, s.x, s.y, px, s.alpha);
   }
@@ -821,6 +824,10 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   function archNiche(P, cx, y0, h, th, kind, seed) { // gothic pointed recess, window or door
     const st = DN.MAT[th.stone].ramp, hw = kind === 'door' ? 15 : 9, top = y0 + (kind === 'door' ? 5 : 8), bot = y0 + h - (kind === 'door' ? 0 : 7); const inside = (x, y, g) => { const dx = Math.abs(x - cx) - g, sp = top + hw * 1.25; if (y > sp) return dx < hw; const k = (sp - y) / (hw * 1.35); return y >= top - g && dx < hw * Math.sqrt(Math.max(0, 1 - k * k * 0.9)) * (1 - k * 0.12); };
     for (let y = y0; y < bot; y++) for (let x = cx - hw - 5; x <= cx + hw + 5; x++) { if (inside(x, y, 0)) { const v = (y - top) / (bot - top); P.px(x, y, kind === 'door' ? (v > 0.75 ? shade(st[0], -0.2) : '#050409') : v < 0.25 ? '#050409' : shade(st[0], -0.35)); } else if (inside(x, y, 3.4) && y > y0 + 1) { const e = inside(x, y, 1.2); P.px(x, y, st[e ? 2 : x < cx ? 5 : 4]); if (hash2(x >> 2, y >> 2, seed) < 0.2) P.px(x, y, st[3]); } }
+    if (kind === 'glass') { // a broken stained window with cold light behind it
+      const C = [['#16294a', '#274a7c', '#6fa6d8'], ['#33191f', '#6a2a33', '#b5594f'], ['#3a2a14', '#7a5a24', '#d8b45c'], ['#1a2f2c', '#2f5a52', '#7fb0a0']], R = rng(seed + cx), hole = [cx - 4 + R() * 8, top + 9 + R() * 12];
+      for (let y = top; y < bot; y++) for (let x = cx - hw; x <= cx + hw; x++) { if (!inside(x, y, 0)) continue; const u = x - cx, v = y - top, rose = Math.hypot(u, v - 9), lead = u === 0 || (rose > 5.2 && rose < 6.4) || (rose >= 6.4 && (v + Math.abs(u)) % 8 === 0) || Math.abs(u) === hw - 1; if (Math.hypot(x - hole[0], (y - hole[1]) * 0.8) < 3.4 + hash2(x, y, seed) * 2.2) { P.px(x, y, '#0a1222'); continue; } if (lead) { P.px(x, y, '#07080d'); continue; } const q = rose <= 5.2 ? 2 : Math.floor(hash2((u + 40) >> 2, (v + Math.abs(u)) >> 3, seed + cx) * 4), l = hash2(x, y, 5) < 0.12 ? 2 : v / (bot - top) + hash2(x >> 1, y >> 1, 8) * 0.35 < 0.72 ? 1 : 0; P.px(x, y, C[q][l]); }
+    }
     if (kind === 'skull') { const b = DN.MAT.bone.ramp, y = bot - 1; for (const [dx, dy, s] of [[-4, 0, 1], [4, 0, 1], [0, -5, 1]]) { for (let j = 0; j < 6; j++) for (let i = -2; i <= 2; i++) { if ((j === 0 || j === 5) && Math.abs(i) === 2) continue; P.px(cx + dx + i, y + dy - 5 + j, b[j > 3 ? 2 : i < 0 ? 4 : 3]); } P.px(cx + dx - 1, y + dy - 3, '#050409'); P.px(cx + dx + 1, y + dy - 3, '#050409'); P.px(cx + dx, y + dy, '#050409'); } }
   }
   function banner(P, cx, y, len, th, seed) { const c = DN.MAT[th.banner].ramp, g = DN.MAT.gold.ramp; P.rect(cx - 9, y - 2, 19, 2, g[2]); P.rect(cx - 9, y - 2, 19, 1, g[4]); P.px(cx - 10, y - 2, g[5]); P.px(cx + 10, y - 2, g[5]); for (let j = 0; j < len; j++) for (let i = -7; i <= 7; i++) { const cut = j > len - 8 && Math.abs(((i + 7) % 7) - 3) < (j - len + 8) * 0.55; if (cut || (j > len - 4 && hash2(i, j, seed) < 0.3)) continue; const f = sin(i * 0.85 + j * 0.05); let t = f > 0.4 ? 3 : f > -0.4 ? 2 : 1; if (Math.abs(i) === 6) t = 9; P.px(cx + i, y + j, t === 9 ? g[j % 4 < 2 ? 3 : 2] : c[t]); } const m = ['..#..', '.###.', '#.#.#', '..#..', '.###.', '..#..', '..#..', '.#.#.']; m.forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') P.px(cx - 2 + i, y + 8 + j, g[j < 4 ? 4 : 3]); })); }
@@ -836,7 +843,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     for (let y = B; y < P.h - B; y++) { P.px(B - 1, y, st[4]); P.px(B - 2, y, st[2]); P.px(P.w - B, y, st[3]); P.px(P.w - B + 1, y, st[2]); } for (let x = B; x < P.w - B; x++) { P.px(x, B - 1, st[3]); P.px(x, P.h - B, st[5]); P.px(x, P.h - B + 1, st[3]); }
     // ambient occlusion where the floor meets the walls
     for (let y = 0; y < 12; y++) for (let x = 0; x < W; x++) if (y < 5 || (x + y) % 2) P.px(fx + x, fy + y, '#05040a', y < 3 ? 170 : y < 7 ? 105 : 55); for (let y = 0; y < H; y++) for (let x = 0; x < 5; x++) { P.px(fx + x, fy + y, '#05040a', 120 - x * 22); P.px(fx + W - 1 - x, fy + y, '#05040a', 90 - x * 16); }
-    const step = 46, n = Math.floor((W / 2 - 24) / step), R = rng(seed + 5); for (let i = 1; i <= n; i++) for (const s of [-1, 1]) { const x = cx + s * i * step; if (i % 2) { torches.push({ x: (x - B) * px, y: -20 * px }); } else if (R() < 0.55) archNiche(P, x, B, WALL, th, 'skull', seed); else banner(P, x, B + 8, 27, th, seed); }
+    const step = 46, n = Math.floor((W / 2 - 24) / step), R = rng(seed + 5); for (let i = 1; i <= n; i++) for (const s of [-1, 1]) { const x = cx + s * i * step; if (i % 2) { torches.push({ x: (x - B) * px, y: -20 * px }); } else if (R() < (th.windows ? 0.75 : 0.55)) archNiche(P, x, B, WALL, th, th.windows ? 'glass' : 'skull', seed); else banner(P, x, B + 8, 27, th, seed); }
     if (d.north) archNiche(P, cx, B, WALL, th, 'door', seed); else banner(P, cx, B + 7, 30, th, seed);
     const gate = (x, y, w, h) => { floorTiles(P, x, y, w, h, th, seed + 21); }; if (d.south) { gate(cx - 15, P.h - B, 31, B); for (const s of [-1, 1]) for (let j = 0; j < B; j++) for (let i = 0; i < 4; i++) P.px(cx + s * (16 + i), P.h - B + j, st[i === 0 ? 5 : i === 1 ? 4 : 2]); }
     for (const [k, x] of [['west', 0], ['east', P.w - B]]) if (d[k]) { gate(x, my - 15, B, 31); for (const s of [-1, 1]) for (let i = 0; i < B; i++) for (let j = 0; j < 4; j++) P.px(x + i, my + s * (16 + j), st[j === 0 ? 5 : j === 1 ? 4 : 2]); }
@@ -849,7 +856,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   function drawTrap(ctx, s) {
     const b = cache.get(`tr${s.kind}${s.state || 0}${s.floor}${s.r}`, () => { const R = Math.round(s.r / 2), P = new Pix(R * 2 + 4, R * 2 + 12), cx = R + 2, cy = R + 10, st = DN.MAT[DN.THEME[s.floor].stone].ramp;
       if (s.kind === 'spikes') { const h = Math.round(R * 0.8); for (let y = -h; y <= h; y++) for (let x = -R; x <= R; x++) { const e = Math.abs(x) === R || Math.abs(y) === h; P.px(cx + x, cy + y, e ? st[4] : Math.abs(x) === R - 1 || Math.abs(y) === h - 1 ? st[0] : shade(st[1], s.state === 1 ? 0.06 : -0.15)); } const m = DN.MAT.steel.ramp; for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const x = cx - R + 5 + i * Math.floor((R * 2 - 9) / 4), y = cy - h + 6 + j * Math.floor((h * 2 - 10) / 3), n = [0, 3, 9][s.state]; P.rect(x - 1, y - 1, 3, 2, '#050409'); for (let k = 0; k < n; k++) { const w = k > n * 0.6 ? 0 : 1; P.px(x, y - k, m[k === n - 1 ? 5 : 3]); if (w) { P.px(x - 1, y - k, m[4]); P.px(x + 1, y - k, m[1]); } } } }
-      else { const c = s.kind === 'ash' ? ['#1b1826', '#2a2536', '#3a3348', '#574a72'] : s.floor === 2 ? ['#2a0610', '#470c18', '#651420', '#96282d'] : ['#0e1d1c', '#17302b', '#24473a', '#4d7a56']; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y * 1.12) / R + (noise((x + 90) / 6, (y + 90) / 6, 5) - 0.5) * 0.55; if (d > 0.92) continue; const n = noise((x + 50) / 5, (y + 50) / 3, 8); P.px(cx + x, cy + y, c[d > 0.8 ? 0 : n > 0.72 ? 3 : n > 0.5 ? 2 : 1], 235); } }
+      else { const c = s.kind === 'ash' ? ['#1b1826', '#2a2536', '#3a3348', '#574a72'] : s.kind === 'holy' ? ['#1a2740', '#2b4468', '#4d78a0', '#b9d8ea'] : s.floor === 2 ? ['#2a0610', '#470c18', '#651420', '#96282d'] : ['#0e1d1c', '#17302b', '#24473a', '#4d7a56']; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y * 1.12) / R + (noise((x + 90) / 6, (y + 90) / 6, 5) - 0.5) * 0.55; if (d > 0.92) continue; const n = noise((x + 50) / 5, (y + 50) / 3, 8); P.px(cx + x, cy + y, c[d > 0.8 ? 0 : n > 0.72 ? 3 : n > 0.5 ? 2 : 1], 235); } }
       return { c: P.toCanvas(), ox: cx, oy: cy }; });
     blit(ctx, b.c, b.ox, b.oy, s.x, s.y, 2);
   }
@@ -1007,25 +1014,32 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   'use strict';
   const N = (kind, name, role, hp, poise, defense, damage, moveSpeed, hitbox, attacks, o = {}) => ({ kind, name, role, maxHp: hp, maxPoise: poise, defense, damage, moveSpeed, hitbox: { width: hitbox[0], height: hitbox[1] }, attacks, ...o });
   const ENEMIES = {
-    shieldbearer: N('shieldbearer', ['납골당 방패병', '핏빛 방패병', '심연 방패병'], 'vanguard', 62, 30, 12, 13, 92, [34, 28], ['spear_thrust', 'shield_bash'], { shield: 0.65 }),
-    marksman: N('marksman', ['묘지 사수', '참회하는 사수', '공허 사수'], 'marksman', 36, 14, 0, 11, 104, [28, 24], ['aimed_bolt', 'triple_bolt']),
-    acolyte: N('acolyte', ['망자의 사제', '피의 사제', '심연의 사제'], 'support', 42, 16, 4, 12, 88, [28, 24], ['hex_circle', 'war_hymn']),
-    raider: N('raider', ['굶주린 돌격병', '피에 취한 돌격병', '타락한 돌격병'], 'raider', 48, 20, 4, 14, 142, [32, 26], ['leap_slash', 'cleaver_rush']),
-    elite: N('elite', ['무덤 집행관', '진홍 집행관', '왕좌의 집행관'], 'elite', 235, 90, 16, 20, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge'])
+    shieldbearer: N('shieldbearer', ['납골당 방패병', '핏빛 방패병', '성당 방패병', '심연 방패병'], 'vanguard', 62, 30, 12, 13, 92, [34, 28], ['spear_thrust', 'shield_bash'], { shield: 0.65 }),
+    marksman: N('marksman', ['묘지 사수', '참회하는 사수', '눈가린 사수', '공허 사수'], 'marksman', 36, 14, 0, 11, 104, [28, 24], ['aimed_bolt', 'triple_bolt']),
+    acolyte: N('acolyte', ['망자의 사제', '피의 사제', '침묵의 사제', '심연의 사제'], 'support', 42, 16, 4, 12, 88, [28, 24], ['hex_circle', 'war_hymn']),
+    raider: N('raider', ['굶주린 돌격병', '피에 취한 돌격병', '광신의 돌격병', '타락한 돌격병'], 'raider', 48, 20, 4, 14, 142, [32, 26], ['leap_slash', 'cleaver_rush']),
+    elite: N('elite', ['무덤 집행관', '진홍 집행관', '성전 집행관', '왕좌의 집행관'], 'elite', 235, 90, 16, 20, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge'])
   };
   const SQUADS = [['shieldbearer', 'marksman', 'acolyte'], ['shieldbearer', 'marksman', 'raider'], ['raider', 'raider', 'acolyte'], ['shieldbearer', 'marksman', 'marksman'], ['shieldbearer', 'raider', 'acolyte', 'marksman'], ['raider', 'marksman', 'marksman'], ['shieldbearer', 'shieldbearer', 'acolyte']];
   const ELITE_MODS = { berserk: { name: '광폭화', color: '#ff4d4d' }, flame_trail: { name: '화염 궤적', color: '#ff8a3c' }, split_barrage: { name: '분열 탄막', color: '#c07dff' }, vampiric: { name: '흡혈 오라', color: '#e0315a' } };
-  const FLOOR_SCALE = { 1: { hp: 1, dmg: 1 }, 2: { hp: 1.65, dmg: 1.5 }, 3: { hp: 2.5, dmg: 2.1 } };
-  const B = (id, kind, name, title, floor, maxHp, maxPoise, defense, damage, o) => ({ id, kind, name, title, floor, maxHp, maxPoise, defense, damage, hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
-  const BOSSES = {
-    1: B('boss_gravebearer', 'gravekeeper', '무덤을 짊어진 자, 오르반', '마지막 장례를 치르는 종지기', 1, 1050, 120, 10, 20, { moveSpeed: 84, ultimatePattern: 'funeral_knell', ultimateCooldown: 26, phase2EnvEffect: { torchColor: 'violet', glow: '#9444ec', ambientTint: 'rgba(16,10,40,0.58)', particle: '#a9fff0' }, phase1Patterns: ['bell_sweep', 'tomb_slam', 'ghost_toll'], phase2Patterns: ['double_bell_slam', 'grave_spikes', 'ghost_toll', 'bell_sweep', 'pillar_breaker_charge'], signatureDropId: 'wpn_funeral_bell' }),
-    2: B('boss_crimson_prelate', 'archbishop', '핏빛 대주교 베르나딘', '네 손으로 기도하는 자', 2, 2000, 165, 20, 30, { moveSpeed: 110, ultimatePattern: 'crimson_mass', ultimateCooldown: 28, phase2EnvEffect: { torchColor: 'violet', glow: '#c0315a', ambientTint: 'rgba(40,4,24,0.56)', particle: '#ff5a5a' }, phase1Patterns: ['scythe_arc', 'blood_fan', 'blood_pools'], phase2Patterns: ['scythe_boomerang', 'crimson_rain', 'dash_reap', 'blood_fan', 'pillar_breaker_charge'], signatureDropId: 'wpn_crimson_reaper' }),
-    3: B('boss_abyss_sovereign', 'sovereign', '심연의 찬탈자 말코르', '꺼지지 않는 왕관의 주인', 3, 3200, 220, 35, 42, {
+  const LAST_FLOOR = 4;
+  // Multipliers for regular enemies on each floor
+  const FLOOR_SCALE = { 1: { hp: 1, dmg: 1, poise: 1, defense: 1 }, 2: { hp: 1.5, dmg: 1.35, poise: 1.23, defense: 1.27 }, 3: { hp: 2, dmg: 1.75, poise: 1.47, defense: 1.53 }, 4: { hp: 2.5, dmg: 2.1, poise: 1.7, defense: 1.8 } };
+  // A boss takes its strength from the floor it stands on, so every boss of a floor is held to the same standard
+  const BOSS_FLOOR = { 1: { maxHp: 1050, maxPoise: 120, defense: 10, damage: 20 }, 2: { maxHp: 2000, maxPoise: 160, defense: 18, damage: 27 }, 3: { maxHp: 3100, maxPoise: 195, defense: 27, damage: 35 }, 4: { maxHp: 4320, maxPoise: 220, defense: 35, damage: 42 } };
+  const B = (id, kind, name, title, floors, glow, o) => ({ id, kind, name, title, floors, glow, phase2Line: '의식이 깊어진다', hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
+  // floors: where the boss can appear
+  const BOSSES = [
+    B('boss_gravebearer', 'gravekeeper', '무덤을 짊어진 자, 오르반', '마지막 장례를 치르는 종지기', [1, 3], '#5ce6d6', { moveSpeed: 84, ultimatePattern: 'funeral_knell', ultimateCooldown: 26, phase2EnvEffect: { torchColor: 'violet', glow: '#9444ec', ambientTint: 'rgba(16,10,40,0.58)', particle: '#a9fff0' }, phase1Patterns: ['bell_sweep', 'tomb_slam', 'ghost_toll'], phase2Patterns: ['double_bell_slam', 'grave_spikes', 'ghost_toll', 'bell_sweep', 'pillar_breaker_charge'], signatureDropId: 'wpn_funeral_bell' }),
+    B('boss_crimson_prelate', 'archbishop', '핏빛 대주교 베르나딘', '네 손으로 기도하는 자', [2, 3], '#ff5a5a', { moveSpeed: 110, ultimatePattern: 'crimson_mass', ultimateCooldown: 28, phase2EnvEffect: { torchColor: 'violet', glow: '#c0315a', ambientTint: 'rgba(40,4,24,0.56)', particle: '#ff5a5a' }, phase1Patterns: ['scythe_arc', 'blood_fan', 'blood_pools'], phase2Patterns: ['scythe_boomerang', 'crimson_rain', 'dash_reap', 'blood_fan', 'pillar_breaker_charge'], signatureDropId: 'wpn_crimson_reaper' }),
+    B('boss_abyss_sovereign', 'sovereign', '심연의 찬탈자 말코르', '꺼지지 않는 왕관의 주인', [4], '#c07dff', {
+      phase2Line: '왕관이 불타오른다',
       moveSpeed: 118, ultimatePattern: 'abyssal_cataclysm_judgment', ultimateCooldown: 30, phase2EnvEffect: { torchColor: 'violet', glow: '#a855f7', ambientTint: 'rgba(24,6,40,0.60)', particle: '#c07dff' },
       phase1Patterns: ['delayed_sweeping_cleave', 'two_hit_combo_thrust', 'abyss_orb_fan'], phase2Patterns: ['delayed_triple_cleave', 'pillar_breaker_charge', 'abyss_nova_ring', 'gravity_rune_rain'],
       hasHiddenPhase: true, hiddenPhaseTitle: '타락한 심연의 마왕', hiddenPhaseHpRefill: 1, hiddenPhaseVisual: { addDemonWings: true, wingColor: '#7f1d1d', auraColor: '#dc2626' }, hiddenPhaseEnvEffect: { torchColor: 'red', glow: '#ef4444', ambientTint: 'rgba(36,4,10,0.58)', particle: '#ff7a3c' },
       hiddenPhasePatterns: ['demon_wing_shockwave', 'crimson_meteor_barrage', 'delayed_abyssal_cross', 'pillar_breaker_charge', 'delayed_triple_cleave'], signatureDropId: 'wpn_sovereign_greatsword' })
-  };
+  ];
+  const bossesOn = floor => BOSSES.filter(b => b.floors.includes(floor));
   const S = (id, name, key, step, max, cost, fmt) => ({ id, name, key, step, max, cost, fmt });
   const STATS = [S('maxHp', '최대 체력', 'maxHp', 12, 8, 18, '+12'), S('maxStamina', '최대 스태미나', 'maxStamina', 8, 6, 16, '+8'), S('attackPower', '기본 공격력', 'attackPower', 0.8, 8, 24, '+8%'), S('defense', '기본 방어력', 'defense', 5, 6, 18, '+5'), S('moveSpeed', '이동 속도', 'moveSpeed', 6, 5, 20, '+6')];
   const T = (id, name, cost, description, stats) => ({ id, name, cost, description, stats: stats || null });
@@ -1046,24 +1060,24 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     Q('dim_lantern', '꺼져가는 등불', 2, 0.15, { stats: { maxLives: -1 }, text: l => `목숨이 ${l}개 줄어든다.` })
   ];
   // Share of the raw shard value that is actually earned on each floor: quitting early pays little, going deep pays more
-  const SHARD_RATE = { 1: 0.14, 2: 0.23, 3: 0.33 }, SALVAGE_RATE = { 1: 0.5, 2: 0.75, 3: 1 };
+  const SHARD_RATE = { 1: 0.08, 2: 0.12, 3: 0.17, 4: 0.22 }, SALVAGE_RATE = { 1: 0.5, 2: 0.65, 3: 0.8, 4: 1 };
   // Rewards. min: lowest grade that can appear, lift: each grade above common is this much likelier than the one below it, on top of the floor's own odds
   const BOSS_LOOT = { signature: 0.4, min: 2, lift: 3 };
-  // odds: share of each tier on floors 1, 2 and 3
+  // odds: share of each tier on floors 1 to 4
   const CHESTS = [
-    { name: '낡은 궤짝', odds: [0.6, 0.45, 0.3], min: 1, lift: 1, color: '#c9b28a', glow: '#b98a4a' },
-    { name: '철제 보물함', odds: [0.3, 0.38, 0.42], min: 1, lift: 1.6, color: '#a9c4dc', glow: '#8fb4d8' },
-    { name: '왕가의 성궤', odds: [0.1, 0.17, 0.28], min: 2, lift: 2, color: '#ffcf4a', glow: '#ffcf4a' }
+    { name: '낡은 궤짝', odds: [0.6, 0.5, 0.4, 0.3], min: 1, lift: 1, color: '#c9b28a', glow: '#b98a4a' },
+    { name: '철제 보물함', odds: [0.3, 0.36, 0.39, 0.42], min: 1, lift: 1.6, color: '#a9c4dc', glow: '#8fb4d8' },
+    { name: '왕가의 성궤', odds: [0.1, 0.14, 0.21, 0.28], min: 2, lift: 2, color: '#ffcf4a', glow: '#ffcf4a' }
   ];
   // cost: share of current health, item: chance of gear instead of the blessing, blessing: attack power for the floor
   const SHRINES = [
-    { name: '메마른 성소', odds: [0.6, 0.45, 0.3], cost: 0.25, item: 0.55, blessing: 0.2, min: 2, lift: 1, color: '#e08a7a' },
-    { name: '굶주린 성소', odds: [0.3, 0.38, 0.42], cost: 0.45, item: 0.75, blessing: 0.3, min: 2, lift: 2, color: '#ff5a4a' },
-    { name: '울부짖는 성소', odds: [0.1, 0.17, 0.28], cost: 0.7, item: 1, blessing: 0, min: 3, lift: 2, color: '#ff2f3f' }
+    { name: '메마른 성소', odds: [0.6, 0.5, 0.4, 0.3], cost: 0.25, item: 0.55, blessing: 0.2, min: 2, lift: 1, color: '#e08a7a' },
+    { name: '굶주린 성소', odds: [0.3, 0.36, 0.39, 0.42], cost: 0.45, item: 0.75, blessing: 0.3, min: 2, lift: 2, color: '#ff5a4a' },
+    { name: '울부짖는 성소', odds: [0.1, 0.14, 0.21, 0.28], cost: 0.7, item: 1, blessing: 0, min: 3, lift: 2, color: '#ff2f3f' }
   ];
   const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '시간 안에 적을 모두 쓰러뜨려라', timer: 30 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 집행관을 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
   const ROOM_NAME = { hub: '시작 거점', start: '층의 입구', combat: '전투의 방', elite: '정예의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
-  DN.World = { BOSS_LOOT, CHESTS, SHRINES, ENEMIES, SQUADS, ELITE_MODS, FLOOR_SCALE, BOSSES, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
+  DN.World = { BOSS_LOOT, CHESTS, SHRINES, ENEMIES, SQUADS, ELITE_MODS, LAST_FLOOR, FLOOR_SCALE, BOSS_FLOOR, BOSSES, bossesOn, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
 })(window.DungeonNight = window.DungeonNight || {});
 // ===== engine/core.js =====
 // Core services: safe storage, input, object pools, collision, spawn placement.
@@ -1152,7 +1166,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     smash: () => { noise(0.22, 1700, 300, 0.45, 0.7); noise(0.12, 4200, 1200, 0.2, 2, 'bandpass', 0.05); }, door: () => { noise(0.6, 200, 90, 0.6, 1.4); tone(70, 46, 0.5, 'triangle', 0.4); }, portal: () => { tone(110, 880, 0.9, 'sine', 0.22); noise(0.9, 300, 3600, 0.16, 2); }, warn: () => [0, 0.18].forEach(a => tone(230, 215, 0.14, 'square', 0.14, a)), ult: () => { bell(82, 0.5); tone(55, 41, 1.6, 'sawtooth', 0.18); }, stagger: () => { bell(262, 0.3, 0, 1.2); noise(0.3, 700, 120, 0.5); }, roar: () => { noise(1.1, 340, 120, 0.7, 2.4); tone(88, 44, 1.1, 'sawtooth', 0.3); }, ui: () => tone(500, 620, 0.06, 'triangle', 0.13), buy: () => [880, 1175, 1568].forEach((f, i) => tone(f, f, 0.1, 'triangle', 0.13, i * 0.06)), rest: () => [262, 330, 392, 523].forEach((f, i) => tone(f, f, 0.9, 'sine', 0.13, i * 0.14)), toll: () => { bell(65.4, 0.6, 0, 4.4); bell(98, 0.26, 0.05, 3.4); }, tollGold: () => { bell(73.4, 0.5, 0, 4.4); [294, 370, 440].forEach((f, i) => tone(f, f, 2, 'sine', 0.08, 0.3 + i * 0.16)); }
   };
   Audio.play = id => { if (!ac || !on() || !FX[id]) return; const t = ac.currentTime; if (last[id] && t - last[id] < 0.045) return; last[id] = t; try { FX[id](); } catch (e) { /* audio is optional */ } };
-  const SCALE = { 1: [110, 130.8, 146.8, 164.8, 196, 220], 2: [98, 103.8, 116.5, 146.8, 155.6, 196], 3: [82.4, 87.3, 103.8, 123.5, 130.8, 164.8] };
+  const SCALE = { 1: [110, 130.8, 146.8, 164.8, 196, 220], 2: [98, 103.8, 116.5, 146.8, 155.6, 196], 3: [73.4, 98, 110, 130.8, 146.8, 174.6], 4: [82.4, 87.3, 103.8, 123.5, 130.8, 164.8] };
   // mode: 'calm' | 'fight' | 'boss' ; scheduled with a short look-ahead from the main loop
   Audio.score = (floor, mode) => { if (!ac || !on() || ac.state !== 'running') return; if (next < ac.currentTime) next = ac.currentTime + 0.05; while (next < ac.currentTime + 0.25) { const S = SCALE[floor] || SCALE[1], at = next - ac.currentTime, b = step % 32, beat = mode === 'boss' ? 0.2 : mode === 'fight' ? 0.26 : 0.42; if (b % 16 === 0) { tone(S[(step >> 5) % 3] / 2, S[(step >> 5) % 3] / 2, beat * 15, 'triangle', 0.3, at, music); tone(S[(step >> 5) % 3] * 0.75, S[(step >> 5) % 3] * 0.75, beat * 14, 'sine', 0.14, at, music); } if (mode !== 'calm' && b % 4 === 0) tone(70, 34, 0.16, 'triangle', mode === 'boss' ? 0.6 : 0.36, at, music); if (mode === 'boss' && b % 8 === 4) tone(S[(step * 5 >> 2) % 6], S[(step * 5 >> 2) % 6], beat * 3, 'sawtooth', 0.07, at, music); if ((step * 7 + (step >> 3) * 5) % (mode === 'calm' ? 9 : 5) < 2) tone(S[(step * 11 + (step >> 4)) % 6] * 2, S[(step * 11 + (step >> 4)) % 6] * 2, beat * 2.4, mode === 'calm' ? 'sine' : 'triangle', 0.09, at, music); step++; next += beat; } };
   DN.Audio = Audio;
@@ -1177,6 +1191,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
       const n = Math.min(10 - rooms.length, 2 + (r() < 0.6 ? 1 : 0)); let spare = 10 - rooms.length - n, made = 0;
       for (const host of shuffle(r, [...mids, ...mids])) { if (made >= n) break; let h = host; if (spare > 0 && r() < 0.5) { const c = extend(h, 'combat', {}, ['north', 'south', 'west', 'east']); if (!c) continue; h = c; spare--; } const e = extend(h, 'event', { eventType: want[made] }, ['north', 'south', 'west', 'east']); if (e) { e.eventTimer = W.EVENTS[e.eventType].timer || 0; made++; } else if (h !== host) { ok = false; break; } }
       if (!ok || made < 2 || rooms.length < 8 || rooms.length > 10) continue;
+      const boss = rooms.find(m => m.type === 'boss'), foes = DN.World.bossesOn(floor); boss.bossId = foes[Math.floor(DN.rng((seed ^ 0x2b71) >>> 0)() * foes.length)].id; // its own stream, so it does not change the layout
       return { floor, seed, rooms, byId: Object.fromEntries(rooms.map(m => [m.id, m])), startRoom: start };
     }
   }
@@ -1190,6 +1205,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     const breakables = (n, spots) => { for (let i = 0; i < n; i++) { const [x, y] = spots ? spots[i % spots.length] : pick(r, [[90, 90], [room.w - 90, 90], [90, room.h - 60], [room.w - 90, room.h - 60], [90, cy - 130], [room.w - 90, cy + 130]]), p = findSafePlacement(room, x + (r() - 0.5) * 120, y + (r() - 0.5) * 60, 48, { half: 13, tag: 'breakable' }), k = pick(r, ['urn', 'urn', 'barrel', 'candles']), id = 'b' + i; if (!room.broken[id]) solid(k, p.x, p.y, 26, 22, { id, breakable: true }); } };
     const luck = DN.rng(room.seed ^ 0x5f3a), grade = list => { let q = luck(), i = 0; while (i < list.length - 1 && (q -= list[i].odds[room.floor - 1]) > 0) i++; return i; }; // its own stream, so room layouts do not depend on it
     const LAY = [[[0.27, 0.36], [0.73, 0.36], [0.27, 0.82], [0.73, 0.82]], [[0.3, 0.58], [0.7, 0.58], [0.5, 0.36]], [[0.22, 0.4], [0.4, 0.8], [0.6, 0.36], [0.78, 0.76]], [[0.35, 0.4], [0.65, 0.78]]].map(l => l.map(([x, y]) => [x * room.w, y * room.h]));
+    const NAVE = [0.24, 0.5, 0.76].flatMap(x => [[x * room.w, 0.34 * room.h], [x * room.w, 0.8 * room.h]]); // two rows of columns, for the cathedral
     const fight = room.type === 'combat' || room.type === 'elite' || ['time_attack', 'double_elite'].includes(room.eventType);
     if (room.type === 'hub') { fixture('altar', cx - 330, cy - 40, 72, 34, 110); fixture('covenant', cx + 330, cy - 40, 54, 34, 110); ['wpn_dawn_sword', 'wpn_ember_pistol', 'wpn_worn_greatsword'].forEach((id, i) => fixture('rack', cx + (i - 1) * 124, cy - 10, 40, 24, 110, { weaponId: id })); fixture('brazier', cx - 470, 120, 28, 22, 110); fixture('brazier', cx + 470, 120, 28, 22, 110); breakables(5, [[80, room.h - 60], [room.w - 80, room.h - 60]]); }
     else if (room.type === 'start') { fixture('brazier', cx - 240, 130, 28, 22, 64); fixture('brazier', cx + 240, 130, 28, 22, 64); breakables(5); }
@@ -1199,8 +1215,8 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     else if (room.eventType === 'sacrifice_shrine') { fixture('shrine', cx, cy, 72, 34, 110, { tier: grade(W.SHRINES) }); fixture('brazier', cx - 220, 150, 28, 22, 96); fixture('brazier', cx + 220, 150, 28, 22, 96); breakables(4); }
     else if (room.type === 'boss') { pillars([[0.22, 0.32], [0.78, 0.32], [0.22, 0.8], [0.78, 0.8]].map(([x, y]) => [x * room.w, y * room.h])); fixture('brazier', 90, 90, 28, 22, 64); fixture('brazier', room.w - 90, 90, 28, 22, 64); }
     if (fight) {
-      pillars(pick(r, LAY)); breakables(4 + Math.floor(r() * 3));
-      const kinds = th === 1 ? ['spikes', 'mire'] : th === 2 ? ['spikes', 'mire', 'powder'] : ['spikes', 'ash', 'powder']; const nt = 2 + Math.floor(r() * 2);
+      pillars(pick(r, th === 3 ? [...LAY, NAVE] : LAY)); breakables(4 + Math.floor(r() * 3));
+      const kinds = th === 1 ? ['spikes', 'mire'] : th === 2 ? ['spikes', 'mire', 'powder'] : th === 3 ? ['spikes', 'holy', 'powder'] : ['spikes', 'ash', 'powder']; const nt = 2 + Math.floor(r() * 2);
       for (let i = 0; i < nt; i++) { const k = kinds[i % kinds.length], p = findSafePlacement(room, room.w * (0.2 + r() * 0.6), room.h * (0.35 + r() * 0.5), 72, { half: 34, tag: k }); if (k === 'powder') { if (!room.broken['x' + i]) solid('powder', p.x, p.y, 28, 22, { id: 'x' + i, explosive: true, breakable: true }); } else room.traps.push({ kind: k, x: p.x, y: p.y, r: k === 'spikes' ? 40 : 54, phase: r() * 3 }); }
       const mk = (kind, i, x, y, ex = {}) => { const p = findSafePlacement(room, x, y, 60, { half: 22, tag: 'spawn', reserve: true }); room.spawns.push({ id: `${room.id}_e${i}`, kind, x: p.x, y: p.y, ...ex }); };
       const mods = shuffle(r, Object.keys(W.ELITE_MODS)), squad = pick(r, W.SQUADS);
@@ -1294,7 +1310,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   G.useDoorBlocked = () => { if (S.currentRoom.type === 'hub' && !S.run.weapons[0] && !(S.toast && S.toast.t > 0.5)) { G.say('무구를 손에 쥐어야 어둠으로 나아갈 수 있습니다', 2.4); sfx('deny'); } };
 
   // Atomic floor switch. Run data (gear, lives, shards, gold, covenants) is never touched here
-  G.requestFloor = n => { if (S.pendingFloor || n > 3) return false; S.pendingFloor = n; return true; };
+  G.requestFloor = n => { if (S.pendingFloor || n > W.LAST_FLOOR) return false; S.pendingFloor = n; return true; };
   G.transitionToFloor = n => {
     cleanFloor(); Art.clearRoomArtCache(); const p = S.player; p.act = null; p.buffer = null; Input.clear(); S.run.buffs = S.run.buffs.filter(b => !b.floorOnly);
     S.currentFloor = n; S.dungeon = D.generate(n, (Math.random() * 1e9) | 0); S.transitions++; S.run.floorT = G.floorLimit(); G.recalculateStats(); G.enterRoom(S.dungeon.startRoom); G.setCheckpoint(S.dungeon.startRoom); G.showBanner(`제${n}층 · ${DN.THEME[n].name}`, '#cfe3f5', 3); sfx('toll');
@@ -1306,7 +1322,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   G.pickup = (type, x, y, v) => S.pickups.push({ type, x, y, v, t: 0, vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 60 });
 
   // ---------- loot ----------
-  const WEIGHT = { 1: [50, 37, 12, 1, 0], 2: [20, 42, 28, 9, 1], 3: [5, 29, 38, 21, 7] };
+  const WEIGHT = { 1: [50, 37, 12, 1, 0], 2: [24, 42, 26, 7.5, 0.5], 3: [11, 36, 34, 15, 4], 4: [5, 29, 38, 21, 7] };
   G.rollItem = (o = {}) => { const w = [...WEIGHT[o.floor || S.currentFloor]]; if (G.trait('greedy_eye')) { w[0] *= 0.6; w[2] *= 1.3; w[3] *= 1.5; w[4] *= 1.5; } const min = o.min || 0; for (let i = 0; i < 5; i++) w[i] = i < min ? 0 : w[i] * Math.pow(o.lift || 1, i); let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < 4 && (r -= w[k]) > 0) k++; const slots = o.slots || ['weapon', 'weapon', 'weapon', 'helm', 'chest', 'boots', 'accessory', 'accessory', 'potion'], own = [...S.run.weapons, ...Object.values(S.run.armor), S.run.accessory, S.run.potion].filter(Boolean).map(i => i.id);
     for (let t = 0; t < 40; t++) { const sl = slots[Math.floor(Math.random() * slots.length)], rank = Math.min(Math.max(min, k), sl === 'weapon' ? G.weaponCap() : 4), c = I.ALL.filter(i => i.slot === sl && i.rarity === I.RANK[rank] && !i.bossOnly && !i.starter && !own.includes(i.id) && !(o.not || []).includes(i.id)); if (c.length) return I.make(c[Math.floor(Math.random() * c.length)].id); if (t === 20) k = Math.max(min, k - 1); } return I.make('acc_oak_ring'); };
   G.bossItem = id => { const it = I.make(id); return it.slot === 'weapon' && I.RANK.indexOf(it.rarity) > G.weaponCap() ? G.rollItem({ slots: ['weapon'], min: 4 }) : it; };
@@ -1358,7 +1374,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     let n = 4 + f * 2; if (room.eventType === 'time_attack' && won) { n += 14 + 5 * f; G.drop(G.rollItem({ min: 2 }), cx, cy); G.say('시련을 이겨냈다', 2); } else if (room.eventType === 'double_elite') { n += 24 + 6 * f; G.say('두 집행관이 쓰러졌다', 2); } else if (room.type === 'combat' && Math.random() < (G.trait('greedy_eye') ? 0.7 : 0.5)) G.drop(G.rollItem(), cx, cy); const got = G.earnShards(n); if (got) G.text(S.player.x, S.player.y - 96, `피의 조각 +${got}`, '#ff7a6b'); sfx('door'); S.zones = S.zones.filter(z => z.owner === 'p'); S.projs.sweep(q => q.owner === 'p'); };
   G.finishBoss = b => { // end of the death sequence: the body leaves every list and only the floor stain remains
     const room = S.currentRoom, f = S.currentFloor; S.enemies = S.enemies.filter(e => e !== b); S.activeBoss = null; room.boss = null; room.cleared = true; S.ult = null; S.run.kills++; S.zones.length = 0; S.projs.clear(); Art.stampDecal(room, { kind: 'blood', x: b.x, y: b.y, seed: 9 }); Art.stampDecal(room, { kind: 'scorch', x: b.x, y: b.y, seed: 4 }); G.text(b.x, b.y - 120, `피의 조각 +${G.earnShards(35 + 40 * f)}`, '#ff7a6b', 18); G.pickup('gold', b.x, b.y, 50 + 30 * f);
-    if (f < 3) { const cx = room.w / 2, cy = room.h / 2, q = findSafePlacement(room, cx, cy, 72, { half: 30, tag: 'portal' }); room.portal = { kind: 'portal', x: q.x, y: q.y, used: false, floor: f, t: 0 }; G.drop(G.bossWeapon(b.def.signatureDropId), cx - 130, cy + 60); G.drop(G.rollItem({ min: W.BOSS_LOOT.min, lift: W.BOSS_LOOT.lift, slots: ['chest', 'helm', 'boots', 'accessory'] }), cx + 130, cy + 60); sfx('portal'); }
+    if (f < W.LAST_FLOOR) { const cx = room.w / 2, cy = room.h / 2, q = findSafePlacement(room, cx, cy, 72, { half: 30, tag: 'portal' }); room.portal = { kind: 'portal', x: q.x, y: q.y, used: false, floor: f, t: 0 }; G.drop(G.bossWeapon(b.def.signatureDropId), cx - 130, cy + 60); G.drop(G.rollItem({ min: W.BOSS_LOOT.min, lift: W.BOSS_LOOT.lift, slots: ['chest', 'helm', 'boots', 'accessory'] }), cx + 130, cy + 60); sfx('portal'); }
     else { G.drop(G.bossWeapon(b.def.signatureDropId), b.x, b.y); S.state = 'GAME_CLEAR'; S.clearT = 0; }
   };
   G.heal = (v, quiet) => { const p = S.player; if (p.dead) return; const h = Math.min(S.stats.maxHp - p.hp, v); if (h <= 0) return; p.hp += h; if (!quiet || h >= 3) G.text(p.x, p.y - 84, '+' + Math.round(h), '#84e36b'); };
@@ -1572,14 +1588,14 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   const { moveAndSlide, findSafePlacement, clampRoom } = DN.Core, S = DN.state, G = DN.Game, C = DN.Combat, W = DN.World, A = DN.AI = {}, PI = Math.PI, sin = Math.sin, cos = Math.cos, sfx = id => DN.Audio.play(id), rnd = (a, b) => a + Math.random() * (b - a);
   const toP = e => Math.atan2(S.player.y - 8 - (e.y - 8), S.player.x - e.x), distP = e => Math.hypot(S.player.x - e.x, S.player.y - e.y);
 
-  A.makeEnemy = (s, room) => { const d = W.ENEMIES[s.kind], f = W.FLOOR_SCALE[room.floor], hp = Math.round(d.maxHp * f.hp * G.mod('enemyHp')), el = s.kind === 'elite'; return { id: s.id, kind: s.kind, variant: 'f' + room.floor, name: d.name[room.floor - 1], role: d.role, x: s.x, y: s.y, w: d.hitbox.width, h: d.hitbox.height, tall: el ? 92 : 62, hp, maxHp: hp, poise: 0, maxPoise: Math.round(d.maxPoise * (1 + (room.floor - 1) * 0.35) * G.mod('enemyHp')), poiseHold: 0, defense: d.defense * (1 + (room.floor - 1) * 0.4), damage: d.damage * f.dmg, speed: d.moveSpeed, attacks: d.attacks, shield: d.shield || 0, elite: el, mod: s.mod || null, facing: PI / 2, act: null, cd: rnd(0.7, 1.9), stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, spawnT: 0.6, flash: 0, kx: 0, ky: 0, animT: Math.random() * 3, anim: 'idle', at: 0, strafe: Math.random() < 0.5 ? 1 : -1, lastHit: 9, nudge: 0 }; };
-  A.makeBoss = (floor, room) => { const d = W.BOSSES[floor], hp = Math.round(d.maxHp * G.mod('enemyHp')), q = findSafePlacement(room, room.w / 2, room.h * 0.4, 60, { half: 34, reserve: false }); room.env = null; return { id: room.id + '_boss', def: d, bossId: d.id, boss: true, kind: d.kind, name: d.name, title: d.title, x: q.x, y: q.y, w: 64, h: 64, tall: 150, hp, maxHp: hp, poise: 0, maxPoise: Math.round(d.maxPoise * G.mod('enemyHp')), poiseHold: 0, defense: d.defense, damage: d.damage, speed: d.moveSpeed, phase: 1, facing: PI / 2, act: null, cd: 1.6, ultT: d.ultimateCooldown * 0.55, last: null, stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, spawnT: 1.2, transT: 0, flash: 0, kx: 0, ky: 0, animT: 0, anim: 'idle', at: 0, wings: 0, lastHit: 9, nudge: 0, invul: false, dying: false, dieT: 0, strafe: 1 }; };
+  A.makeEnemy = (s, room) => { const d = W.ENEMIES[s.kind], f = W.FLOOR_SCALE[room.floor], hp = Math.round(d.maxHp * f.hp * G.mod('enemyHp')), el = s.kind === 'elite'; return { id: s.id, kind: s.kind, variant: 'f' + room.floor, name: d.name[room.floor - 1], role: d.role, x: s.x, y: s.y, w: d.hitbox.width, h: d.hitbox.height, tall: el ? 92 : 62, hp, maxHp: hp, poise: 0, maxPoise: Math.round(d.maxPoise * f.poise * G.mod('enemyHp')), poiseHold: 0, defense: d.defense * f.defense, damage: d.damage * f.dmg, speed: d.moveSpeed, attacks: d.attacks, shield: d.shield || 0, elite: el, mod: s.mod || null, facing: PI / 2, act: null, cd: rnd(0.7, 1.9), stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, spawnT: 0.6, flash: 0, kx: 0, ky: 0, animT: Math.random() * 3, anim: 'idle', at: 0, strafe: Math.random() < 0.5 ? 1 : -1, lastHit: 9, nudge: 0 }; };
+  A.makeBoss = (floor, room) => { const d = W.BOSSES.find(b => b.id === room.bossId) || W.bossesOn(floor)[0], n = W.BOSS_FLOOR[floor], hp = Math.round(n.maxHp * G.mod('enemyHp')), q = findSafePlacement(room, room.w / 2, room.h * 0.4, 60, { half: 34, reserve: false }); room.env = null; return { id: room.id + '_boss', def: d, bossId: d.id, boss: true, kind: d.kind, name: d.name, title: d.title, x: q.x, y: q.y, w: 64, h: 64, tall: 150, hp, maxHp: hp, poise: 0, maxPoise: Math.round(n.maxPoise * G.mod('enemyHp')), poiseHold: 0, defense: n.defense, damage: n.damage, speed: d.moveSpeed, phase: 1, facing: PI / 2, act: null, cd: 1.6, ultT: d.ultimateCooldown * 0.55, last: null, stunT: 0, staggerT: 0, guardT: 0, slowT: 0, hymnT: 0, spawnT: 1.2, transT: 0, flash: 0, kx: 0, ky: 0, animT: 0, anim: 'idle', at: 0, wings: 0, lastHit: 9, nudge: 0, invul: false, dying: false, dieT: 0, strafe: 1 }; };
 
   // ---------- step helpers ----------
   const step = (anim, wind, rec, shape, o = {}) => ({ anim, wind, rec, shape, dmg: 1, parry: true, track: true, ...o });
   const cone = (e, r, arc, off = 0) => () => ({ k: 'cone', x: e.x, y: e.y - 8, a: e.facing + off, r, arc }), line = (e, len, w, off = 0) => () => ({ k: 'line', x: e.x, y: e.y - 8, a: e.facing + off, len, w }), circ = (e, r, fwd = 0) => () => ({ k: 'circle', x: e.x + cos(e.facing) * fwd, y: e.y - 8 + sin(e.facing) * fwd, r });
   const bullet = (e, a, speed, o = {}) => { const v = speed * G.mod('enemySpeed'); return C.shoot({ x: e.x + cos(a) * (e.w * 0.6), y: e.y - (e.boss ? 50 : 26) + sin(a) * 14, vx: cos(a) * v, vy: sin(a) * v, owner: 'e', src: e, r: 7, life: 3, kind: 'orb', color: glow(e), dmg: e.damage * 0.8, ...o }); };
-  const glow = e => e.boss ? (e.phase === 3 ? '#ff5a36' : e.phase === 2 && e.def.floor === 3 ? '#c07dff' : ['#5ce6d6', '#ff5a5a', '#c07dff'][e.def.floor - 1]) : { f1: '#5ce6d6', f2: '#ff6b5a', f3: '#c07dff' }[e.variant]; A.glow = glow;
+  const glow = e => e.boss ? (e.phase === 3 ? '#ff5a36' : e.def.glow) : DN.THEME[+e.variant.slice(1)].foe; A.glow = glow;
   const mark = (e, x, y, r, warn, dmg, o = {}) => S.zones.push({ kind: 'mark', owner: 'e', x, y, r, t: 0, warn, life: 0, color: o.color || glow(e), fn: () => { S.zones.push({ kind: 'blast', x, y, r, t: 0, life: 0.32, color: o.color || glow(e), owner: 'fx' }); sfx('boom'); if (Math.hypot(S.player.x - x, S.player.y - 8 - y) < r) C.hurtPlayer(dmg, { x, y, parry: false }); if (o.linger) C.lingering(x, y, r * 0.7, o.linger, dmg * 0.3, { color: o.color || glow(e), modifiers: [] }, 'e'); if (e.boss) breakPillars(x, y, r); } });
   const ring = (e, o = {}) => S.zones.push({ kind: 'ring', ring: true, owner: 'e', x: e.x, y: e.y - 8, r: 24, band: 30, grow: 300 * G.mod('enemySpeed'), t: 0, life: 2.7, color: glow(e), dmg: e.damage * 0.9, ...o });
   function breakPillars(x, y, r) { for (const s of S.currentRoom.solids) if (!s.gone && (s.kind === 'pillar' || s.breakable) && Math.hypot(s.x - x, s.y - 10 - y) < r + 10) G.breakSolid(s); }
@@ -1664,7 +1680,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   }
 
   // ---------- boss phases ----------
-  function enterPhase2(b) { b.phase = 2; b.act = null; S.ult = null; b.invul = true; b.transT = 1.4; b.transKind = 'phase2'; b.poise = 0; b.staggerT = 0; b.stunT = 0; S.currentRoom.env = b.def.phase2EnvEffect; S.projs.sweep(q => q.owner === 'p'); sfx('roar'); S.shake = 10; G.showBanner(b.def.floor === 3 ? '왕관이 불타오른다' : '의식이 깊어진다', '#d8a8ff', 1.8); }
+  function enterPhase2(b) { b.phase = 2; b.act = null; S.ult = null; b.invul = true; b.transT = 1.4; b.transKind = 'phase2'; b.poise = 0; b.staggerT = 0; b.stunT = 0; S.currentRoom.env = b.def.phase2EnvEffect; S.projs.sweep(q => q.owner === 'p'); sfx('roar'); S.shake = 10; G.showBanner(b.def.phase2Line, '#d8a8ff', 1.8); }
   function enterHidden(b) { b.act = null; S.ult = null; b.invul = true; b.hp = 0; b.poise = 0; b.staggerT = 0; b.stunT = 0; b.transT = 4.6; b.transKind = 'hidden'; b.transLen = 4.6; S.projs.clear(); S.zones.length = 0; S.slow = 0.8; S.shake = 8; sfx('exec'); }
   A.bossDown = b => { if (b.dying || b.transT > 0) return; if (b.phase === 1 && b.def.hasPhase2) { b.hp = 1; enterPhase2(b); return; } if (b.phase === 2 && b.def.hasHiddenPhase) { enterHidden(b); return; } b.dying = true; b.invul = true; b.dieT = 0; b.hp = 0; b.act = null; S.ult = null; S.projs.clear(); S.zones.length = 0; for (const e of S.enemies) if (e !== b) e.dead = true; S.slow = 1.1; S.shake = 14; S.player.iframe = Math.max(S.player.iframe, 2); sfx('tollGold'); G.showBanner('심연의 주인이 쓰러졌다', '#d9bd72', 3.4); };
   function bossTransition(b, dt) {
@@ -1745,7 +1761,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
       if (g === 'rack') { contact(f.x, f.y, 40); prop('pedestal', f.x, f.y); const on = S.run.weapons[0] && S.run.weapons[0].id === f.weaponId; if (!on) add(f.y + 1, l => l === 'fx' && DN.blit(ctx, A.icon('weapon', G.rackItem(f).visual, 26), 13, 13, f.x, f.y - 50 + Math.round(sin(T * 2 + f.x) * 2) * 2, 2)); light(f.x, f.y - 40, 90, 0.8, DN.RARITY[G.rackItem(f).rarity], 0.3); continue; }
       contact(f.x, f.y, f.w + 4); prop(g, f.x, f.y, { open: f.open, off: g === 'shrine' && f.used, tier: f.tier }); if (g === 'brazier' || g === 'bonfire') light(f.x, f.y - 34, 280 * fl(f.x), 0.95, gc, 0.3); if (g === 'altar') light(f.x, f.y - 34, 200 * fl(f.x), 0.95, '#f0a840', 0.3); if (g === 'shrine') light(f.x, f.y - 34, (200 + 34 * f.tier) * fl(f.x), 0.95, f.used ? '#6b4a3a' : DN.World.SHRINES[f.tier].color, f.used ? 0.2 : 0.3); if (g === 'covenant') light(f.x, f.y - 34, 150, 0.9, '#dc2626', 0.3); if (g === 'chest') light(f.x, f.y - 16, 100 + 24 * f.tier, 0.8, DN.World.CHESTS[f.tier].glow, 0.18 + 0.06 * f.tier); }
     for (const s of room.solids) if (!s.gone && !s.fixture) { contact(s.x, s.y, s.w); prop(s.kind, s.x, s.y); if (s.kind === 'candles') light(s.x, s.y - 20, 140 * fl(s.x), 0.9, '#f0a840', 0.25); if (s.kind === 'powder') light(s.x, s.y - 16, 70 + 14 * wave(sin(T * 6), 0), 0.7, '#ff5a3c', 0.35); } for (const q of room.props) prop(q.kind, q.x, q.y);
-    if (room.portal) { const q = room.portal; add(q.y, l => A.drawProp(ctx, { kind: 'portal', x: q.x, y: q.y, floor: q.floor, time: T, layer: l })); light(q.x, q.y - 50, 240, 1, ['', '#f9703e', '#c07dff', '#ffcf4a'][q.floor], 0.45); }
+    if (room.portal) { const q = room.portal; add(q.y, l => A.drawProp(ctx, { kind: 'portal', x: q.x, y: q.y, floor: q.floor, time: T, layer: l })); light(q.x, q.y - 50, 240, 1, (DN.THEME[q.floor + 1] || DN.THEME[q.floor]).foe, 0.45); }
     function item(it, x, y, add, light) { const ic = it.slot === 'weapon' ? A.icon('weapon', it.visual, 26) : A.icon(iconKind(it), iconOpt(it), 26); add(y, l => l === 'fx' && DN.blit(ctx, ic, 13, 13, x, y - 16 + Math.round(sin(T * 2.4 + x) * 2) * 2, 2)); light(x, y - 8, 70, 0.7, DN.RARITY[it.rarity], 0.45); }
     for (const d of room.drops) item(d.item, d.x, d.y, add, light);
     for (const e of S.enemies) { const al = e.spawnT > 0 ? Math.max(0, 1 - e.spawnT / 0.6) : e.dying ? Math.max(0, 1 - Math.max(0, e.dieT - 0.9) / 0.8) : 1; add(e.y, l => A.drawActor(ctx, { kind: e.kind, variant: e.variant, x: e.x, y: e.y, facing: e.facing, anim: e.anim, t: e.at, wings: e.wings || 0, flash: e.flash > 0.03, flashAlpha, alpha: al, layer: l })); light(e.x, e.y - (e.boss ? 60 : 24), e.boss ? 340 : e.elite ? 170 : 110, 0.6, e.boss ? C && DN.AI.glow(e) : e.elite && e.mod ? DN.World.ELITE_MODS[e.mod].color : null, 0.22); }
@@ -1769,7 +1785,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   };
   // Title tableau: the wanderer before the throne
   function title() { const T = S.time, cx = 860; const g = ctx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, '#0a0712'); g.addColorStop(0.7, '#1c1026'); g.addColorStop(1, '#08060e'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); A.drawGlow(ctx, { x: cx, y: 330, radius: 400, color: '#dc2626', alpha: 0.5 }); for (let i = 0; i < 7; i++) { ctx.fillStyle = ['#120c1a', '#171021', '#1d1429'][i % 3]; ctx.fillRect(cx - 330 + i * 16, 540 + i * 12, 660 - i * 32 + i * 60, 14); }
-    for (const q of [-1, 1]) for (const [dx, y] of [[360, 560], [250, 500]]) A.drawProp(ctx, { kind: 'pillar', x: cx + q * dx, y, floor: 3, time: T }); A.drawActor(ctx, { kind: 'sovereign', x: cx, y: 530, facing: PI / 2, anim: 'idle', t: T / 2.6, wings: 1, px: 4, layer: 'body' }); for (const q of [-1, 1]) { A.drawProp(ctx, { kind: 'brazier', x: cx + q * 190, y: 610, floor: 3, time: T, flame: 'red' }); A.drawGlow(ctx, { x: cx + q * 190, y: 570, radius: 170, color: '#ff5a36', alpha: 0.4 }); }
+    for (const q of [-1, 1]) for (const [dx, y] of [[360, 560], [250, 500]]) A.drawProp(ctx, { kind: 'pillar', x: cx + q * dx, y, floor: 4, time: T }); A.drawActor(ctx, { kind: 'sovereign', x: cx, y: 530, facing: PI / 2, anim: 'idle', t: T / 2.6, wings: 1, px: 4, layer: 'body' }); for (const q of [-1, 1]) { A.drawProp(ctx, { kind: 'brazier', x: cx + q * 190, y: 610, floor: 4, time: T, flame: 'red' }); A.drawGlow(ctx, { x: cx + q * 190, y: 570, radius: 170, color: '#ff5a36', alpha: 0.4 }); }
     A.drawActor(ctx, { kind: 'knight', x: cx, y: 672, facing: -PI / 2 + 0.25, anim: 'idle', t: T / 2, px: 3, weapon: DN.Items.byId.wpn_dawn_sword ? DN.Items.byId.wpn_dawn_sword.visual : null }); for (let i = 0; i < 60; i++) { const s = DN.hash2(i, 3, 5), x = 420 + s * 860 + sin(T + i) * 20, y = VH - ((T * (18 + s * 30) + DN.hash2(i, 4, 5) * VH) % VH); ctx.globalAlpha = 0.25 + 0.6 * Math.abs(sin(T * 1.3 + i)); ctx.fillStyle = i % 3 ? '#ff7a3c' : '#ffcf4a'; ctx.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, 2, 2); } ctx.globalAlpha = 1; }
   const q8 = r => Math.max(8, Math.round(r / 8) * 8);
   function spark4(x, y, r, col) { x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2; ctx.fillStyle = col; for (let i = 0; i < r; i += 2) { const w = Math.max(2, Math.round((r - i) / r * 5) * 2); ctx.fillRect(x - w / 2, y - i, w, 2); ctx.fillRect(x - w / 2, y + i, w, 2); ctx.fillRect(x - i, y - w / 2, 2, w); ctx.fillRect(x + i, y - w / 2, 2, w); } }

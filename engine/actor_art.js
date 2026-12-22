@@ -95,7 +95,7 @@
     gilded: { metal: 'gold', trim: 'ivory', cloth: 'leather', sleeve: 'leather', hand: 'bronze', cape: 'ivory', eye: 'glowGold' },
     abyss: { metal: 'obsidian', trim: 'gold', cloth: 'black', sleeve: 'black', hand: 'obsidian', cape: 'violet', eye: 'glowViolet' }
   };
-  function wield(F, J, look, side = 'R', dir = J.wdir) { if (!look) return; const b = WA.frame(F, J['ha' + side], dir, ['pistol', 'rifle', 'cannon', 'crossbow'].includes(look.style) ? [0, 0, 1] : ['scythe', 'halberd', 'kingblade'].includes(look.style) ? [1, 0.8, -0.2] : ['axe', 'bow', 'cleavers', 'katana'].includes(look.style) ? [0, 1, -0.4] : null); WA.draw(F, b, look.style === 'crossbow' ? { ...look, _side: V.norm(V.cross(dir, [0, 0, 1])) } : look); }
+  function wield(F, J, look, side = 'R', dir = J.wdir) { if (!look) return; const b = WA.frame(F, J['ha' + side], dir, ['pistol', 'rifle', 'cannon', 'crossbow'].includes(look.style) ? [0, 0, 1] : ['scythe', 'kingblade'].includes(look.style) ? [1, 0.8, -0.2] : ['axe', 'bow', 'cleavers', 'katana'].includes(look.style) ? [0, 1, -0.4] : null); WA.draw(F, b, look.style === 'crossbow' ? { ...look, _side: V.norm(V.cross(dir, [0, 0, 1])) } : look); }
 
   const OUTFIT = {
     knight(F, J, g) {

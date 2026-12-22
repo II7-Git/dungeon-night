@@ -157,7 +157,7 @@
       if (!p.dead) G.checkClear(); if (S.state === 'GAME_CLEAR') { S.clearT += real; if (S.clearT > 4.2) G.endRun('clear'); }
       if (S.pendingFloor) { const n = S.pendingFloor; S.pendingFloor = 0; G.transitionToFloor(n); }
       S.focus = S.state === 'PLAYING' || S.state === 'HUB' ? G.nearest() : null;
-    } else if (st === 'PAUSED') { if (Input.take('Escape')) G.resume(); } else if (st === 'MODAL') { if (Input.take('Escape') || Input.take('KeyE')) G.closeModal(); }
+    } else if (st === 'MENU') { if (Input.take('Escape')) DN.UI.back(); } else if (st === 'PAUSED') { if (Input.take('Escape') && !DN.UI.back()) G.resume(); } else if (st === 'MODAL') { if (Input.take('Escape') || Input.take('KeyE')) G.closeModal(); }
     Input.clear();
   };
 })(window.DungeonNight = window.DungeonNight || {});

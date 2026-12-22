@@ -16,7 +16,7 @@
     window.addEventListener('keydown', e => { if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) { if (!(e.target && e.target.tagName === 'BUTTON' && e.code !== 'Tab' && DN.state && DN.state.state !== 'PLAYING')) e.preventDefault(); if (DN.state && ['PLAYING', 'HUB'].includes(DN.state.state)) canvas.focus(); } if (!e.repeat) { Input.keys[e.code] = true; Input.pressed[e.code] = true; } if (DN.Audio) DN.Audio.unlock(); });
     window.addEventListener('keyup', e => { Input.keys[e.code] = false; });
     root.addEventListener('mousemove', at);
-    root.addEventListener('mousedown', e => { at(e); if (DN.Audio) DN.Audio.unlock(); if (e.target.closest && e.target.closest('button,.modal')) return; e.preventDefault(); canvas.focus(); if (e.button === 0) { M.l = true; M.lp = true; } if (e.button === 2) { M.r = true; M.rp = true; } });
+    root.addEventListener('mousedown', e => { at(e); if (DN.Audio) DN.Audio.unlock(); if (e.target.closest && e.target.closest('button,input')) return; e.preventDefault(); canvas.focus(); if (e.button === 0) { M.l = true; M.lp = true; } if (e.button === 2) { M.r = true; M.rp = true; } });
     window.addEventListener('mouseup', e => { if (e.button === 0) M.l = false; if (e.button === 2) M.r = false; });
     window.addEventListener('blur', () => { Input.release(); if (DN.Game && DN.state.state === 'PLAYING') DN.Game.pause(); });
   };

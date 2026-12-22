@@ -9,6 +9,7 @@
 
   const bounds = (len, view, a, b) => { const lo = -a, hi = len + b - view, slack = 34; if (hi < lo) { const m = (lo + hi) / 2; return [m - slack, m + slack, m]; } return [lo - 8, hi + 8, null]; };
   function target() { const p = S.player, r = S.currentRoom, bx = bounds(r.w, VW, 28, 28), by = bounds(r.h, VH, 120, 28), lx = Math.max(-1, Math.min(1, (M.x - VW / 2) / (VW / 2))), ly = Math.max(-1, Math.min(1, (M.y - VH / 2) / (VH / 2))); const x = bx[2] !== null ? bx[2] + lx * 34 : p.x - VW / 2 + lx * 120, y = by[2] !== null ? by[2] + ly * 26 : p.y - 30 - VH / 2 + ly * 84; return { x: Math.max(bx[0], Math.min(bx[1], x)), y: Math.max(by[0], Math.min(by[1], y)) }; }
+  R.shake = () => DN.Settings.v.shake ? S.shake : 0;
   R.snap = () => { if (S.currentRoom && S.player) { const t = target(); S.cam.x = t.x; S.cam.y = t.y; } };
   R.camera = dt => { const t = target(), k = 1 - Math.pow(0.002, dt); S.cam.x += (t.x - S.cam.x) * k; S.cam.y += (t.y - S.cam.y) * k; };
 
@@ -33,7 +34,7 @@
 
   R.draw = dt => {
     const room = S.currentRoom, p = S.player; ctx.setTransform(R.scale, 0, 0, R.scale, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.fillStyle = '#050409'; ctx.fillRect(0, 0, VW, VH); if (S.state === 'MENU' || !room || !p) { R.activeKey = null; title(); return; }
-    R.camera(dt); const T = S.time, th = DN.THEME[S.currentFloor], art = A.getRoomArt(room), env = room.env; R.activeKey = art.key; R.activeCanvas = art.canvas; const sh = S.shake, cx = Math.round(S.cam.x / 2) * 2 + (sh ? Math.round((Math.random() - 0.5) * sh) * 2 : 0), cy = Math.round(S.cam.y / 2) * 2 + (sh ? Math.round((Math.random() - 0.5) * sh) * 2 : 0), flame = env ? env.torchColor : th.flame, gc = env ? env.glow : th.glow, px = 2;
+    R.camera(dt); const T = S.time, th = DN.THEME[S.currentFloor], art = A.getRoomArt(room), env = room.env; R.activeKey = art.key; R.activeCanvas = art.canvas; const sh = R.shake(), cx = Math.round(S.cam.x / 2) * 2 + (sh ? Math.round((Math.random() - 0.5) * sh) * 2 : 0), cy = Math.round(S.cam.y / 2) * 2 + (sh ? Math.round((Math.random() - 0.5) * sh) * 2 : 0), flame = env ? env.torchColor : th.flame, gc = env ? env.glow : th.glow, px = 2;
     ctx.translate(-cx, -cy); DN.blit(ctx, art.canvas, art.ox, art.oy, 0, 0, px);
     const L = [], D = [], add = (y, f) => D.push({ y, f }), fl = i => 0.92 + 0.08 * sin(T * 9 + i * 2.1) * sin(T * 5.3 + i), light = (x, y, radius, alpha, c, g) => L.push({ x, y, radius, alpha, c, g });
     for (const t of room.traps) A.drawTrap(ctx, { kind: t.kind, x: t.x, y: t.y, r: t.r, floor: room.floor, state: t.kind === 'spikes' ? C.trapState(t) : 0 });

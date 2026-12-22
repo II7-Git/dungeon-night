@@ -14,7 +14,18 @@
 
 - `CLAUDE.md`, 이 문서, `.claude/agents/`는 작업 기준이므로 사용자가 요청하거나 승인한 내용만 바꾼다.
 - 작은 문서 수정은 따로 PR을 만들지 않고 다음 기능 PR에 함께 넣는다. 미뤄 둔 것은 `Progress.md`의 "다음 PR에 함께 고칠 것"에 적는다.
+- `GAME_DESIGN.md`를 고쳤으면 가벼운 변경이라도 `node tests/design_check.js`를 돌린다. CI는 모든 PR에서 돌린다.
 - 큰 작업은 새 세션에서 시작한다. 이어서 할 내용은 `Progress.md`에 남긴다.
+
+### 자동 차단
+| 막는 것 | 장치 |
+| :-- | :-- |
+| `dev`·`main`에서 직접 커밋, 로컬 병합 커밋 | Git 훅 ([.githooks](../.githooks)) |
+| `dev`·`main`으로 직접 푸시 | Git 훅 |
+| `git add -A`, `git add .`, `--no-verify` | Claude 명령 검사 ([guard.js](../.claude/hooks/guard.js)) |
+
+- Git 훅은 `npm install`이나 `npm run prepare`를 실행해야 켜진다. 저장소를 새로 받으면 한 번 실행한다.
+- 실수를 막는 장치이며 GitHub 서버의 브랜치 보호는 아니다. 막히면 우회하지 말고 절차대로 한다.
 
 ## 1. 작업
 **기획 확인.** 게임 변경은 만들기 전에 관련 [기획 문서](design/GAME_DESIGN.md)를 읽고 아래처럼 나눈다.

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Work reaches dev and main only through pull requests (docs/WORKFLOW.md)
+branch=$(git symbolic-ref --quiet --short HEAD)
+case "$branch" in
+  dev | main)
+    echo "Blocked: direct commit on '$branch'. Create a branch first: git switch -c feature/<name>" >&2
+    exit 1 ;;
+esac

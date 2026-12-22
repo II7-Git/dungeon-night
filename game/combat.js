@@ -68,7 +68,7 @@
   // ---------- player shots and hits ----------
   const muzzle = p => ({ x: p.x + cos(p.aim) * 24, y: p.y - 28 + sin(p.aim) * 18 });
   C.shoot = o => S.projs.spawn({ r: 6, life: 1.2, pierce: 0, color: '#ffe2a0', owner: 'p', ang: Math.atan2(o.vy, o.vx), ...o, hit: new Set() });
-  // The first basic attack after a roll, once per cooldown (rollCrit gear)
+  // The first attack after a roll, light, heavy or aimed but not a skill, once per cooldown (rollCrit gear)
   const ambush = p => { if (!(p.night > 0)) return false; p.night = 0; return true; };
   C.LONG = 420;
   function playerShot(p, w, mult, o = {}) { const q = w.proj, m = muzzle(p), crit = ambush(p), n = q.n || 1, col = w.visual.accentColor || '#ffe2a0'; for (let i = 0; i < n; i++) { const a = p.aim + (i - (n - 1) / 2) * (q.spread || 0) + (o.jitter ? (Math.random() - 0.5) * o.jitter : 0); C.shoot({ x: m.x, y: m.y, vx: cos(a) * q.speed, vy: sin(a) * q.speed, r: q.r * (o.big || 1), life: q.life, kind: q.kind, color: col, dmg: C.baseDamage(mult * (q.split || 1)), poise: w.poiseDamage * mult * (q.split || 1), pierce: (q.pierce || 0) + (o.pierce || 0), homing: q.homing, explode: q.explode, boomerang: q.boomerang, long: G.effect('longshot'), x0: m.x, y0: m.y, strong: o.strong, mods: crit ? { crit } : {} }); } p.kx -= cos(p.aim) * (w.poiseDamage * 4); p.ky -= sin(p.aim) * (w.poiseDamage * 4); sfx(q.kind === 'arrow' || q.kind === 'disc' ? 'arrow' : q.kind === 'orb' || q.kind === 'wave' ? 'magic' : 'shoot'); }

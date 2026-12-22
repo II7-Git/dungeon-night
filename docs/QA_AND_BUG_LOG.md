@@ -23,6 +23,7 @@
 - `description`은 문학적 설명만 담는다. 효과 문장은 `ui.js`(`skillText`, `EFF`, `potionText`)가 데이터에서 만든다. 특성·편의·서약은 `lore`(설명)와 `text`(효과)를 따로 둔다.
 - **Reward tier** `name,odds[floor],min,lift,color` + chest `glow` / shrine `cost,item,blessing` (`World.CHESTS`, `World.SHRINES`); fixtures keep the index in `tier`. Boss: `signatureDropId`, `World.BOSS_LOOT{signature,min,lift}`
 - **Armor** `id,name,slot(helm|chest|boots),rarity,stats{},visual{style,ramp},description`
+- **Weapon 추가 키 (선택)** `finisher{kind,speed,r,mult,n,spread,burn,slow}`, `proj.boomerang`, `effects{}`, `elements{fire,ice: {name,color,finisher}}`. `elements`가 있으면 깨어 있는 원소는 장비 개체의 `visual.lit`에 있음. `effects.rollCrit`의 값은 세기가 아니라 재사용 시간(초)이라 두 장비에 함께 두지 않음
 - **Accessory** `id,name,rarity,stats{},effects{},description` (무기와 방어구도 `effects{}`를 가질 수 있고 `G.effect(k)`가 장착한 것을 모두 더함)
 - **Potion** `id,name,rarity,maxCharges,heal,effect,description` · 런타임 `charges`
 - **Enemy** `id,name,role(vanguard|marksman|support|raider),floor,maxHp,maxPoise,defense,damage,moveSpeed,hitbox,attacks[],visual`

@@ -79,7 +79,7 @@
 | C-03 | 3 | 보스 궁극기의 안전 문양이 보스 몸 아래에 생길 수 있음 → 보스에게서 130px 이상 떨어뜨림 | [FIXED] |
 
 ### Gate 1-A 자체 검수 (`node tests/capture_preview.js`)
-- 콘솔 에러 0건, 메인 캔버스 버퍼 1280×720, 캡처 7장은 `tests/captures/`.
+- 콘솔 에러 0건, 메인 캔버스 버퍼 1280×720, 캡처 7장은 `v1.0` 커밋의 `tests/captures/`.
 - 사용자 피드백: 2026-12-22 "좋아, 진행해" — 수정 요청 없이 승인
 
 ### Gate 3 시각 검수 (`node tests/scenes.js`, `node tests/motion_sheet.js`)
@@ -91,7 +91,7 @@
 | B 동작 | 8 | 9 | 타격 시점과 무기 궤적이 일치 |
 | C 가독성 | 7 | 9 | 경고 장판이 디더 방식이라 겹친 캐릭터가 비쳐 보임, 보스 이름 뒤 어두운 띠 |
 
-비교 캡처: `tests/captures/g_motion_before.png` ↔ `g_motion.png`, `g_boss3_before.png` ↔ `g_boss3.png`
+비교 캡처(`v1.0` 커밋에 보관): [동작 전](https://github.com/II7-Git/dungeon-night/blob/3d68240/tests/captures/g_motion_before.png) ↔ [후](https://github.com/II7-Git/dungeon-night/blob/3d68240/tests/captures/g_motion.png), [보스 전](https://github.com/II7-Git/dungeon-night/blob/3d68240/tests/captures/g_boss3_before.png) ↔ [후](https://github.com/II7-Git/dungeon-night/blob/3d68240/tests/captures/g_boss3.png)
 
 ### Gate 3 성능 (`node tests/perf.js`)
 헤드리스 브라우저에서 잰 프레임당 스크립트 시간은 평균 0.7ms, 최대 7.1ms, 방 진입 시 최대 51ms입니다. 실제 화면 출력 시간은 포함하지 않습니다.

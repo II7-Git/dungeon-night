@@ -50,7 +50,7 @@
   G.earnShards = n => { const r = S.run, raw = r.shardCarry + n * W.SHARD_RATE[S.currentFloor], v = Math.floor(raw + 1e-9); r.shardCarry = raw - v; return G.addShards(v); };
 
   G.endRun = kind => {
-    const r = S.run; if (!r || r.settled) return; r.settled = true; const pending = r.pendingBloodShards, rate = G.settleRate(), gain = Math.floor(pending * rate); S.meta.bloodShards += gain; r.pendingBloodShards = 0; if (kind === 'clear') S.meta.clears++; G.saveMeta();
+    const r = S.run; if (!r || r.settled) return; r.settled = true; const pending = r.pendingBloodShards, rate = G.settleRate(), gain = Math.floor(pending * rate + 1e-6); S.meta.bloodShards += gain; r.pendingBloodShards = 0; if (kind === 'clear') S.meta.clears++; G.saveMeta();
     const room = S.currentRoom; if (room && room.eventState === 'ACTIVE') { room.eventState = 'RESOLVED'; room.eventTimer = 0; } S.report = { kind, pending, rate, gain, floor: S.currentFloor, kills: r.kills, rooms: r.rooms, time: r.time, total: S.meta.bloodShards, covenants: Object.values(r.covenants).reduce((a, l) => a + l, 0) }; cleanFloor(); if (room) room.boss = null; S.modal = null; S.pendingFloor = 0; S.state = 'RUN_SUMMARY';
   };
   G.abandon = () => { G.showBanner('계속 나아갈 의지를 잃었습니다', '#a89f92', 2.4); G.endRun('abandon'); };

@@ -20,6 +20,7 @@ const LIMIT = {
   loop: 2.6        // difference between the last and the first frame of a repeating action
 };
 const FAST = { slash_right: [0.3, 0.72], slash_left: [0.28, 0.72], overhead_slam: [0.36, 0.7], thrust: [0.36, 0.62], shoot: [0, 0.2], hurt: [0, 0.3], roll: [0, 1], death: [0, 0.9], draw: [0.55, 0.75], cast: [0.36, 0.7], guard: [0, 0.3], drink: [0, 0.3] };
+const TURNS = [0, 1, 2, 3, 4, 5, 6, 7].map(i => i * Math.PI / 4); // the knight's resting blade turns with the facing
 const LOOP = ['idle', 'walk', 'kneel'], AIR = ['roll', 'death', 'overhead_slam'], RANGED = ['rifle', 'gun', 'bow'], JOINTS = ['haR', 'haL', 'elR', 'elL', 'ftR', 'ftL'];
 const seen = new Map(); let frames = 0; const list = process.argv.includes('--list');
 const fail = (who, rule, frame, value) => { const k = who + ' | ' + rule, q = seen.get(k) || { n: 0, worst: 0, at: '' }; q.n++; if (Math.abs(value) >= Math.abs(q.worst)) { q.worst = value; q.at = frame; } seen.set(k, q); if (list) console.log(k, frame, value.toFixed(2)); };
@@ -28,10 +29,10 @@ const COMMON = ['idle', 'walk', 'hurt', 'kneel', 'death'], ALL = ['slash_right',
 // Actions the game really plays for this body
 const uses = (kind, hold) => [...COMMON, ...(kind !== 'knight' ? USED[kind] || ALL : ['rifle', 'gun'].includes(hold) ? [...HERO, 'shoot'] : hold === 'bow' ? [...HERO, 'draw'] : [...HERO, 'slash_right', 'slash_left', 'overhead_slam'])];
 const cast = Object.keys(Art.KIND).filter(k => k !== 'knight').map(k => [k, Art.KIND[k].hold, k]); for (const h of new Set(Object.values(WeaponArt.HOLD))) cast.push(['knight', h, 'knight/' + h]);
-for (const [kind, hold, name] of cast) for (const anim of uses(kind, hold)) {
-  const n = Art.FRAMES[anim], reach = kind === 'knight' ? Math.max(...Object.keys(WeaponArt.HOLD).filter(w => WeaponArt.HOLD[w] === hold && w !== 'bell' && w !== 'kingblade').map(w => WeaponArt.LEN[w])) : { elite: 24, gravekeeper: 22, raider: 13 }[kind] || 0, loop = LOOP.includes(anim), hover = Art.KIND[kind].hover, who = `${name} ${anim}`; let prev = null, first = null;
+for (const [kind, hold, name] of cast) for (const anim of uses(kind, hold)) for (const a of kind === 'knight' && LOOP.includes(anim) ? TURNS : [0]) {
+  const n = Art.FRAMES[anim], reach = kind === 'knight' ? Math.max(...Object.keys(WeaponArt.HOLD).filter(w => WeaponArt.HOLD[w] === hold && w !== 'bell' && w !== 'kingblade').map(w => WeaponArt.LEN[w])) : { elite: 24, gravekeeper: 22, raider: 13, shieldbearer: 24, archbishop: 23, sovereign: 30.5 }[kind] || 0, loop = LOOP.includes(anim), hover = Art.KIND[kind].hover, who = `${name} ${anim}`; let prev = null, first = null;
   for (let i = 0; i < n; i++) {
-    const t = loop ? i / n : i / (n - 1), J = Art.jointsOf(kind, anim, t, hold), D = J.D, at = `frame ${i}`; frames++; const calm = !['roll', 'death'].includes(anim), size = (D.arm + D.fore) / 10.2;
+    const t = loop ? i / n : i / (n - 1), J = Art.jointsOf(kind, anim, t, hold, a), D = J.D, at = `frame ${i}${a ? ` facing ${a.toFixed(2)}` : ''}`; frames++; const calm = !['roll', 'death'].includes(anim), size = (D.arm + D.fore) / 10.2;
     if (calm && !hover) { const low = Math.min(J.ftR[2], J.ftL[2]); if (low < 1.1 - LIMIT.foot) fail(who, 'foot below the floor', at, 1.1 - low); if (!AIR.includes(anim) && low > 1.1 + LIMIT.float) fail(who, 'both feet in the air', at, low - 1.1); }
     for (const s of ['R', 'L']) {
       const e = ang(V.sub(J['sh' + s], J['el' + s]), V.sub(J['ha' + s], J['el' + s])), k = ang(V.sub(J['hp' + s], J['kn' + s]), V.sub(J['ft' + s], J['kn' + s])); if (e < LIMIT.elbow) fail(who, `elbow ${s} folded shut`, at, e); if (k < LIMIT.elbow && calm) fail(who, `knee ${s} folded shut`, at, k);

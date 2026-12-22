@@ -83,10 +83,6 @@
     // closed helm with swept horns
     horned(F, h, k) {
       F.lathe(h, [[-0.8, 2.8, 3], [0.8, 3.6, 3.9], [3, 4.2, 4.5], [5.4, 4, 4.3], [7.2, 2.7, 3.1], [8, 0.2, 0.2]], k.metal, { seg: 24 }); visor(F, h, k.metal); slit(F, h, 3.9, 4.6, 3.6, 0.8, 1); eyes(F, h, 4.6, 3.8, k.eye, 1.5, 0.66); horns(F, h, [[3.2, 0.4, 5.4], [6.2, 0.4, 5.8], [7.8, 0.6, 9], [6.6, 1.6, 13.4]], 1.5); sweep(F, h, [[-3.9, 1.6, 6], [0, 4.7, 5.5], [3.9, 1.6, 6]], 0.5, 0.5, k.trim, { bias: 0.5 });
-    },
-    // closed helm with a worn crown forged to the brow
-    crown(F, h, k) {
-      F.lathe(h, [[-0.8, 2.8, 3], [0.8, 3.6, 3.9], [3, 4.2, 4.5], [5.4, 4, 4.3], [7.2, 2.7, 3.1], [8, 0.2, 0.2]], k.metal, { seg: 24 }); visor(F, h, k.metal); slit(F, h, 3.9, 4.6, 3.6, 0.8, 1); eyes(F, h, 4.6, 3.8, k.eye, 1.5, 0.66); F.lathe(h, [[5, 4.3, 4.7], [6.4, 4.4, 4.8]], k.trim, { cap: false, seg: 20 }); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI, t = i === 0 ? 5.4 : i % 2 ? 2.2 : 3.8; F.path([M.ap(h, [sin(a) * 4.2, cos(a) * 4.6, 6]), M.ap(h, [sin(a) * 4.9, cos(a) * 5.3, 6.4 + t])], 0.85, 0.12, k.trim); }
     }
   };
 
@@ -109,7 +105,7 @@
       panel(F, J, C, 1.9, 8.6, 1, 11, { d: 4.5, tear: 3, fold: 1.1 }); panel(F, J, C, 2.8, 8, -1, 14, { d: 4, tear: 3 }); chest(F, J, S); sweep(F, c, [[-4.2, 2.6, 4], [0, 4.6, 2.6], [4.2, 2.6, 4]], 0.4, 0.4, A.trim, { bias: 0.7, tone: 3 }); belt(F, J, 'leather', A.trim);
       if (A.light) sweep(F, c, [[-4.4, 1.6, 7.6], [0, 4.7, 5], [3.6, 3, 1]], 0.65, 0.65, 'black', { bias: 0.6 }); arms(F, J, { ...A, glove: S }, { g: 0.95, free }); if (A.light) for (const q of [1, -1]) F.ell(c, [q * (D.shW + 0.2), 0, D.torso + 0.2], [2.5, 2.6, 2], S);
       else { pauldron(F, J, 1, 3.2, S, A.trim, 2); const b = pauldron(F, J, -1, 3.3, S, A.trim, 2); tatters(F, b, 2.8, 2.8, -1.4, 2.8, C, 5, -2.6, -0.1, 9); } collar(F, J, C); tatters(F, c, 4, 4.3, D.torso - 0.9, 1.3, C, 6, -1.4, 1.4, 7);
-      const s = { ...H, cape: C, hood: H.cape }; (HELM[g.helm] || HELM.sallet)(F, J.head, s, J); if (g.flask) { const b = M.aim(J.haL, M.dir(J.head, [0, -0.5, 1]), J.head.r); F.ell(b, [0, 0, 1.4], [1.6, 1.6, 1.7], 'blood', { bias: 1 }); F.cap(M.ap(b, [0, 0, 2.6]), M.ap(b, [0, 0, 4]), 0.6, 0.6, 'bone', { bias: 1 }); } else wield(F, J, g.weapon);
+      const s = { ...H, cape: C, hood: H.cape }; (HELM[g.helm] || HELM.sallet)(F, J.head, s, J); if (g.flask) { const b = M.aim(J.haL, M.dir(J.head, [0, -0.5, 1]), J.head.r); F.ell(b, [0, 0, 1.4], [1.6, 1.6, 1.7], 'blood', { bias: 1 }); F.cap(M.ap(b, [0, 0, 2.6]), M.ap(b, [0, 0, 4]), 0.6, 0.6, 'bone', { bias: 1 }); } wield(F, J, g.weapon);
       if (!g.flask && g.weapon && g.weapon.style === 'cleavers') wield(F, J, g.weapon, 'L', V.norm(V.add(J.wdir, M.dir(J.chest, [-0.9, 0, 0]))));
     },
     // Drowned legionary: corroded bronze over mail, a broken crest, a black iron tower shield
@@ -248,6 +244,6 @@
     return b;
   }
   // Solved joints of any frame, for the pose check
-  const jointsOf = (kind, anim, t, hold = KIND[kind].hold) => Rig.solve(poseOf(KIND[kind], anim, t, hold), KIND[kind].dim);
+  const jointsOf = (kind, anim, t, hold = KIND[kind].hold, a = 0) => Rig.solve(poseOf(KIND[kind], anim, t, hold, a), KIND[kind].dim);
   DN.Art = Object.assign(DN.Art || {}, { jointsOf, drawActor, bakeActor: bake, KIND, FRAMES, HELMS: Object.keys(HELM), SETS });
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));

@@ -25,6 +25,7 @@
 | `git add -A`, `git add .`, `--no-verify` | Claude 명령 검사 ([guard.js](../.claude/hooks/guard.js)) |
 
 - Git 훅은 `npm install`이나 `npm run prepare`를 실행해야 켜진다. 저장소를 새로 받으면 한 번 실행한다.
+- 막지 못하는 경우가 있다. `main`에는 다음 출시 전까지 `.githooks/`가 없어 `main`을 체크아웃한 동안은 훅이 동작하지 않는다. 로컬 `dev`에서 하는 빨리 감기 병합과 체리픽도 막지 않는다(푸시는 막는다).
 - 실수를 막는 장치이며 GitHub 서버의 브랜치 보호는 아니다. 막히면 우회하지 말고 절차대로 한다.
 
 ## 1. 작업

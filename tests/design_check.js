@@ -40,12 +40,32 @@ for (const c of W.COVENANTS) {
 G.loadMeta(); G.newHub(1); { const m = find('lives', /목숨\(기본 (\d+)\)/), h = find('retry health', /최대 체력의 (\d+)%보다 낮으면/); if (m) same('starting lives', S.run.remainingLives, num(m[1])); if (h) { S.player.hp = 1; G.setCheckpoint(S.currentRoom); same('retry health', S.run.checkpoint.hp / S.stats.maxHp, h[1] / 100); } }
 
 // ---------- blood shards: clear every room of many runs through the real reward code ----------
-{ const N = 150; let sum = 0; for (let s = 1; s <= N; s++) {
-    G.newHub(s * 31); G.equip(I.make('wpn_dawn_sword'), 0); G.depart();
-    for (const f of [1, 2, 3]) { if (f > 1) G.transitionToFloor(f); for (const r of [...S.dungeon.rooms].sort((x, y) => (x.type === 'boss') - (y.type === 'boss'))) { G.enterRoom(r, null); if (r.type === 'boss') { G.finishBoss(S.activeBoss); S.state = 'PLAYING'; } else { for (const e of [...S.enemies]) { S.enemies = S.enemies.filter(q => q !== e); G.onKill(e); } G.checkClear(); } } }
-    sum += S.run.pendingBloodShards; }
-  let cost = 0; for (const q of W.STATS) for (let k = 0; k < q.max; k++) { S.meta.stats[q.id] = k; cost += G.costOf('stat', q.id); } for (const q of W.TRAITS) cost += G.costOf('trait', q.id); for (const q of W.UTILS) cost += G.costOf('util', q.id);
-  for (const c of W.COVENANTS) S.run.covenants[c.id] = c.max; const plain = sum / N / cost * 100, full = plain * G.settleRate(), m = find('shards per clear', /전체 강화 비용의 (\d+~\d+)%, 모든 서약 최대는 (\d+~\d+)%/); if (m) { within('shards per clear, % of all upgrades', plain, range(m[1])); within('shards per clear with every covenant at maximum, %', full, range(m[2])); }
-  console.log(`shards per clear: ${plain.toFixed(1)}% of ${cost}, ${full.toFixed(1)}% with every covenant`); }
+function clearRun(seed) {
+  G.newHub(seed); G.equip(I.make('wpn_dawn_sword'), 0); G.depart();
+  for (const f of [1, 2, 3]) {
+    if (f > 1) G.transitionToFloor(f);
+    const bossLast = [...S.dungeon.rooms].sort((x, y) => (x.type === 'boss') - (y.type === 'boss'));
+    for (const r of bossLast) {
+      G.enterRoom(r, null);
+      if (r.type === 'boss') { G.finishBoss(S.activeBoss); S.state = 'PLAYING'; continue; }
+      for (const e of [...S.enemies]) { S.enemies = S.enemies.filter(q => q !== e); G.onKill(e); }
+      G.checkClear();
+    }
+  }
+  return S.run.pendingBloodShards;
+}
+function costOfEverything() {
+  let cost = 0; for (const q of W.STATS) for (let k = 0; k < q.max; k++) { S.meta.stats[q.id] = k; cost += G.costOf('stat', q.id); }
+  for (const q of W.TRAITS) cost += G.costOf('trait', q.id);
+  for (const q of W.UTILS) cost += G.costOf('util', q.id);
+  return cost;
+}
+{
+  const N = 150; let sum = 0; for (let s = 1; s <= N; s++) sum += clearRun(s * 31);
+  const cost = costOfEverything(); for (const c of W.COVENANTS) S.run.covenants[c.id] = c.max;
+  const plain = sum / N / cost * 100, full = plain * G.settleRate(), m = find('shards per clear', /전체 강화 비용의 (\d+~\d+)%, 모든 서약 최대는 (\d+~\d+)%/);
+  if (m) { within('shards per clear, % of all upgrades', plain, range(m[1])); within('shards per clear with every covenant at maximum, %', full, range(m[2])); }
+  console.log(`shards per clear: ${plain.toFixed(1)}% of ${cost}, ${full.toFixed(1)}% with every covenant`);
+}
 
 fails.forEach(f => console.log('FAIL ' + f)); console.log(fails.length ? `DESIGN FAIL (${fails.length} of ${checks})` : `DESIGN PASS (${checks} checks)`); process.exit(fails.length ? 1 : 0);

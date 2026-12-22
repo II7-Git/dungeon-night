@@ -129,7 +129,7 @@
     const p = S.player, r = S.run; if (p.dead) return; p.hp = 0; if (G.trait('unyielding') && !r.selfReviveUsed) { r.selfReviveUsed = true; p.hp = Math.max(1, Math.round(S.stats.maxHp * 0.25)); p.iframe = 2.5; p.act = null; S.shake = 8; S.slow = 0.6; G.text(p.x, p.y - 90, '불굴의 의지', '#ffcf4a', 18); G.spark(p.x, p.y, 36, ['#ffcf4a', '#fff5c4', '#dc2626'], 210, 160); sfx('tollGold'); return; }
     p.dead = true; p.act = null; p.deadT = 0; const room = S.currentRoom; if (room.eventState === 'ACTIVE') { room.eventState = 'RESOLVED'; room.eventTimer = 0; } S.ult = null; G.showBanner('어둠에 삼켜졌다', '#c2262c', 3); sfx('toll'); S.shake = 6;
   };
-  G.retry = () => { const r = S.run, p = S.player; if (S.state !== 'DEATH_CHOICE' || r.remainingLives < 1) return false; r.remainingLives--; if (G.floorLimit()) r.floorT = Math.max(r.floorT, 60); const c = r.checkpoint || { roomId: S.dungeon.startRoom.id, hp: S.stats.maxHp, charges: 0 }, room = S.dungeon.byId[c.roomId] || S.dungeon.startRoom; p.dead = false; p.act = null; r.buffs = r.buffs.filter(b => b.floorOnly); G.recalculateStats(); p.hp = Math.max(1, Math.min(c.hp, S.stats.maxHp)); p.st = S.stats.maxStamina; if (r.potion) r.potion.charges = Math.min(r.potion.maxCharges, Math.max(r.potion.charges, c.charges, 1)); S.state = 'PLAYING'; S.banner = null; G.enterRoom(room); p.iframe = 1.2; return true; };
+  G.retry = () => { const r = S.run, p = S.player; if (S.state !== 'DEATH_CHOICE' || r.remainingLives < 1) return false; r.remainingLives--; if (G.floorLimit()) r.floorT = Math.max(r.floorT, W.LIMIT_RULE.grace); const c = r.checkpoint || { roomId: S.dungeon.startRoom.id, hp: S.stats.maxHp, charges: 0 }, room = S.dungeon.byId[c.roomId] || S.dungeon.startRoom; p.dead = false; p.act = null; r.buffs = r.buffs.filter(b => b.floorOnly); G.recalculateStats(); p.hp = Math.max(1, Math.min(c.hp, S.stats.maxHp)); p.st = S.stats.maxStamina; if (r.potion) r.potion.charges = Math.min(r.potion.maxCharges, Math.max(r.potion.charges, c.charges, 1)); S.state = 'PLAYING'; S.banner = null; G.enterRoom(room); p.iframe = 1.2; return true; };
 
   // ---------- kills and room completion ----------
   G.onKill = e => {
@@ -157,7 +157,7 @@
 
   // ---------- floor time limit: rests with the player at shelters and merchants, and ends with the floor's boss ----------
   G.limitRunning = () => { const room = S.currentRoom, b = S.activeBoss; return !!G.floorLimit() && S.state === 'PLAYING' && room.type !== 'sanctuary' && room.eventType !== 'merchant' && !(b && b.dying) && !S.dungeon.rooms.some(r => r.type === 'boss' && r.cleared); };
-  const limitUpdate = dt => { const r = S.run; if (S.player.dead || !G.limitRunning()) return; if (r.floorT > 0) { r.floorT -= dt; if (r.floorT <= 0) { r.floorT = 0; r.drainT = 0; G.say('모래가 다했다. 어둠이 살을 파먹는다', 3); sfx('warn'); } return; } r.drainT += dt; if (r.drainT >= 3) { r.drainT -= 3; DN.Combat.trueDamage(S.stats.maxHp * 0.04); } };
+  const limitUpdate = dt => { const r = S.run; if (S.player.dead || !G.limitRunning()) return; if (r.floorT > 0) { r.floorT -= dt; if (r.floorT <= 0) { r.floorT = 0; r.drainT = 0; G.say('모래가 다했다. 어둠이 살을 파먹는다', 3); sfx('warn'); } return; } r.drainT += dt; if (r.drainT >= W.LIMIT_RULE.every) { r.drainT -= W.LIMIT_RULE.every; DN.Combat.trueDamage(S.stats.maxHp * W.LIMIT_RULE.drain); } };
 
   // ---------- frame ----------
   G.update = raw => {

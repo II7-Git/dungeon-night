@@ -7,7 +7,7 @@
     "build": "node build.js",
     "package": "node package.js",
     "prepare": "git config core.hooksPath .githooks || exit 0",
-    "check": "node tests/guard_check.js && node tests/design_check.js",
+    "check": "node tests/guard_check.js && node tests/design_check.js && node tests/pose_check.js",
     "test": "node build.js && npm run check && node tests/verify_bundle.js",
     "test:run": "node tests/final_run.js",
     "shots": "node tests/scenes.js"

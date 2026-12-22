@@ -1,6 +1,6 @@
 // Runs only the checks that cover what changed since a base commit. Everything runs before a release (npm test).
 //   node tests/feature.js [base, default origin/dev] [--list]
-// A file that is not in the table, or a change to the shared test tools, runs everything: guessing wrong must cost time, not miss a bug.
+// A file that is not in the table (CI settings too), or a change to the shared test tools, runs everything: guessing wrong must cost time, not miss a bug.
 const { execFileSync, spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const args = process.argv.slice(2), list = args.includes('--list'), base = args.find(a => !a.startsWith('--')) || 'origin/dev', git = (...a) => execFileSync('git', ['-c', 'core.quotepath=off', ...a], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
 
@@ -19,7 +19,7 @@ const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21'
   [/^docs\/design\/GAME_DESIGN\.md$/, [], ['weapon_power']], // its grade ranges are what the scores are held against
   [/^tests\/dodge_check\.js$/, [], ['dodge_check']], [/^tests\/weapon_power\.js$/, [], ['weapon_power']],
   // Rule, value and pose checks always run; the rest are tools that no check depends on, or are run by hand
-  [/^(index\.html|.*\.md|Package\/.*|src\/HowToPlay\.txt|\.gitignore|\.githooks\/.*|\.github\/.*|\.claude\/.*|package\.js|tests\/(guard_check|design_check|pose_check|final_run|perf|fuzz|scenes|motion_sheet|pose_sheet|capture_preview)\.js|tests\/(art_preview\.html|needs_tests\.sh))$/, [], []]
+  [/^(index\.html|.*\.md|Package\/.*|src\/HowToPlay\.txt|\.gitignore|\.githooks\/.*|\.claude\/.*|package\.js|tests\/(guard_check|design_check|pose_check|final_run|perf|fuzz|scenes|motion_sheet|pose_sheet|capture_preview)\.js|tests\/(art_preview\.html|needs_tests\.sh))$/, [], []]
 ];
 
 const blocks = text => { const out = {}; let k = '(shared)'; for (const l of text.replace(/\r\n/g, '\n').split('\n')) { const m = l.match(/^  '([^']+)': \(\) =>/); if (m) k = m[1].split(/[ :]/)[0]; else if (/^\S/.test(l)) k = '(shared)'; out[k] = (out[k] || '') + l + '\n'; } return out; };

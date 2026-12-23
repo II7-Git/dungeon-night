@@ -4,7 +4,7 @@
 
 ## 1. 배포 형태
 - 결과물은 `index.html` 하나입니다. 서버, 설치, 인터넷 없이 `file://`로 실행됩니다.
-- 외부 이미지, 소리, 글꼴, CDN을 쓰지 않습니다. 시작 화면의 그림(`src/title.webp`)은 `build.js`가 `index.html` 안에 넣습니다. 창과 제목의 글꼴(`src/ui_font.woff2`, 100KB)도 같은 방식으로 넣습니다. 개발 도구(Playwright)는 결과물에 들어가지 않습니다.
+- 외부 이미지, 소리, 글꼴, CDN을 쓰지 않습니다. 시작 화면의 그림(`src/title.webp`)은 `build.js`가 `index.html` 안에 넣습니다. 창과 제목의 글꼴(`src/ui_font.woff2`, 100KB)도 같은 방식으로 넣습니다. 개발 도구(Playwright)는 결과물에 들어가지 않습니다. 글꼴의 라이선스 전문(`src/FONT_LICENSE.txt`)은 `package.js`가 배포본에 함께 넣습니다.
 - 모듈은 즉시 실행 함수로 감싸고 `window.DungeonNight`에만 등록합니다. 새 파일은 `build.js`의 `ORDER`에 추가합니다.
 
 ## 2. 상태와 화면

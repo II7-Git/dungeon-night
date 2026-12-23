@@ -22,7 +22,7 @@ const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21'
   [/^docs\/design\/GAME_DESIGN\.md$/, [], ['weapon_power']], // its grade ranges are what the scores are held against
   [/^tests\/dodge_check\.js$/, [], ['dodge_check']], [/^tests\/weapon_power\.js$/, [], ['weapon_power']],
   // Rule, value and pose checks always run; the rest are tools that no check depends on, or are run by hand
-  [/^(index\.html|.*\.md|Package\/.*|src\/HowToPlay\.txt|\.gitignore|\.gitattributes|tools\/.*|\.githooks\/.*|\.claude\/.*|package\.js|tests\/(guard_check|design_check|pose_check|final_run|perf|fuzz|scenes|motion_sheet|pose_sheet|capture_preview)\.js|tests\/(art_preview\.html|needs_tests\.sh))$/, [], []]
+  [/^(index\.html|.*\.md|Package\/.*|src\/(HowToPlay|FONT_LICENSE)\.txt|\.gitignore|\.gitattributes|tools\/.*|\.githooks\/.*|\.claude\/.*|package\.js|tests\/(guard_check|design_check|pose_check|final_run|perf|fuzz|scenes|motion_sheet|pose_sheet|capture_preview)\.js|tests\/(art_preview\.html|needs_tests\.sh))$/, [], []]
 ];
 
 // data/world.js holds every rule value of the game, so it is picked by the table that changed, not by the file.

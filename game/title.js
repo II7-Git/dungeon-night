@@ -29,7 +29,7 @@
 
   const noise = (t, k) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f), a = DN.hash2(i, k, 21), b = DN.hash2(i + 1, k, 21); return a + (b - a) * u; };
   // Two quick strokes and a long fade, every 17 seconds
-  const bolt = T => { const t = (T + 11) % 17, s = (a, d) => t < a ? 0 : Math.exp(-(t - a) * d); return Math.max(0.7 * s(0.02, 14), s(0.24, 3.4)) * (t < 2.5 ? 1 : 0); }; Title.bolt = bolt;
+  const stormAge = T => (T + 11) % 17, bolt = T => { const t = stormAge(T), s = (a, d) => t < a ? 0 : Math.exp(-(t - a) * d); return Math.max(0.7 * s(0.02, 14), s(0.24, 3.4)) * (t < 2.5 ? 1 : 0); }; Title.bolt = bolt; Title.stormAge = stormAge;
 
   Title.draw = (ctx, T, calm) => {
     ctx.fillStyle = '#030305'; ctx.fillRect(0, 0, 1280, 720); if (!art) return;

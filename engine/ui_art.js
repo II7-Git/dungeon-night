@@ -1,7 +1,7 @@
 // Pixel UI kit: gothic nine-slice frames and forged item icons.
 (function (DN) {
   'use strict';
-  const { V, M, Pix, Forge, LRU, WeaponArt } = DN, PI = Math.PI, I = M.id(), cache = new LRU(300);
+  const { V, M, Pix, Forge, LRU, WeaponArt, noise, hash2 } = DN, PI = Math.PI, I = M.id(), cache = new LRU(300);
   function frame(kind = 'panel', accent) { // 24x24 source, 8px slice
     return cache.get('fr' + kind + accent, () => {
       const P = new Pix(24, 24), g = DN.MAT.gold.ramp, k = DN.MAT.iron.ramp, a = accent || g[3], slot = kind === 'slot'; for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const e = Math.min(x, y, 23 - x, 23 - y), lit = x === e || y === e; let c = e === 0 ? '#050409' : e === 1 ? (lit ? k[3] : k[1]) : e === 2 ? (lit ? k[2] : k[2]) : e === 3 ? (slot ? a : lit ? g[1] : g[2]) : e === 4 ? '#050409' : (slot ? '#13101c' : '#0e0c16'); P.px(x, y, c, 255); }
@@ -43,8 +43,39 @@
     potion(F, o) { F.ell(I, [0, 0, -3], [6.2, 6, 5.8], DN.matFrom(o.color || '#dc2626', 'cloth')); F.ell(I, [0, 3, -4], [3.6, 3.4, 3], DN.matFrom(o.color || '#dc2626', 'glow'), { tone: 2, bias: 0.4 }); F.lathe({ ...I, t: [0, 0, 2] }, [[0, 3], [2, 2.2], [5, 2.2], [6, 3]], 'pale'); F.lathe({ ...I, t: [0, 0, 1.6] }, [[0, 3.6], [1, 3.2]], 'gold', { cap: false }); F.cap([0, 0, 8], [0, 0, 10], 1.9, 1.7, 'wood'); F.ell(I, [-2.8, 4, -0.6], [0.9, 0.6, 1.5], 'glowWhite', { bias: 1 }); },
     shard(F) { for (const [x, u, h, t] of [[0, 0, 10, 0.1], [-4, -3, 6, -0.5], [4.4, -3, 6.6, 0.45]]) F.blade(M.aim([x * 0.6, 0, u - 4], [t, 0, 1], [1, 0, 0]), [[-3, -0.4, 0.4], [1, -2.8, 2.8], [h * 0.6, -2.4, 2.4], [h, 0, 0]], 'glowRed', { tones: [3, 1], spineTone: 4 }); },
     coin(F) { F.ell(I, [0, 0, 0], [7.4, 1.4, 7.4], 'gold'); F.ell(I, [0, 0.9, 0], [5.6, 1.4, 5.6], 'gold', { shift: -0.8 }); F.path([[0, 3, 3], [0, 3, -3]], 0.9, 0.9, 'gold', { bias: 2, tone: 4 }); F.path([[-2.2, 3, 1], [2.2, 3, 1]], 0.8, 0.8, 'gold', { bias: 2, tone: 4 }); },
-    lantern(F) { F.lathe({ ...I, t: [0, 0, -8] }, [[0, 5], [2, 4.4]], 'bronze'); F.ell(I, [0, 0, -1], [3.8, 3.8, 5.4], 'glowGold'); for (const q of [-1, 0, 1]) F.cap([4 * q, q ? 0 : 4.4, -6], [4 * q, q ? 0 : 4.4, 4], 0.5, 0.5, 'bronze', { bias: 0.6 }); F.lathe({ ...I, t: [0, 0, 4] }, [[0, 5], [2, 3.6], [4, 1]], 'bronze'); for (const q of [1, -1]) F.cap([3 * q, 0, 8], [0, 0, 11], 0.6, 0.6, 'iron'); }
+    lantern(F, o) { F.lathe({ ...I, t: [0, 0, -8] }, [[0, 5], [2, 4.4]], 'bronze'); F.ell(I, [0, 0, -1], [3.8, 3.8, 5.4], o.out ? 'dark' : 'glowGold', o.out ? { shift: -1 } : {}); for (const q of [-1, 0, 1]) F.cap([4 * q, q ? 0 : 4.4, -6], [4 * q, q ? 0 : 4.4, 4], 0.5, 0.5, 'bronze', { bias: 0.6 }); F.lathe({ ...I, t: [0, 0, 4] }, [[0, 5], [2, 3.6], [4, 1]], 'bronze'); for (const q of [1, -1]) F.cap([3 * q, 0, 8], [0, 0, 11], 0.6, 0.6, 'iron'); }
   };
   function icon(kind, o = {}, size = 26) { return cache.get(kind + JSON.stringify(o) + size, () => { if (kind === 'weapon') return WeaponArt.icon(o, size); const F = new Forge(48, 48, 24, 24, PI / 2, size / 26); F.A = F.A.map(r => [-r[0], r[1], r[2]]); ICON[kind](F, o); const s = F.finish(); F.free(); const c = DN.makeCanvas(size, size); c.getContext('2d').drawImage(s.c, Math.round((size - s.c.width) / 2), Math.round((size - s.c.height) / 2)); return c; }); }
-  DN.Art = Object.assign(DN.Art || {}, { icon, uiFrame: frame });
+  // ---------- window frames: worn iron, a thin gold line, forged corners and a crowned skull above ----------
+  const ORN = {
+    crest(F) {
+      for (const q of [1, -1]) {
+        F.path([[5 * q, 0, -1], [15 * q, 0, 3], [27 * q, 0, 0.4], [43 * q, 0, -5]], 2.5, 0.5, 'iron', { shift: 0.4 }); F.path([[8 * q, 1, -4], [18 * q, 1, -4.4], [30 * q, 1, -5.4]], 1.4, 0.5, 'bronze', { shift: 0.5 });
+        for (const [x, u, h, l] of [[11, 2, 10, 5], [18, 3, 8, 6], [25, 1.6, 6, 6], [32, -1, 4.4, 5]]) F.cap([x * q, 0, u], [(x + l) * q, 0, u + h], 1.6, 0.25, 'iron', { shift: 0.6 }); F.ell(I, [15 * q, 2, 2.6], [1.7, 1.2, 1.7], 'gold', { bias: 1 });
+      }
+      F.ell(I, [0, 1, 1], [9, 6, 7.6], 'ivory', { shift: 1.2 }); F.ell(I, [0, 2.4, -7], [5.6, 4, 4.4], 'ivory', { shift: 0.8 }); for (const q of [1, -1]) { F.ell(I, [3.7 * q, 7, -1.4], [2.7, 1, 2.6], 'void', { bias: 3, tone: 0 }); F.ell(I, [3.7 * q, 8.4, -1.6], [0.9, 0.6, 0.9], 'glowRed', { bias: 5 }); } F.ell(I, [0, 7, -5.6], [1, 0.7, 1.5], 'void', { bias: 3, tone: 0 }); for (const x of [-3, -1, 1, 3]) F.cap([x, 7, -9], [x, 7, -11.6], 0.45, 0.45, 'void', { bias: 3, tone: 1, keep: 1 });
+      F.lathe({ ...I, t: [0, 0, 6] }, [[0, 8], [2.4, 8.4]], 'gold', { cap: false, shift: 0.6 }); for (const [x, h] of [[-7.4, 5], [-3.8, 6.4], [0, 9], [3.8, 6.4], [7.4, 5]]) F.cap([x, 5 - Math.abs(x) * 0.5, 8], [x * 1.12, 5 - Math.abs(x) * 0.5, 9 + h], 1.6, 0.25, 'gold', { shift: 0.4 });
+    },
+    corner(F) {
+      F.path([[-10, 0, 11], [-2, 0, 10], [14, 0, 10.6], [23, 0, 12]], 2.1, 0.4, 'iron', { shift: 0.4 }); F.path([[-10, 0, 11], [-9, 0, 3], [-9.6, 0, -13], [-11, 0, -22]], 2.1, 0.4, 'iron', { shift: 0.4 });
+      F.path([[-7, 1, 8], [0, 1, 6], [5, 1, 1], [3, 1, -3], [-0.6, 1, -1.4]], 1.2, 0.5, 'bronze', { shift: 0.4 }); F.cap([-7, 1, 8], [4, 1, -6], 1, 0.3, 'iron', { shift: 0.4 }); for (const [a, b] of [[[4, 11], [8, 5.4]], [[12, 11], [15, 7]], [[-9.4, -2], [-4.6, -7]], [[-9.6, -11], [-6, -14.4]]]) F.cap([a[0], 0, a[1]], [b[0], 0, b[1]], 1.2, 0.25, 'iron', { shift: 0.6 });
+      F.ell(I, [-9, 1.4, 10], [3.6, 2.4, 4], 'gold'); F.ell(I, [-9, 3.4, 10], [1.6, 1, 1.8], 'glowRed', { bias: 1.4 });
+    }
+  };
+  const ornament = (k, w, h) => cache.get('orn' + k, () => { const F = new Forge(w, h, w >> 1, h >> 1, PI / 2, 1); F.A = F.A.map(r => [-r[0], r[1], r[2]]); ORN[k](F); const s = F.finish(); F.free(); return s.c; });
+  // w, h: size in art pixels. The canvas is EDGE pixels larger on every side so that the ornaments may reach out
+  const EDGE = 26;
+  function windowFrame(w, h, crest) {
+    return cache.get(`win${w}x${h}${crest}`, () => {
+      const P = new Pix(w + EDGE * 2, h + EDGE * 2), k = DN.MAT.iron.ramp, g = DN.MAT.gold.ramp;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const e = Math.min(x, y, w - 1 - x, h - 1 - y), top = y === e || x === e, wear = noise(x * 0.23, y * 0.23, 5), grit = hash2(x, y, 3); let c;
+        if (e === 0) c = k[0]; else if (e < 4) c = k[e === 1 ? (top ? 4 : 2) : e === 2 ? (wear > 0.62 ? 2 : 3) : 1]; else if (e === 4) c = k[0]; else if (e === 7) c = wear > 0.72 ? g[1] : top ? g[3] : g[2]; else c = null;
+        if (c) P.px(x + EDGE, y + EDGE, c); else { const d = Math.hypot((x - w / 2) / w, (y + h * 0.1) / h), v = Math.max(0, 1 - d * 1.25) + (wear - 0.5) * 0.16 + (grit - 0.5) * 0.07, q = e < 7 ? 0 : v; P.px(x + EDGE, y + EDGE, `#${[9 + q * 17, 8 + q * 12, 13 + q * 14].map(n => Math.round(Math.max(4, n)).toString(16).padStart(2, '0')).join('')}`, 249); }
+      }
+      const c = P.toCanvas(), t = c.getContext('2d'), o = ornament('corner', 56, 56); for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { t.save(); t.translate(sx > 0 ? EDGE : EDGE + w, sy > 0 ? EDGE : EDGE + h); t.scale(sx, sy); t.drawImage(o, -4, -4); t.restore(); }
+      if (crest) { const m = ornament('crest', 100, 52); t.drawImage(m, Math.round(EDGE + (w - m.width) / 2), Math.max(0, EDGE + 9 - m.height)); } return c;
+    });
+  }
+  DN.Art = Object.assign(DN.Art || {}, { icon, uiFrame: frame, windowFrame, WINDOW_EDGE: EDGE });
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));

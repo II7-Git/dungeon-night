@@ -21,6 +21,8 @@ const FLOORS = Array.from({ length: W.LAST_FLOOR }, (_, i) => i + 1);
 for (const f of FLOORS) { const r = row('floor ' + f, new RegExp(`^\\| ${f} \\| ${DN.THEME[f].name} \\|`)); if (r) { within(`floor ${f} enemy health scale`, W.FLOOR_SCALE[f].hp, range(r[2])); within(`floor ${f} enemy damage scale`, W.FLOOR_SCALE[f].dmg, range(r[3])); } }
 for (const f of FLOORS) { const n = W.BOSS_FLOOR[f], r = row(`floor ${f} boss`, new RegExp(`^\\| ${f}층 보스 \\|`)); if (!r) continue; const [hp, bars] = r[1].split('×'); same(`floor ${f} boss health`, n.maxHp, num(hp)); same(`floor ${f} boss damage`, n.damage, num(r[2])); for (const b of W.bossesOn(f)) same(`${b.name} health bars`, b.hasHiddenPhase ? 1 + b.hiddenPhaseHpRefill : 1, num(bars || 1)); }
 { const m = find('flinch', /최대 체력의 ([\d.]+)%보다 큰 피해를 받으면/); if (m) same('flinch share', W.FLINCH * 100, num(m[1])); }
+// Letters the window font lacks fall back to another face in the middle of a word. Rebuild with tools/ui_font.py
+{ const has = new Set(read('src/ui_font.txt')), src = ['data', 'engine', 'game'].flatMap(d => fs.readdirSync(path.join(__dirname, '..', d)).filter(f => f.endsWith('.js')).map(f => read(`${d}/${f}`))).join(''); same('letters missing from the window font', [...new Set(src)].filter(c => c >= '가' && c <= '힣' && !has.has(c)).join(''), ''); }
 // Every boss in the game is listed as ready, and every boss listed as ready is in the game
 for (const b of W.BOSSES) { const r = row(b.name, new RegExp(`^\\| ${b.name} \\|`)); if (r) { same(`${b.name} state`, r[2], '있음'); same(`${b.name} floor`, b.floors[0], num(r[1])); } }
 same('bosses marked as ready', W.BOSSES.length, (doc.match(/^\| [^|]+ \| \d \| 있음 \|/gm) || []).length);

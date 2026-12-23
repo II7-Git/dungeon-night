@@ -188,7 +188,7 @@ const PAGE = {
 };
 // ---------- invariant probes ----------
 const PROBE = {
-  'A wall hugging': () => { T.start(31); G.equip(D.Items.make('wpn_dawn_sword'), 0); const r = room('boss'); r.type = 'combat'; r.spawns = []; T.enter(r); let k = 'D'; T.run(45, i => { if (i % 23 === 0) k = ['D', 'A', 'W', 'S', 'DW', 'DS', 'AW', 'AS'][Math.floor(Math.random() * 8)]; T.keys(k); if (i % 41 === 0) T.press('Space'); for (const s of r.solids) if (!s.gone && D.Core.hit(D.Core.box(S.player), s.box)) bad.push('inside ' + s.kind); S.player.st = 100; }); T.keys(''); },
+  'A wall hugging': () => { T.start(31); G.equip(D.Items.make('wpn_dawn_sword'), 0); const r = room('boss'); r.type = 'combat'; r.spawns = []; T.enter(r); /* walking out would compare the next room's position with this room's pillars */ for (const d in r.doors) r.doors[d] = null; let k = 'D'; T.run(45, i => { if (i % 23 === 0) k = ['D', 'A', 'W', 'S', 'DW', 'DS', 'AW', 'AS'][Math.floor(Math.random() * 8)]; T.keys(k); if (i % 41 === 0) T.press('Space'); for (const s of r.solids) if (!s.gone && D.Core.hit(D.Core.box(S.player), s.box)) bad.push('inside ' + s.kind); S.player.st = 100; }); T.keys(''); ok(S.currentRoom === r, 'stayed in the room'); },
   '26 elites: one per floor kind, fair pairs, drag, broken rings and the pack': () => {
     const W = D.World, A = D.AI, C = D.Combat, kinds = Object.keys(W.ENEMIES).filter(k => W.ENEMIES[k].role === 'elite'), arena = window.eliteArena, alive = () => { S.player.hp = S.stats.maxHp; S.player.dead = false; };
     // who appears

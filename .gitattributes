@@ -3,4 +3,5 @@
 *.webp binary
 *.woff2 binary
 Package/**/HowToPlay.txt -text
+Package/**/FontLicense.txt -text
 *.zip binary

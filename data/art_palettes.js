@@ -5,31 +5,34 @@
   DN.MAT = {
     void: R('#050409 #07060d #0a0811 #0d0b16 #120f1d #181425'),
     // metals
-    steel: R('#12121d #252a3e #434c66 #6f7b93 #a9b3bd #f0ead6', 'metal'),
-    dark: R('#0d0b14 #1b1a29 #2e2f44 #4a4f68 #747f96 #b9c4cc', 'metal'),
-    gold: R('#26110f #572c17 #915719 #cc8f30 #f0cc66 #fff5c4', 'metal'),
-    iron: R('#0f0d13 #211e27 #38343f #57525c #827c80 #bdb4ab', 'metal'),
-    bronze: R('#1a0f14 #3b211f #643a27 #935e35 #c39055 #ecd193', 'metal'),
-    blood: R('#17060f #380a18 #651420 #9a2529 #d14c3d #f59a6c', 'metal'),
-    obsidian: R('#08060e #15101f #251c38 #3d2f5a #66528c #a899cf', 'metal'),
+    steel: R('#05070c #121722 #252d3c #455166 #7b8797 #cfd3cf', 'metal'),
+    dark: R('#050609 #10131a #20262f #3a434e #66717c #b9bdb4', 'metal'),
+    gold: R('#0d0806 #2b1a0e #54381a #87622c #b99349 #ead08c', 'metal'),
+    iron: R('#06070b #11141b #1e232c #333b45 #56616a #8d9797', 'metal'),
+    bronze: R('#0b0705 #20140c #3d2a18 #644724 #8f6d3a #c9aa6c', 'metal'),
+    blood: R('#0c0406 #220a10 #431219 #6d2026 #a0483d #d99a72', 'metal'),
+    obsidian: R('#050509 #10111a #1f2130 #373b52 #60667f #adb2c6', 'metal'),
     // cloth, leather, organic
-    crimson: R('#1b0815 #390d20 #661827 #8f2530 #b83c37 #d8674a'),
-    navy: R('#0b0a1a #161a35 #243056 #38507c #5a7ca3 #93b6c6'),
-    black: R('#09070f #13101b #1f1b2a #2f2a3c #453f53 #665f72'),
-    leather: R('#150b10 #2d1819 #4b2a20 #6f432b #9a663f #c79760'),
-    moss: R('#0b1014 #17231f #28392b #425636 #687a48 #98a566'),
-    violet: R('#100820 #221040 #3d1d6b #6034a0 #8f5bd0 #c79bf2'),
-    bone: R('#241a21 #4a3a3a #7a6757 #ab9878 #d6c7a0 #f6eed2'),
-    flesh: R('#1d1019 #3f2129 #6b3c3a #97604f #c18d6c #e6bd94'),
-    pale: R('#161726 #2c3246 #4c5a6c #788c93 #a9bcb6 #dce8d6'),
-    ivory: R('#221823 #4c3a47 #82696a #b69c8d #dfcdb0 #fbf4da'),
-    wood: R('#160c10 #2e1a18 #4d2e20 #72482c #9c6d40 #c59b61'),
-    membrane: R('#12040c #2d0712 #520d18 #7f1d1d #b23a26 #e2703a'),
+    crimson: R('#0b0307 #1f070f #3b0d19 #5f1724 #87303a #ae5a50'),
+    navy: R('#04060e #0b1122 #152140 #22365f #3a5588 #6b88b4'),
+    black: R('#050509 #0d0c14 #17151f #252231 #3b3649 #5c5569'),
+    leather: R('#0a0706 #1d1310 #35241b #54392a #7a573e #a17e5b'),
+    moss: R('#060908 #121916 #202c25 #35463a #566a50 #87966e'),
+    violet: R('#08050f #150c24 #281744 #412768 #63458d #8f70b4'),
+    bone: R('#0f0a0b #2c221f #54453a #86745d #b7a485 #e2d5b5'),
+    flesh: R('#0e080a #271619 #48302c #704e42 #9c745e #c9a686'),
+    pale: R('#0a0c12 #1c222b #36404a #596972 #87989a #bfccc2'),
+    ivory: R('#110d0f #2d2527 #554a48 #85776b #b5a690 #e3d9c0'),
+    marble: R('#0b0d13 #282c37 #555d69 #8f969b #c6c9c4 #f1eee1'),
+    wood: R('#0a0607 #1e1312 #38241c #573b2a #7d5a3f #a5805a'),
+    membrane: R('#0c0307 #21060d #400b14 #651620 #92322c #bd6242'),
     // stone per floor
-    stone1: R('#0c1119 #1a2430 #2c3a47 #455762 #677c82 #97aca6'),
-    stone2: R('#13090f #28141b #442429 #663a38 #8c5b50 #b88b74'),
-    stone3: R('#08070f #14111f #231e34 #38304f #574a72 #8573a0'),
-    clay: R('#1c0e14 #3e1f20 #69382a #965a37 #c28750 #e6bd7e'),
+    stone1: R('#080b10 #121920 #202a32 #35424b #546269 #87949a'),
+    stone2: R('#0b0608 #1b1113 #301e1f #4b302e #6f4b44 #9f7869'),
+    stone3: R('#080a10 #161b25 #2a313d #465060 #6f7a86 #a9b1b3'),
+    stone4: R('#060609 #12111a #201d2a #332e41 #50495e #7c738a'),
+    horn: R('#0a080b #1e191d #3b3237 #625557 #918176 #c8baa4'),
+    clay: R('#0e0709 #28161a #4a2a26 #714636 #9e6d4e #cb9f78'),
     // emissive
     glowCyan: R('#0b4a5a #13808c #22b8b8 #5ce6d6 #a9fff0 #f0fffb', 'glow'),
     glowBlue: R('#123a7a #1f63b8 #38a0ee #7dd3fc #bfeaff #ffffff', 'glow'),
@@ -40,9 +43,11 @@
     glowWhite: R('#6b7a99 #a3b2c9 #d3dde8 #eef4f6 #ffffff #ffffff', 'glow')
   };
   DN.THEME = {
-    1: { name: '잊혀진 지하묘지', stone: 'stone1', flame: 'cyan', glow: '#2fd0c8', accent: '#5ce6d6', ambient: 'rgba(5,10,20,0.52)', banner: 'navy', stain: ['#1e3a33', '#28483a'], mortar: '#070b12' },
-    2: { name: '핏빛 제단', stone: 'stone2', flame: 'red', glow: '#f0503a', accent: '#ff8a5c', ambient: 'rgba(16,4,9,0.50)', banner: 'crimson', stain: ['#3d0b16', '#541019'], mortar: '#0c0509' },
-    3: { name: '심연의 왕좌', stone: 'stone3', flame: 'gold', glow: '#f0b040', accent: '#c07dff', ambient: 'rgba(7,4,16,0.55)', banner: 'violet', stain: ['#2b1450', '#3a1c66'], mortar: '#05040a' }
+    // foe: colour of enemy magic, eyes and shots
+    1: { name: '잊혀진 지하묘지', stone: 'stone1', flame: 'cyan', glow: '#2fd0c8', accent: '#5ce6d6', foe: '#5ce6d6', ambient: 'rgba(5,10,20,0.52)', banner: 'navy', stain: ['#1e3a33', '#28483a'], mortar: '#070b12' },
+    2: { name: '핏빛 제단', stone: 'stone2', flame: 'red', glow: '#f0503a', accent: '#ff8a5c', foe: '#ff6b5a', ambient: 'rgba(16,4,9,0.50)', banner: 'crimson', stain: ['#3d0b16', '#541019'], mortar: '#0c0509' },
+    3: { name: '빛을 잃은 성당', stone: 'stone3', flame: 'blue', glow: '#7dbdf0', accent: '#bfe0ff', foe: '#ffe08a', ambient: 'rgba(6,10,22,0.54)', banner: 'ivory', stain: ['#1a2233', '#262b3c'], mortar: '#070910', windows: true },
+    4: { name: '심연의 왕좌', stone: 'stone4', flame: 'gold', glow: '#f0b040', accent: '#c07dff', foe: '#c07dff', ambient: 'rgba(7,4,16,0.55)', banner: 'violet', stain: ['#2b1450', '#3a1c66'], mortar: '#05040a' }
   };
-  DN.RARITY = { Common: '#a8a8b0', Rare: '#4f9dff', Epic: '#b066ff', Unique: '#ffc53d', Legendary: '#ff4d4d' };
+  DN.RARITY = { Common: '#a8a8b0', Rare: '#4f9dff', Epic: '#b066ff', Legendary: '#ffc53d', Unique: '#ff4d4d' };
 })(typeof window !== 'undefined' ? (window.DungeonNight = window.DungeonNight || {}) : (globalThis.DungeonNight = globalThis.DungeonNight || {}));

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuses pushes that update dev or main directly. Tags and feature branches pass
+while read -r _ _ remote_ref _; do
+  case "$remote_ref" in
+    refs/heads/dev | refs/heads/main)
+      echo "Blocked: direct push to '${remote_ref#refs/heads/}'. Open a pull request instead." >&2
+      exit 1 ;;
+  esac
+done
+exit 0

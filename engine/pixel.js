@@ -1,9 +1,9 @@
-// Pixel forge: rasterises posed parts straight into tiny pixel buffers with quantised ramps and hand-style outlines.
+// Pixel forge: rasterises posed parts at two or three times the final size, then resolves them into flat pixel clusters with hard tone steps and drawn contours.
 (function (DN) {
   'use strict';
   DN.PX = 2; // CSS pixels per art pixel
   const PITCH = 0.48, SP = Math.sin(PITCH), CP = Math.cos(PITCH);
-  const L = norm([-0.52, -0.44, 0.74]), RIM = norm([0.75, -0.35, -0.35]);
+  const L = norm([-0.62, -0.6, 0.5]), pool = {};
 
   function norm(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
   const V = {
@@ -44,26 +44,25 @@
   }
 
   class Forge {
-    // w,h: buffer size; ox,oy: bottomCenter inside the buffer; face: facing in radians; s: model scale
-    constructor(w, h, ox, oy, face, s = 1) {
-      this.w = w; this.h = h; this.ox = ox; this.oy = oy; this.s = s; const n = w * h;
-      this.z = new Float32Array(n).fill(-1e9); this.tone = new Int8Array(n); this.mat = new Array(n).fill(null); this.part = new Uint16Array(n); this.pid = 1; this.x0 = w; this.y0 = h; this.x1 = -1; this.y1 = -1;
+    // w,h: final size in art pixels; ox,oy: bottomCenter inside it; face: facing in radians; s: model scale; occ: a finished Forge of the same size that hides what lies behind it
+    constructor(w, h, ox, oy, face, s = 1, occ = null) {
+      const SS = this.SS = s > 1.5 ? 2 : 3; // large bodies need fewer samples per pixel
+      this.W = w; this.H = h; this.OX = ox; this.OY = oy; this.S = s; this.w = w * SS; this.h = h * SS; this.ox = ox * SS; this.oy = oy * SS; this.s = s * SS; this.occ = occ && occ.z; const n = this.w * this.h, b = (pool[n] || (pool[n] = [])).pop();
+      Object.assign(this, b || { z: new Float32Array(n).fill(-1e9), tone: new Int8Array(n), mat: new Uint8Array(n), part: new Uint16Array(n), lit: new Float32Array(n), keep: new Uint8Array(n) }); this.mats = [null]; this.pid = 1; this.x0 = this.w; this.y0 = this.h; this.x1 = -1; this.y1 = -1;
       const c = Math.cos(face), k = Math.sin(face);
       this.A = [[-k, c, 0], [c * SP, k * SP, -CP], [c * CP, k * CP, SP]];
       this.eye = [c * CP, k * CP, SP];
     }
+    // Hand the buffers back once nothing reads them any more
+    free() { const { z, tone, mat, part, lit, keep, w } = this; for (let y = this.y0; y <= this.y1; y++) { const a = y * w + this.x0, b = y * w + this.x1 + 1; z.fill(-1e9, a, b); mat.fill(0, a, b); } pool[w * this.h].push({ z, tone, mat, part, lit, keep }); this.z = this.mat = null; }
     v(p) { const A = this.A, s = this.s; return [(A[0][0] * p[0] + A[0][1] * p[1]) * s + this.ox, (A[1][0] * p[0] + A[1][1] * p[1] + A[1][2] * p[2]) * s + this.oy, (A[2][0] * p[0] + A[2][1] * p[1] + A[2][2] * p[2]) * s]; }
     d(p) { const A = this.A; return [A[0][0] * p[0] + A[0][1] * p[1], A[1][0] * p[0] + A[1][1] * p[1] + A[1][2] * p[2], A[2][0] * p[0] + A[2][1] * p[1] + A[2][2] * p[2]]; }
+    // o: bias pulls towards the viewer, tone fixes the ramp step, shift nudges it, keep lets a thin detail win its pixel
     put(x, y, z, n, m, o) {
-      if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; z += o.bias || 0; if (z <= this.z[i]) return;
-      let t; if (o.tone !== undefined) t = o.tone; else {
-        const l = n[0] * L[0] + n[1] * L[1] + n[2] * L[2]; let v;
-        if (m.k === 'metal') { v = 0.16 + 0.56 * Math.max(0, l) + 0.07 * l; if (l > 0.9) v += 0.3; else if (l > 0.78) v += 0.1; } else if (m.k === 'glow') v = 0.45 + 0.5 * n[2]; else v = 0.17 + 0.54 * Math.max(0, l) + 0.09 * l;
-        const r = n[0] * RIM[0] + n[1] * RIM[1] + n[2] * RIM[2]; if (r > 0.62 && m.k !== 'glow') v += 0.2;
-        t = Math.floor(v * 6 + (o.shift || 0));
-      }
+      if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; z += (o.bias || 0) * this.SS; if (z <= this.z[i] || (this.occ && z <= this.occ[i])) return;
       if (x < this.x0) this.x0 = x; if (x > this.x1) this.x1 = x; if (y < this.y0) this.y0 = y; if (y > this.y1) this.y1 = y;
-      this.z[i] = z; this.tone[i] = t < 0 ? 0 : t > 5 ? 5 : t; this.mat[i] = m; this.part[i] = o.part || this.pid;
+      let id = this.mats.indexOf(m); if (id < 0) id = this.mats.push(m) - 1;
+      this.z[i] = z; this.mat[i] = id; this.part[i] = o.part || this.pid; this.tone[i] = o.tone === undefined ? -1 : Math.max(0, Math.min(5, o.tone)); this.keep[i] = o.keep ? 1 : 0; this.lit[i] = n[0] * L[0] + n[1] * L[1] + n[2] * L[2] + (o.shift || 0) * 0.3;
     }
     ell(b, c, rad, mat, o = {}) {
       const m = DN.MAT[mat]; this.pid++; const C = this.v(M.ap(b, c)), ax = [this.d(b.r), this.d(b.f), this.d(b.u)], R = [rad[0] * this.s, rad[1] * this.s, rad[2] * this.s];
@@ -122,31 +121,41 @@
         const p = rows[i], q = rows[i + 1], mid = r => (r[1] + r[2]) / 2, e = side ? 2 : 1, a = this.v(M.ap(b, [mid(p), th, p[0]])), c = this.v(M.ap(b, [mid(q), th, q[0]])), d = this.v(M.ap(b, [q[e], 0, q[0]])), f = this.v(M.ap(b, [p[e], 0, p[0]]));
         const t = o.tones ? o.tones[side] : undefined, op = { tone: t, bias: o.bias, part: this.pid }, n = [side ? 0.5 : -0.6, -0.4, 0.7]; this.tri(a, c, d, n, n, n, mat, op); this.tri(a, d, f, n, n, n, mat, op);
       }
+      if (o.edge) this.path(rows.map(r => M.ap(b, [Math.abs(r[2]) > Math.abs(r[1]) ? r[2] : r[1], 0, r[0]])), 0.5, 0.5, mat, { tone: 4, bias: (o.bias || 0) + 0.4, keep: 1 });
       if (o.spine !== false) for (let i = 0; i < rows.length - 1; i++) { const p = rows[i], q = rows[i + 1]; this.cap(M.ap(b, [(p[1] + p[2]) / 2, 0, p[0]]), M.ap(b, [(q[1] + q[2]) / 2, 0, q[0]]), 0.1, 0.1, mat, { tone: o.spineTone === undefined ? 4 : o.spineTone, bias: (o.bias || 0) + th, part: this.pid }); }
     }
-    // Contour pass + trim. Returns { c, ox, oy } with the pivot relative to the trimmed canvas
-    finish(o = {}) {
-      const { w, h, z, tone, mat, part, s } = this; if (this.x1 < 0) return null;
-      const X0 = Math.max(0, this.x0 - 1), Y0 = Math.max(0, this.y0 - 1), X1 = Math.min(w - 1, this.x1 + 1), Y1 = Math.min(h - 1, this.y1 + 1), out = new Pix(X1 - X0 + 1, Y1 - Y0 + 1), T = new Int8Array(tone), nb = [1, -1, w, -w];
-      const inner = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1;
-      // merge orphan pixels into their cluster, then darken where one part overlaps another
-      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
-        const i = y * w + x, m = mat[i]; if (!m || m.k === 'glow' || !inner(x, y)) continue; let same = 0, e = 0, c = 0, ct = -1;
-        for (let q = 0; q < 4; q++) { const j = i + nb[q]; if (!mat[j]) continue; if (mat[j] === m) { if (tone[j] === tone[i]) same++; else if (tone[j] === ct) c++; else if (ct < 0) { ct = tone[j]; c = 1; } } if (part[j] !== part[i]) { const dz = z[j] - z[i]; if (dz > 3.2 * s) e = 3; else if (dz > 1.1 * s && e < 1) e = 1; } }
-        if (!same && c >= 3) T[i] = ct; if (e) T[i] = Math.max(0, Math.min(T[i] - e, e === 3 ? 1 : 3));
+    // Limb from a to b. prof: [[0..1 along the bone, half width, half depth], ...]
+    limb(a, b, prof, mat, o = {}) { const d = V.sub(b, a), len = V.len(d) || 0.01; this.lathe(M.aim(a, d, o.edge || [1, 0.02, 0.01]), prof.map(([k, r, f]) => [k * len, r, f === undefined ? r : f]), mat, { seg: 14, ...o }); }
+    // Tapered stroke through a list of points, drawn as one part
+    path(pts, r0, r1, mat, o = {}) { const n = pts.length - 1, part = ++this.pid; for (let i = 0; i < n; i++) this.cap(pts[i], pts[i + 1], r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n, mat, { ...o, part }); }
+    // Resolve to art pixels. Returns { c, ox, oy, glow } with the pivot relative to the trimmed canvas; glow holds the emissive pixels for the pass above the darkness
+    finish() {
+      if (this.x1 < 0) return null; const { W, H, w, mats, S, SS } = this, least = SS === 3 ? 4 : 2, X0 = Math.max(0, Math.floor(this.x0 / SS) - 1), X1 = Math.min(W - 1, Math.floor(this.x1 / SS) + 1), Y0 = Math.max(0, Math.floor(this.y0 / SS) - 1), Y1 = Math.min(H - 1, Math.floor(this.y1 / SS) + 1), cw = X1 - X0 + 1, ch = Y1 - Y0 + 1, R = cw + 2, n = R * (ch + 2);
+      const mat = new Uint8Array(n), part = new Uint16Array(n), z = new Float32Array(n).fill(-1e9), lv = new Float32Array(n), fix = new Int8Array(n).fill(-1), T = new Int8Array(n), nb = [1, -1, R, -R], far = 0.9 * S, id = [], wt = [], ct = [], li = [], at = [], each = fn => { for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = (y + 1) * R + x + 1; if (mat[i]) fn(i, y); } };
+      // 1. each art pixel takes the part that covers most of it, never a blend
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+        let m = 0, cover = 0, thin = false; const sx = (X0 + x) * SS, sy = (Y0 + y) * SS;
+        for (let b = 0; b < SS; b++) for (let a = 0; a < SS; a++) { const i = (sy + b) * w + sx + a; if (!this.mat[i]) continue; cover++; const p = this.part[i], k = this.keep[i]; let q = 0; while (q < m && id[q] !== p) q++; if (q === m) { id[m] = p; wt[m] = ct[m] = li[m] = 0; at[m++] = i; } wt[q] += k ? 2.6 : 1; ct[q]++; li[q] += this.lit[i]; if (this.z[i] > this.z[at[q]]) at[q] = i; if (k) thin = true; }
+        if (cover < (thin ? least >> 1 : least)) continue; let q = 0; for (let j = 1; j < m; j++) if (wt[j] > wt[q]) q = j; const i = (y + 1) * R + x + 1; mat[i] = this.mat[at[q]]; part[i] = id[q]; z[i] = this.z[at[q]] / SS; lv[i] = li[q] / ct[q]; fix[i] = this.tone[at[q]];
       }
-      const oc = o.outline || '#07060c';
-      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
-        const i = y * w + x; if (mat[i]) { out.px(x - X0, y - Y0, mat[i].ramp[T[i]]); continue; } if (o.outline === false) continue;
-        if ((x > 0 && mat[i - 1] && mat[i - 1].k !== 'glow') || (x < w - 1 && mat[i + 1] && mat[i + 1].k !== 'glow') || (y > 0 && mat[i - w] && mat[i - w].k !== 'glow') || (y < h - 1 && mat[i + w] && mat[i + w].k !== 'glow')) out.px(x - X0, y - Y0, oc);
-      }
-      return { c: out.toCanvas(), ox: this.ox - X0, oy: this.oy - Y0 };
+      // 2. few, hard tone steps, slightly darker towards the ground
+      each((i, y) => { if (fix[i] >= 0) { T[i] = fix[i]; return; } const l = lv[i] - 0.34 * Math.pow(y / ch, 1.6), k = mats[mat[i]].k; T[i] = k === 'glow' ? (l > 0.5 ? 4 : l > 0 ? 3 : 2) : k === 'metal' ? (l > 0.76 ? 4 : l > 0.42 ? 3 : l > 0.05 ? 2 : 1) : l > 0.62 ? 3 : l > 0.12 ? 2 : 1; });
+      // 3. absorb stray pixels into the surrounding cluster
+      for (let it = 0; it < 2; it++) { const C = new Int8Array(T); each(i => { if (fix[i] >= 0) return; const cnt = [0, 0, 0, 0, 0, 0]; for (const q of nb) if (part[i + q] === part[i] && mat[i + q] === mat[i]) cnt[C[i + q]]++; if (cnt[C[i]] <= 1) { let b = 0; for (let j = 1; j < 6; j++) if (cnt[j] > cnt[b]) b = j; if (cnt[b] >= 2) T[i] = b; } }); }
+      // 4. contour light on the lit side, contour shadow where another part overlaps
+      const D = new Int8Array(T), glows = j => mats[mat[j]].k === 'glow'; each(i => {
+        if (fix[i] >= 0 || glows(i)) return; const open = q => !mat[i + q] || (part[i + q] !== part[i] && z[i] - z[i + q] > far * 0.5), under = q => mat[i + q] && !glows(i + q) && part[i + q] !== part[i] && z[i + q] - z[i] > far;
+        if (under(-R) || under(-1)) D[i] = Math.max(1, T[i] - 1); else if (under(1) || under(R)) D[i] = Math.max(0, T[i] - 1); else if ((open(-R) || open(-1)) && lv[i] > -0.1) D[i] = Math.min(5, T[i] + (mats[mat[i]].k === 'metal' ? 1 + (open(-R) && lv[i] > 0.35 ? 1 : 0) : 1)); else if (open(1) && open(R)) D[i] = Math.max(0, T[i] - 1);
+        if (!mat[i + 1] && D[i] < 2) D[i]++;
+      });
+      // 5. outline in the darkest shade of the part it surrounds, never a uniform black line
+      const out = new Pix(cw, ch); let glow = null; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = (y + 1) * R + x + 1; if (mat[i]) { const m = mats[mat[i]], c = m.ramp[D[i]]; out.px(x, y, c); if (m.k === 'glow') (glow || (glow = new Pix(cw, ch))).px(x, y, c); continue; } let q = 0; for (const k of nb) if (mat[i + k] && !glows(i + k)) q = mat[i + k]; if (q) out.px(x, y, mats[q].ramp[0]); }
+      const ox = this.OX - X0, oy = this.OY - Y0; return { c: out.toCanvas(), ox, oy, glow: glow && { c: glow.toCanvas(), ox, oy } };
     }
-    // Emissive pixels only, for the post-lighting pass
-    glowLayer() { if (this.x1 < 0) return null; const { x0, y0, x1, y1, w, mat } = this, out = new Pix(x1 - x0 + 1, y1 - y0 + 1); let any = false; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * w + x; if (mat[i] && mat[i].k === 'glow') { any = true; out.px(x - x0, y - y0, mat[i].ramp[this.tone[i]]); } } return any ? { c: out.toCanvas(), ox: this.ox - x0, oy: this.oy - y0 } : null; }
   }
   // Build a hue-shifted ramp from one key colour: shadows drift to indigo, lights to warm white
-  function matFrom(hex, k = 'metal') { const id = hex + k; if (DN.MAT[id]) return id; const c = rgb(hex), mx = (a, b, t) => '#' + [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t).toString(16).padStart(2, '0')).join(''), D = [12, 8, 24], W = [255, 248, 226]; DN.MAT[id] = { ramp: k === 'glow' ? [mx(c, D, 0.6), mx(c, D, 0.28), hex, mx(c, W, 0.35), mx(c, W, 0.7), '#ffffff'] : [mx(c, D, 0.9), mx(c, D, 0.7), mx(c, D, 0.42), mx(c, D, 0.12), mx(c, W, 0.32), mx(c, W, 0.78)], k }; return id; }
+  // wear pulls a clean item colour towards cold iron
+  function matFrom(hex, k = 'metal', wear = 0) { const id = hex + k + wear; if (DN.MAT[id]) return id; const c = rgb(hex).map((v, i) => v + ([58, 64, 74][i] - v) * wear), mx = (a, b, t) => '#' + [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t).toString(16).padStart(2, '0')).join(''), D = [12, 8, 24], W = [255, 248, 226]; DN.MAT[id] = { ramp: k === 'glow' ? [mx(c, D, 0.6), mx(c, D, 0.28), hex, mx(c, W, 0.35), mx(c, W, 0.7), '#ffffff'] : [mx(c, D, 0.9), mx(c, D, 0.7), mx(c, D, 0.42), mx(c, D, 0.12), mx(c, W, 0.32), mx(c, W, 0.78)], k }; return id; }
 
   class LRU { constructor(n) { this.n = n; this.m = new Map(); } get(k, make) { let v = this.m.get(k); if (v !== undefined) { this.m.delete(k); this.m.set(k, v); return v; } v = make(); this.m.set(k, v); if (this.m.size > this.n) this.m.delete(this.m.keys().next().value); return v; } clear() { this.m.clear(); } }
   const tints = new WeakMap();

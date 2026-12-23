@@ -1,0 +1,50 @@
+name: Test browser
+description: Node packages, Chromium and, when asked, a Korean font. Everything slow comes from the cache; downloads happen only when it is empty.
+inputs:
+  font:
+    description: "'true' when a check measures text on the page"
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci
+      shell: bash
+    # Not a hash of the lock file: that also changes with the version of the game
+    - id: playwright
+      run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      shell: bash
+    - uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+    # The runner image already has the libraries Chromium needs. Does nothing when the cache was filled
+    - run: npx playwright install chromium
+      shell: bash
+    - uses: actions/cache@v6
+      id: font
+      if: inputs.font == 'true'
+      with:
+        path: ~/.local/share/fonts
+        key: noto-cjk-2
+    # Unpacked, not installed: the package also changes font settings, which a cached copy would not bring back
+    - name: Download the Korean font
+      if: inputs.font == 'true' && steps.font.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p ~/.local/share/fonts "$RUNNER_TEMP/font" && cd "$RUNNER_TEMP/font"
+        for i in 1 2 3; do
+          timeout 90 apt-get download fonts-noto-cjk && break
+          echo "font download attempt $i failed"
+          sudo timeout 60 apt-get update || true
+        done
+        dpkg -x fonts-noto-cjk_*.deb .
+        cp usr/share/fonts/opentype/noto/NotoSansCJK-{Regular,Bold}.ttc ~/.local/share/fonts/
+    # Without the font the page still draws, only with wrong widths, so a missing one must not go unnoticed
+    - name: Korean font is available
+      if: inputs.font == 'true'
+      shell: bash
+      run: fc-cache -f && fc-list :lang=ko family | grep 'Noto Sans CJK'

@@ -12,9 +12,11 @@ WASD 이동 · 마우스 조준 · 좌클릭 공격 · 우클릭 무기별 보�
 ```
 npm install
 npm run build   # 소스를 index.html 하나로 묶음
-npm test        # 번들 검증
+npm run test:feature   # 바뀐 기능의 검사
+npm test        # 전체 테스트
 npm run package # Package/ 공유용 압축 파일 생성
 ```
+- 기획: `docs/design/` (게임, 아트, 프로그래밍)
 - 작업 절차(브랜치, PR, 리뷰): `docs/WORKFLOW.md`
 - 개발 흐름과 선택 기록: `Progress.md`
 - 계약 · QA 로그: `docs/QA_AND_BUG_LOG.md`

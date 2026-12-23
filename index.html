@@ -2412,7 +2412,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     const moon = lit([[WINDOW[0], WINDOW[1], 330, 430, 1], [1600, 330, 380, 420, 0.55], [1480, 900, 420, 240, 0.7]], '#c4d6ff'), storm = lit([[WINDOW[0], WINDOW[1], 760, 620, 1], [1450, 760, 760, 460, 0.8]], '#cfdcff');
     // Rest level sits below the painted one, so a light can both sink and flare
     g.drawImage(pic, 0, 0); for (const f of fires) { g.globalAlpha = 0.4; g.drawImage(f.layer.m, f.layer.x, f.layer.y); } g.globalAlpha = 0.32; g.drawImage(moon.m, moon.x, moon.y);
-    art = { base, fires, moon, storm, mist: mist(), beam: beam() }; Title.ready = true;
+    art = { base, fires, moon, storm, mist: mist(), beam: beam() }; for (const l of [moon, storm, ...fires.map(f => f.layer)]) l.m = null; Title.ready = true;
   }
   pic.onload = prepare; pic.src = SRC;
 
@@ -2614,7 +2614,9 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     $('modal').addEventListener('input', e => { const k = e.target.dataset.set; if (!k) return; DN.Settings.set(k, +e.target.value); $('v_' + k).textContent = DN.Settings.v[k] + '%'; }); $('modal').addEventListener('change', e => { if (e.target.dataset.set) DN.Audio.play('ui'); });
     // The title menu keeps one lit entry, whether keys or the pointer chose it
     const entry = e => view === 'title' && e.target.closest && e.target.closest('.tmenu button'); $('modal').addEventListener('mouseover', e => { const b = entry(e); if (b) b.focus({ preventScroll: true }); });
-    $('modal').addEventListener('keydown', e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.code]; if (!d || view !== 'title') return; e.preventDefault(); const l = [...$('modal').querySelectorAll('.tmenu button')], i = l.indexOf(document.activeElement); l[(i + d + l.length) % l.length].focus({ preventScroll: true }); DN.Audio.play('ui'); });
+    // A press on the bare picture takes the focus away (engine/core.js); the entry that was lit gets it back
+    let lit = 'start'; $('modal').addEventListener('focusin', e => { const b = entry(e); if (b) lit = b.dataset.act; }); const relight = () => { if (view === 'title' && !document.activeElement.closest('.tmenu button')) $('modal').querySelector(`.tmenu [data-act=${lit}]`).focus({ preventScroll: true }); }; document.addEventListener('mouseup', relight);
+    document.addEventListener('keydown', e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.code]; if (!d || view !== 'title') return; e.preventDefault(); relight(); const l = [...$('modal').querySelectorAll('.tmenu button')], i = l.indexOf(document.activeElement); l[(i + d + l.length) % l.length].focus({ preventScroll: true }); DN.Audio.play('ui'); });
     DN.Settings.onChange(v => { $('ui').classList.toggle('calm', v.calm); const w = 36 + 1.6 * v.mapSize, h = 66 + 1.12 * v.mapSize, o = v.mapOpacity / 100, st = $('ui').style; HUDR[1] = { x: 1264 - w, y: 14, w, h }; HUDR[3] = { x: 1264 - w, y: 14 + h, w, h: 0 }; st.setProperty('--mw', w + 'px'); st.setProperty('--mh', h + 'px'); st.setProperty('--ms', String(v.mapSize / 100)); $('mapbg').style.opacity = o; $('mapin').style.opacity = 0.55 + 0.45 * o; });
   };
 

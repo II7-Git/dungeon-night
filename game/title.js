@@ -23,7 +23,7 @@
     const moon = lit([[WINDOW[0], WINDOW[1], 330, 430, 1], [1600, 330, 380, 420, 0.55], [1480, 900, 420, 240, 0.7]], '#c4d6ff'), storm = lit([[WINDOW[0], WINDOW[1], 760, 620, 1], [1450, 760, 760, 460, 0.8]], '#cfdcff');
     // Rest level sits below the painted one, so a light can both sink and flare
     g.drawImage(pic, 0, 0); for (const f of fires) { g.globalAlpha = 0.4; g.drawImage(f.layer.m, f.layer.x, f.layer.y); } g.globalAlpha = 0.32; g.drawImage(moon.m, moon.x, moon.y);
-    art = { base, fires, moon, storm, mist: mist(), beam: beam() }; Title.ready = true;
+    art = { base, fires, moon, storm, mist: mist(), beam: beam() }; for (const l of [moon, storm, ...fires.map(f => f.layer)]) l.m = null; Title.ready = true;
   }
   pic.onload = prepare; pic.src = SRC;
 

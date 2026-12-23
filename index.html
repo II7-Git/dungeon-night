@@ -1443,16 +1443,16 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     lancer: N('lancer', ['녹슨 돌격창병', '핏빛 돌격창병', '성전의 돌격창병', '심연의 돌격창병'], 'lancer', 58, 26, 10, 15, 122, [32, 28], ['lance_charge', 'lance_sweep'], { keep: 215 }),
     // Halves the damage its allies take for as long as it stands
     warder: N('warder', ['유골함지기', '성혈함지기', '성물함지기', '심연의 함지기'], 'support', 54, 22, 6, 11, 80, [30, 26], ['ward_hymn', 'relic_ring']),
-    elite: N('elite', ['무덤 집행관', '진홍 집행관', '성전 집행관', '왕좌의 집행관'], 'elite', 245, 90, 16, 20, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge']),
+    elite: N('elite', ['무덤 집행관', '진홍 집행관', '성전 집행관', '왕좌의 집행관'], 'elite', 245, 90, 16, 24, 100, [44, 36], ['great_sweep', 'earth_splitter', 'shadow_charge']),
     // Elites that belong to a floor. floors: where they appear (names follow the same order), escort: ordinary enemies beside them, keep: distance they like to hold
-    bellkeeper: N('bellkeeper', ['금 간 종의 묘지기'], 'elite', 245, 90, 16, 20, 84, [44, 36], ['toll_waves', 'hammer_toll', 'knell_swing'], { floors: [1] }),
-    houndmaster: N('houndmaster', ['피사냥개 조련사'], 'elite', 225, 84, 14, 18, 108, [40, 32], ['call_hounds', 'set_on', 'whip_crack', 'whip_sweep'], { floors: [2], escort: 1, keep: 190 }),
-    torturer: N('torturer', ['녹슨 사슬의 고문관', '핏빛 사슬의 고문관'], 'elite', 245, 90, 16, 20, 94, [46, 36], ['chain_drag', 'hook_sweep', 'iron_slam'], { floors: [1, 2] }),
+    bellkeeper: N('bellkeeper', ['금 간 종의 묘지기'], 'elite', 245, 90, 16, 24, 84, [44, 36], ['toll_waves', 'hammer_toll', 'knell_swing'], { floors: [1] }),
+    houndmaster: N('houndmaster', ['피사냥개 조련사'], 'elite', 225, 84, 14, 22, 108, [40, 32], ['call_hounds', 'set_on', 'whip_crack', 'whip_sweep'], { floors: [2], escort: 1, keep: 190 }),
+    torturer: N('torturer', ['녹슨 사슬의 고문관', '핏빛 사슬의 고문관'], 'elite', 245, 90, 16, 24, 94, [46, 36], ['chain_drag', 'hook_sweep', 'iron_slam'], { floors: [1, 2] }),
     // shield: share of frontal damage taken away, mirror: throws shots back and opens only to a parry or from behind, turn: how fast it turns
-    paladin: N('paladin', ['거울 방패의 성기사'], 'elite', 225, 90, 14, 20, 88, [44, 36], ['shield_rush', 'oath_cleave', 'mirror_rays'], { floors: [3], shield: 0.8, mirror: true, turn: 2.2 }),
+    paladin: N('paladin', ['거울 방패의 성기사'], 'elite', 225, 90, 14, 24, 88, [44, 36], ['shield_rush', 'oath_cleave', 'mirror_rays'], { floors: [3], shield: 0.8, mirror: true, turn: 2.2 }),
     // reel: seconds it is thrown off balance when an attack is parried or seen through
-    swordsman: N('swordsman', ['공허를 걷는 검객'], 'elite', 210, 84, 8, 20, 116, [38, 32], ['void_step_cut', 'offbeat_flurry', 'rift_cross'], { floors: [4], reel: 1.5 }),
-    witch: N('witch', ['잿불을 뿌리는 마녀', '꺼지지 않는 재의 마녀'], 'elite', 205, 78, 6, 18, 100, [36, 30], ['ash_bloom', 'cinder_fan', 'ember_wall', 'ash_step'], { floors: [3, 4], escort: 1, keep: 290 }),
+    swordsman: N('swordsman', ['공허를 걷는 검객'], 'elite', 210, 84, 8, 24, 116, [38, 32], ['void_step_cut', 'offbeat_flurry', 'rift_cross'], { floors: [4], reel: 1.5 }),
+    witch: N('witch', ['잿불을 뿌리는 마녀', '꺼지지 않는 재의 마녀'], 'elite', 205, 78, 6, 22, 100, [36, 30], ['ash_bloom', 'cinder_fan', 'ember_wall', 'ash_step'], { floors: [3, 4], escort: 1, keep: 290 }),
     // Called by the houndmaster only: never placed in a room, worth nothing
     hound: N('hound', ['피사냥개'], 'beast', 30, 12, 0, 10, 168, [32, 24], ['hound_lunge', 'hound_bite'])
   };
@@ -1472,9 +1472,11 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   const ELITE_MODS = { berserk: { name: '광폭화', color: '#ff4d4d' }, flame_trail: { name: '화염 궤적', color: '#ff8a3c' }, split_barrage: { name: '분열 탄막', color: '#c07dff' }, vampiric: { name: '흡혈 오라', color: '#e0315a' } };
   const LAST_FLOOR = 4;
   // Multipliers for regular enemies on each floor
-  const FLOOR_SCALE = { 1: { hp: 1.25, dmg: 1.2, poise: 1, defense: 1 }, 2: { hp: 2.1, dmg: 1.65, poise: 1.23, defense: 1.27 }, 3: { hp: 3, dmg: 2.15, poise: 1.47, defense: 1.53 }, 4: { hp: 5, dmg: 2.9, poise: 1.7, defense: 1.8 } };
+  const FLOOR_SCALE = { 1: { hp: 1.25, dmg: 1.5, poise: 1, defense: 1 }, 2: { hp: 2.1, dmg: 2.05, poise: 1.23, defense: 1.27 }, 3: { hp: 3, dmg: 2.7, poise: 1.47, defense: 1.53 }, 4: { hp: 5, dmg: 3.6, poise: 1.7, defense: 1.8 } };
+  // A hit above this share of maximum health makes the player flinch. Lower, and weak hits chain into each other
+  const FLINCH = 0.14;
   // A boss takes its strength from the floor it stands on, so every boss of a floor is held to the same standard
-  const BOSS_FLOOR = { 1: { maxHp: 1500, maxPoise: 150, defense: 10, damage: 20 }, 2: { maxHp: 3400, maxPoise: 215, defense: 18, damage: 27 }, 3: { maxHp: 5400, maxPoise: 265, defense: 27, damage: 35 }, 4: { maxHp: 6300, maxPoise: 300, defense: 35, damage: 42 } };
+  const BOSS_FLOOR = { 1: { maxHp: 1500, maxPoise: 150, defense: 10, damage: 27 }, 2: { maxHp: 3400, maxPoise: 215, defense: 18, damage: 36 }, 3: { maxHp: 5400, maxPoise: 265, defense: 27, damage: 47 }, 4: { maxHp: 6300, maxPoise: 300, defense: 35, damage: 57 } };
   const B = (id, kind, name, title, floors, glow, o) => ({ id, kind, name, title, floors, glow, hitbox: { width: 64, height: 64 }, hasPhase2: true, phase2Threshold: 0.5, hasHiddenPhase: false, moveSpeed: 95, ...o });
   // floors: where the boss can appear
   const BOSSES = [
@@ -1549,7 +1551,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
   const GOLD = { foe: [2, 1], elite: [12, 2], boss: [40, 15], chest: [14, 6], clutter: [2, 1], price: { Common: 30, Rare: 56, Epic: 100, Legendary: 165, Unique: 260 }, rise: [0.8, 0.2] };
   const EVENTS = { time_attack: { name: '모래시계의 시련', goal: '모래가 다하기 전에 모두 쓰러뜨려라', timer: 50 }, treasure: { name: '잊힌 보물고', goal: '' }, merchant: { name: '방랑 상인', goal: '' }, double_elite: { name: '쌍정예 결투', goal: '두 강자를 쓰러뜨려라' }, sacrifice_shrine: { name: '희생의 성소', goal: '' } };
   const ROOM_NAME = { hub: '등불이 남은 거처', start: '어둠의 어귀', combat: '망자의 방', elite: '이름난 망자의 방', sanctuary: '마지막 쉼터', boss: '심연의 문턱' };
-  DN.World = { BOSS_LOOT, CHESTS, SHRINES, GOLD, ENEMIES, SQUADS, CROWD, elitesOn, ELITE_CLASH, eliteClash, ELITE_MODS, LAST_FLOOR, FLOOR_SCALE, BOSS_FLOOR, BOSSES, bossesOn, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
+  DN.World = { BOSS_LOOT, CHESTS, SHRINES, GOLD, ENEMIES, SQUADS, CROWD, elitesOn, ELITE_CLASH, eliteClash, ELITE_MODS, LAST_FLOOR, FLOOR_SCALE, FLINCH, BOSS_FLOOR, BOSSES, bossesOn, STATS, TRAITS, UTILS, COVENANTS, LIMIT_RULE, SHARD_RATE, SALVAGE_RATE, EVENTS, ROOM_NAME, BASE: { maxHp: 100, maxStamina: 100, attackPower: 10, defense: 5, moveSpeed: 190, critChance: 0.05, critMult: 1.6, maxLives: 2 } };
 })(window.DungeonNight = window.DungeonNight || {});
 // ===== engine/core.js =====
 // Core services: safe storage, input, object pools, collision, spawn placement.
@@ -1964,7 +1966,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     let raw = dmg * G.mod('enemyDamage'); if (p.act && p.act.type === 'guard' && !src.hazard) { p.st -= raw * 0.7; p.stDelay = 0.8; sfx('block'); G.spark(p.x + cos(p.aim) * 20, p.y - 24, 8, ['#ffe9b0', '#ffffff'], 140); if (p.st > 0) raw *= 0.25; else { p.st = 0; p.act = null; warnStamina(p); } }
     const v = Math.max(1, Math.round(raw * (100 / (100 + S.stats.defense)))); p.hp -= v; p.iframe = src.hazard ? 0.3 : 0.5; p.flash = 0.12; S.shake = Math.max(S.shake, v > S.stats.maxHp * 0.2 ? 9 : 5); S.hitstop = Math.max(S.hitstop, 0.05); sfx('hurt'); G.damageText(p.x, p.y - 84, v, '#ff5a5a', 17); G.spark(p.x, p.y - 18, 10, ['#9a2529', '#d14c3d'], 150);
     if (G.effect('thorns') && !src.hazard) burst(G.effect('thorns'), 100, '#c86a7a');
-    if (src.x !== undefined && !(p.act && p.act.type === 'guard')) { const a = Math.atan2(p.y - src.y, p.x - src.x); p.kx += cos(a) * 150; p.ky += sin(a) * 150; } if (!src.light && v > S.stats.maxHp * 0.09 && !(p.act && ['guard', 'dash', 'skill'].includes(p.act.type))) p.act = { type: 'hurt', t: 0, dur: 0.26 }; if (p.hp <= 0) G.playerDown(); return true;
+    if (src.x !== undefined && !(p.act && p.act.type === 'guard')) { const a = Math.atan2(p.y - src.y, p.x - src.x); p.kx += cos(a) * 150; p.ky += sin(a) * 150; } if (!src.light && v > S.stats.maxHp * W.FLINCH && !(p.act && ['guard', 'dash', 'skill'].includes(p.act.type))) p.act = { type: 'hurt', t: 0, dur: 0.26 }; if (p.hp <= 0) G.playerDown(); return true;
   };
   const warnStamina = p => { if (p.warnT > 0.35) return; p.warnT = 0.7; G.text(p.x, p.y - 96, '스태미나 부족', '#ff7a6b', 15); sfx('deny'); };
   const spend = (p, c) => { if (p.st < Math.min(c, 6) || p.st <= 0) { warnStamina(p); return false; } p.st = Math.max(0, p.st - c); p.stDelay = 0.42; return true; };
@@ -2141,7 +2143,7 @@ button{font:inherit;color:#e8dfcc;background:#1b1826;border:2px solid #57525c;pa
     ward_hymn: { range: 900, rest: 6, when: e => flock(e).length > 0, run: e => [step('cast', 0.9, 0.5, null, { fire: () => { sfx('heal'); for (const a of flock(e)) { a.wardT = 5; a.wardBy = e; G.spark(a.x, a.y - 20, 10, ['#ffe9b0', '#fff'], 80, 120); } } })] },
     relic_ring: { range: 260, rest: 4, run: e => [step('cast', 0.85, 0.7, null, { fire: () => { sfx('toll'); ring(e, { grow: 230 * G.mod('enemySpeed'), life: 1.15, dmg: e.damage * 0.8 }); } })] },
     great_sweep: { range: 128, run: e => [step('slash_right', 0.82, 0.26, cone(e, 136, 2.5), { lunge: 30 }), step('slash_left', 0.5, 0.6, cone(e, 136, 2.5), { lunge: 30 })] },
-    earth_splitter: { range: 230, run: e => [step('overhead_slam', 0.98, 0.8, line(e, 250, 62), { dmg: 1.35, heavy: true, fire2: () => { S.shake = 7; sfx('boom'); } })] },
+    earth_splitter: { range: 230, run: e => [step('overhead_slam', 0.98, 0.8, line(e, 250, 62), { dmg: 1.2, heavy: true, fire2: () => { S.shake = 7; sfx('boom'); } })] },
     shadow_charge: { range: 420, min: 150, run: e => [step('thrust', 0.8, 0.6, line(e, 340, 56), { charge: { dist: 320, speed: 760 }, dmg: 1.2 })] }
   };
 

@@ -72,7 +72,7 @@
     let raw = dmg * G.mod('enemyDamage'); if (p.act && p.act.type === 'guard' && !src.hazard) { p.st -= raw * 0.7; p.stDelay = 0.8; sfx('block'); G.spark(p.x + cos(p.aim) * 20, p.y - 24, 8, ['#ffe9b0', '#ffffff'], 140); if (p.st > 0) raw *= 0.25; else { p.st = 0; p.act = null; warnStamina(p); } }
     const v = Math.max(1, Math.round(raw * (100 / (100 + S.stats.defense)))); p.hp -= v; p.iframe = src.hazard ? 0.3 : 0.5; p.flash = 0.12; S.shake = Math.max(S.shake, v > S.stats.maxHp * 0.2 ? 9 : 5); S.hitstop = Math.max(S.hitstop, 0.05); sfx('hurt'); G.damageText(p.x, p.y - 84, v, '#ff5a5a', 17); G.spark(p.x, p.y - 18, 10, ['#9a2529', '#d14c3d'], 150);
     if (G.effect('thorns') && !src.hazard) burst(G.effect('thorns'), 100, '#c86a7a');
-    if (src.x !== undefined && !(p.act && p.act.type === 'guard')) { const a = Math.atan2(p.y - src.y, p.x - src.x); p.kx += cos(a) * 150; p.ky += sin(a) * 150; } if (!src.light && v > S.stats.maxHp * 0.09 && !(p.act && ['guard', 'dash', 'skill'].includes(p.act.type))) p.act = { type: 'hurt', t: 0, dur: 0.26 }; if (p.hp <= 0) G.playerDown(); return true;
+    if (src.x !== undefined && !(p.act && p.act.type === 'guard')) { const a = Math.atan2(p.y - src.y, p.x - src.x); p.kx += cos(a) * 150; p.ky += sin(a) * 150; } if (!src.light && v > S.stats.maxHp * W.FLINCH && !(p.act && ['guard', 'dash', 'skill'].includes(p.act.type))) p.act = { type: 'hurt', t: 0, dur: 0.26 }; if (p.hp <= 0) G.playerDown(); return true;
   };
   const warnStamina = p => { if (p.warnT > 0.35) return; p.warnT = 0.7; G.text(p.x, p.y - 96, '스태미나 부족', '#ff7a6b', 15); sfx('deny'); };
   const spend = (p, c) => { if (p.st < Math.min(c, 6) || p.st <= 0) { warnStamina(p); return false; } p.st = Math.max(0, p.st - c); p.stDelay = 0.42; return true; };

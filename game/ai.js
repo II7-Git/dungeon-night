@@ -46,7 +46,7 @@
     ward_hymn: { range: 900, rest: 6, when: e => flock(e).length > 0, run: e => [step('cast', 0.9, 0.5, null, { fire: () => { sfx('heal'); for (const a of flock(e)) { a.wardT = 5; a.wardBy = e; G.spark(a.x, a.y - 20, 10, ['#ffe9b0', '#fff'], 80, 120); } } })] },
     relic_ring: { range: 260, rest: 4, run: e => [step('cast', 0.85, 0.7, null, { fire: () => { sfx('toll'); ring(e, { grow: 230 * G.mod('enemySpeed'), life: 1.15, dmg: e.damage * 0.8 }); } })] },
     great_sweep: { range: 128, run: e => [step('slash_right', 0.82, 0.26, cone(e, 136, 2.5), { lunge: 30 }), step('slash_left', 0.5, 0.6, cone(e, 136, 2.5), { lunge: 30 })] },
-    earth_splitter: { range: 230, run: e => [step('overhead_slam', 0.98, 0.8, line(e, 250, 62), { dmg: 1.35, heavy: true, fire2: () => { S.shake = 7; sfx('boom'); } })] },
+    earth_splitter: { range: 230, run: e => [step('overhead_slam', 0.98, 0.8, line(e, 250, 62), { dmg: 1.2, heavy: true, fire2: () => { S.shake = 7; sfx('boom'); } })] },
     shadow_charge: { range: 420, min: 150, run: e => [step('thrust', 0.8, 0.6, line(e, 340, 56), { charge: { dist: 320, speed: 760 }, dmg: 1.2 })] }
   };
 

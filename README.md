@@ -91,6 +91,15 @@ flowchart LR
 3. 도트 한 칸을 가장 많이 덮은 부위의 색으로 정하고, 음영을 몇 단계로 끊고, 외곽선을 더합니다.
 4. 결과를 LRU 캐시에 저장해 다음 프레임부터 재사용합니다.
 
+<details>
+<summary><b>보스 모델과 플레이어 동작 보기</b></summary>
+
+<img src="docs/images/art/bosses.webp" alt="보스 7종" width="860">
+<img src="docs/images/art/player_motion.webp" alt="플레이어의 동작 8가지" width="860">
+</details>
+
+**[아트 작업 과정 →](docs/ART_GALLERY.md)** 화풍 초안 7번, 보스와 적, 동작, 아이템 목록, 시작 화면 초안을 모았습니다.
+
 ### 전투와 충돌
 [`game/combat.js`](game/combat.js) · [`engine/core.js`](engine/core.js)
 
@@ -193,7 +202,7 @@ flowchart LR
 
 - **상황:** 화면으로는 그럴듯해도 손이 머리를 지나가거나, 양손 무기에서 뒷손이 떨어졌습니다.
 - **해결:** 완성된 그림 대신 뼈대의 좌표를 검사해 관절 각도와 손의 위치를 자동으로 확인했습니다. 그다음 자세를 모은 시트를 눈으로 확인했습니다.
-- **과정:** 화풍은 초안을 반려하고 고치며 7번째 안에서 정했습니다.
+- **과정:** 화풍은 초안을 반려하고 고치며 7번째 안에서 정했습니다. [초안 비교](docs/ART_GALLERY.md#1-화풍을-정한-과정)
 </details>
 
 ## 개발 환경
@@ -212,6 +221,7 @@ npm run package        # 배포용 압축 파일 만들기
 | 문서 | 내용 |
 | :-- | :-- |
 | [게임 기획](docs/design/GAME_DESIGN.md) · [아트](docs/design/ART.md) · [기술 기준](docs/design/TECH.md) | 규칙, 화풍, 구조와 변경 기록 |
+| [아트 작업 과정](docs/ART_GALLERY.md) | 초안, 모델, 동작, 아이템 목록 |
 | [작업 절차](docs/WORKFLOW.md) | 브랜치, PR, 리뷰, 출시 |
 | [개발 기록](Progress.md) | 기능별 선택과 이유 |
 | [버그 기록](docs/QA_AND_BUG_LOG.md) | 데이터 계약, 원인과 수정 |

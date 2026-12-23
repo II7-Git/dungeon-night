@@ -31,11 +31,11 @@
   // Two quick strokes and a long fade, every 17 seconds
   const bolt = T => { const t = (T + 11) % 17, s = (a, d) => t < a ? 0 : Math.exp(-(t - a) * d); return Math.max(0.7 * s(0.02, 14), s(0.24, 3.4)) * (t < 2.5 ? 1 : 0); }; Title.bolt = bolt;
 
-  Title.draw = (ctx, T, mouse, calm) => {
+  Title.draw = (ctx, T, calm) => {
     ctx.fillStyle = '#030305'; ctx.fillRect(0, 0, 1280, 720); if (!art) return;
-    // The picture breathes a little and leans away from the pointer
-    const z = 1.03 + (calm ? 0 : 0.008 * sin(T * 0.13)), k = 1280 / W * z, mx = Math.max(-1, Math.min(1, mouse.x / 640 - 1)), my = Math.max(-1, Math.min(1, mouse.y / 360 - 1)), slack = 1280 * (z - 1) / 2;
-    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.translate(-slack - mx * slack * 0.45, -slack * 0.5625 - my * slack * 0.28); ctx.scale(k, k); ctx.drawImage(art.base, 0, 0);
+    // The picture itself never moves. Only its light, fog and embers do
+    const k = 1280 / W;
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.scale(k, k); ctx.drawImage(art.base, 0, 0);
     const swing = calm ? 0.25 : 1, cloud = 0.62 + (noise(T * 0.22, 5) - 0.5) * 1.1 * swing;
     for (const f of art.fires) {
       const q = f.tongue, g = q.c.getContext('2d'), n = f.i * 7.3; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, q.w, q.h);

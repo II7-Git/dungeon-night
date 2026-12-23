@@ -43,12 +43,13 @@
     });
     LINE.forEach(([b, q, m, d]) => here(b) && lead(m, when(b) + q, d, 0.17 * (b < 8 ? 0.6 : b < 16 ? 1 : 0.7))); BELLS.forEach(([b, m, v, p]) => here(b) && bell(m, when(b), v, p)); HITS.forEach(([b, v]) => here(b) && boom(when(b), v));
   }
-  const render = part => { const ac = new OfflineAudioContext(2, RATE * (PART + TAIL), RATE); compose(ac, part); return ac.startRendering().then(buf => { const n = RATE / 2; for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 1; i <= n; i++) d[d.length - i] *= i / n; } return buf; }); };
+  const render = async part => { const ac = new OfflineAudioContext(2, RATE * (PART + TAIL), RATE); compose(ac, part); const buf = await ac.startRendering(), n = RATE / 2; for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 1; i <= n; i++) d[d.length - i] *= i / n; } return buf; };
 
   let song = null, busy = false, storm = 9;
   const M = { PART, PARTS, LEVEL, render, playing: () => !!song };
   const start = a => { const out = a.ac.createGain(); out.gain.value = LEVEL; out.connect(a.music); song = { out, part: 0, at: 0, parts: [] }; };
   const stop = a => { const { out } = song, t = a.ac.currentTime; song = null; out.gain.setValueAtTime(LEVEL, t); out.gain.linearRampToValueAtTime(0, t + 2.5); setTimeout(() => out.disconnect(), 3000); DN.Audio.rest(1.8); };
+  // The parts (about 35 MB) go with the song when the title is left, and are made again on return.
   // Called every frame: plays while the title is up, fades once it is left
   M.tick = (title, T) => {
     const a = DN.Audio.live(); if (!a) return; if (!title) { if (song) stop(a); return; } if (!song) start(a);

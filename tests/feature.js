@@ -11,13 +11,14 @@ const BOSS = ['bosses1', 'bosses2', 'bosses3', 'bosses4', '09', '10', '20', '21'
   [/^data\/art_palettes\.js$/, ['every', ...BOSS, '17', '19', '24', 'ui'], []],
   [/^engine\/(actor_art|boss_art|rig|weapon_art)\.js$/, ['every', ...BOSS, '19', '25', '26', '27', 'ui'], []], [/^engine\/elite_art\.js$/, ['every', '26', '27'], []],
   [/^engine\/(env_art|pixel|ui_art)\.js$/, ['every', ...BOSS, '01', '03', '13', '19', '25', 'C', 'ui'], []],
-  [/^engine\/(audio|settings)\.js$/, ['14', '17', '24', 'ui'], []],
+  [/^engine\/(audio|settings)\.js$/, ['14', '17', '24', '29', 'ui'], []],
   [/^game\/ai\.js$/, ['every', ...BOSS, '04', '08', '12', '13', '15', '16', '17', '19', '24', '26', '27', '28', 'D'], ['dodge_check']],
   [/^game\/elite_ai\.js$/, ['every', '04', '26', '27', 'B'], ['dodge_check']],
   [/^game\/boss_ai\.js$/, [...BOSS, '12', '15', '16', '17'], ['dodge_check']],
   [/^engine\/foe_art\.js$/, ['every', '28'], []],
-  [/^game\/render\.js$/, ['every', ...BOSS, '13', '14', '17', '19', '24', 'ui'], []],
-  [/^(game\/ui\.js|src\/(style\.css|template\.html))$/, ['text', '04', '06', '09', '12', '13', '14', '15', '17', '18', '25', 'D', 'E', 'ui'], []],
+  [/^game\/render\.js$/, ['every', ...BOSS, '13', '14', '17', '19', '24', '29', 'ui'], []],
+  [/^(game\/ui\.js|src\/(style\.css|template\.html))$/, ['text', '04', '06', '09', '12', '13', '14', '15', '17', '18', '25', '29', 'D', 'E', 'ui'], []],
+  [/^(game\/title\.js|src\/title\.webp)$/, ['14', '29', 'ui'], []],
   [/^docs\/design\/GAME_DESIGN\.md$/, [], ['weapon_power']], // its grade ranges are what the scores are held against
   [/^tests\/dodge_check\.js$/, [], ['dodge_check']], [/^tests\/weapon_power\.js$/, [], ['weapon_power']],
   // Rule, value and pose checks always run; the rest are tools that no check depends on, or are run by hand
